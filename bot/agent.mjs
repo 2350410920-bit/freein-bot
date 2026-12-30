@@ -6,7 +6,11 @@ import { execSync } from "node:child_process";
 import * as phone from "./phone.mjs";
 
 export const API = (process.env.FREEIN_API || "https://freein-ai.pages.dev/v1").replace(/\/+$/, "");
-export const MODEL = process.env.FREEIN_MODEL || "deepseek-v4.1-flash";
+// auto is the default: the gateway picks a free model that is not busy. A user can still pin one.
+// The gateway's own catalogue names one model "unlimited" (quota: none). That is the default so a
+// new user's first turn does not land on a model that is busy or capped; auto stays as a fallback.
+export const MODEL = process.env.FREEIN_MODEL || "unlimited";
+export const MODELS = ["unlimited", "auto", "deepseek-v4.1-flash"];
 
 export const paths = (root) => ({
   bot: path.join(root, "bot"),
@@ -144,13 +148,14 @@ async function postChat(key, model, messages, final) {
   return { res, text };
 }
 
-async function chat(key, messages, final) {
-  let { res, text } = await postChat(key, MODEL, messages, final);
-  let used = MODEL;
+async function chat(key, messages, final, want) {
+  const first = want && MODELS.includes(want) ? want : MODEL;
+  let { res, text } = await postChat(key, first, messages, final);
+  let used = first;
   let note = "";
   if (!res.ok) {
     // Never let the gateway's own JSON reach the page: it reads as a broken product.
-    console.log("upstream " + res.status + " on " + MODEL + ": " + cut(text, 400));
+    console.log("upstream " + res.status + " on " + first + ": " + cut(text, 400));
     const busy = res.status === 429 || res.status >= 500 || /rate_limit|too many|busy|overload/i.test(text);
     if (!busy) throw new Error(BROKEN);
     ({ res, text } = await postChat(key, FALLBACK_MODEL, messages, final));
@@ -159,18 +164,22 @@ async function chat(key, messages, final) {
       throw new Error(res.status === 429 || /rate_limit|too many|busy/i.test(text) ? BUSY : BROKEN);
     }
     used = FALLBACK_MODEL;
-    note = used !== MODEL ? "\n\n(\u0e15\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22 " + used + " \u0e40\u0e1e\u0e23\u0e32\u0e30 " + MODEL + " \u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07)" : "";
+    note = used !== first ? "\n\n(\u0e15\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22 " + used + " \u0e40\u0e1e\u0e23\u0e32\u0e30 " + first + " \u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07)" : "";
   }
   let j = {};
   try { j = JSON.parse(text); } catch { throw new Error(BROKEN); }
   const msg = (j.choices && j.choices[0] && j.choices[0].message) || { role: "assistant", content: "" };
+  // Which real model actually served an "auto" turn: the gateway names it in the response.
+  const real = String(j.model || j.model_id || j.system_fingerprint || "").trim();
+  if (used === "auto" && real) note = "\n\n(auto \u2192 " + real + ")";
   if (note && msg.content) msg.content = String(msg.content).trimEnd() + note;
-  msg.model_used = used;
+  msg.model_used = used === "auto" && real ? real : used;
+  msg.model_requested = used;
   return msg;
 }
 
 // One turn for one bot. Returns the run record; that bot's memory file is updated in place.
-export async function runTurn({ root, botId = "main", key, message, allow, approve, trigger, handoffFrom, maxSteps = 12, deadlineMs = 6 * 60 * 1000 }) {
+export async function runTurn({ root, botId = "main", key, message, allow, approve, trigger, handoffFrom, model, maxSteps = 12, deadlineMs = 6 * 60 * 1000 }) {
   const p = paths(root);
   fs.mkdirSync(p.work, { recursive: true });
   const bot = loadBot(root, botId);
@@ -179,6 +188,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
   const runId = "r-" + started.toString(36) + Math.random().toString(36).slice(2, 5);
   const steps = [];
   let answer = "";
+  let usedModel = "";
   let status = "ok";
   let messages;
 
@@ -201,7 +211,8 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
     try {
       for (let i = 0; i < maxSteps; i++) {
         if (Date.now() - started > deadlineMs) { status = "error"; answer = "หมดเวลาในรอบนี้"; break; }
-        const m = await chat(key, messages);
+        const m = await chat(key, messages, false, model);
+        if (m.model_used) usedModel = m.model_used;
         messages.push(m);
         const calls = m.tool_calls || [];
         if (!calls.length) { answer = stripAd(m.content || ""); break; }
@@ -225,7 +236,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       // an answer that says what actually happened instead of a blank turn.
       if (status === "ok" && !answer) {
         try {
-          const m2 = await chat(key, messages.concat([{ role: "user", content: "สรุปสั้นๆ เป็นภาษาไทยว่าทำอะไรไปแล้ว ผลเป็นอย่างไร และมือถือใช้ไปกี่นาที ห้ามเรียกเครื่องมืออีก" }]), true);
+          const m2 = await chat(key, messages.concat([{ role: "user", content: "สรุปสั้นๆ เป็นภาษาไทยว่าทำอะไรไปแล้ว ผลเป็นอย่างไร และมือถือใช้ไปกี่นาที ห้ามเรียกเครื่องมืออีก" }]), true, model);
           answer = stripAd(m2.content || "") || "(จบโดยไม่มีคำตอบ)";
         } catch { answer = "(จบโดยไม่มีคำตอบ)"; }
       }
@@ -245,7 +256,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
     routine: trigger && trigger.id ? trigger.id : undefined,
     handoff_from: handoffFrom || undefined,
     message: message || (approve ? "(อนุมัติ " + approve + ")" : ""),
-    status, steps, answer, model: MODEL, ms: Date.now() - started,
+    status, steps, answer, model: usedModel || MODEL, ms: Date.now() - started,
     photo: (steps.map((x) => x.photo).filter(Boolean).slice(-1)[0]) || undefined,
   };
   state.bot = "freein-bot";
