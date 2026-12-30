@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>freein bot · invite codes</title>
+<style>
+  :root{--bg:#0b0b0c;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--dim:#9a9aa2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .box{width:100%;max-width:380px}
+  h1{font-size:18px;margin:0 0 4px}
+  p{margin:0 0 20px;color:var(--dim);font-size:13px}
+  form{display:flex;gap:8px}
+  input,button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:15px}
+  input{flex:1;min-width:0;padding:0 12px}
+  button{padding:0 18px;background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer;font-weight:600}
+  #msg{margin:12px 0 0;font-size:13px;color:#f2705f;min-height:18px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Invite codes</h1>
+  <p>Type the admin key once. This browser remembers it.</p>
+  <form id="f">
+    <input id="k" type="password" autocomplete="off" spellcheck="false" placeholder="admin key" aria-label="Admin key" autofocus>
+    <button type="submit">Open</button>
+  </form>
+  <p id="msg"></p>
+</div>
+<script>
+var K0 = "__K__";
+document.getElementById("f").onsubmit = function (e) {
+  e.preventDefault();
+  var v = document.getElementById("k").value;
+  fetch("/api/codes/key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: v }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.ok) location.replace("/codes" + (K0 ? "?k=" + K0 : ""));
+      else document.getElementById("msg").textContent = j.error || "That key is not right.";
+    })
+    .catch(function () { document.getElementById("msg").textContent = "Could not reach the worker."; });
+};
+</script>
+</body>
+</html>
