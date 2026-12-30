@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya18yrxtd0",
+      "at": "2026-12-30T11:09:38.140Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 8",
+      "status": "ok",
+      "steps": [],
+      "answer": "1 2 3 4 5 6 7 8",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 8911
+    },
+    {
       "id": "r-mya18q2aasz",
       "at": "2026-12-30T11:09:29.083Z",
       "bot": "main",
@@ -672,23 +686,10 @@
       "answer": "สวัสดีครับนาย — main อยู่นี่ ต้องการให้ทำอะไรต่อครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 1934
-    },
-    {
-      "id": "r-my9ujhnl272",
-      "at": "2026-12-30T08:01:43.834Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hello from the trial 1",
-      "status": "ok",
-      "steps": [],
-      "answer": "สวัสดีครับนาย ได้รับข้อความ \"hello from the trial 1\" แล้ว ระบบ main ทำงานปกติ\n\nมีอะไรให้ช่วยต่อไหมครับ เช่นเช็คสถานะ freein หรือสั่งงาน ops",
-      "model": "deepseek-v4.1-flash",
-      "ms": 889
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:09:29.083Z",
+  "updated_at": "2026-12-30T11:09:38.140Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -720,10 +721,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:09:29.083Z",
+      "last_run": "2026-12-30T11:09:38.140Z",
       "last_status": "ok",
-      "last_run_id": "r-mya18q2aasz",
-      "count": 101
+      "last_run_id": "r-mya18yrxtd0",
+      "count": 102
     }
   }
 }
