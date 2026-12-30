@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya7e594tr2",
+      "at": "2026-12-30T14:01:37.636Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "message": "what time is it on the machine? one short line",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ date",
+          "result": "Wed Dec 30 14:01:35 UTC 2026\n",
+          "ok": true
+        }
+      ],
+      "answer": "It's 14:01 UTC on Wednesday, Dec 30, 2026.",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 9037
+    },
+    {
       "id": "r-mya70st67jy",
       "at": "2026-12-30T13:51:28.176Z",
       "bot": "ops",
@@ -651,23 +671,10 @@
       "answer": "มีอะไรให้ช่วยครับนาย พิมพ์ \"J\" มาเฉย ๆ ผมเลยไม่แน่ใจว่าหมายถึงอะไร",
       "model": "unlimited",
       "ms": 16408
-    },
-    {
-      "id": "r-mya0xpjxpt6",
-      "at": "2026-12-30T11:01:00.694Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "which model are you on? answer in one short line",
-      "status": "ok",
-      "steps": [],
-      "answer": "I'm Particle-1, created by Particle AI.",
-      "model": "unlimited",
-      "ms": 16633
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T13:51:28.177Z",
+  "updated_at": "2026-12-30T14:01:37.637Z",
   "routines": {
     "issue": {
       "name": "issue",
