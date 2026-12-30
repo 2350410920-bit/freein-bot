@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9ohryy1fy",
+      "at": "2026-12-30T05:12:27.671Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ทดสอบความเร็ว: บอกชื่อเครื่องกับ uptime สั้น ๆ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ hostname; uptime -p; uptime -s",
+          "result": "cs-01mb2bm90tzca0eh1qfvay0dz7\nup 2 hours, 57 minutes\n2026-12-30 02:14:34\n",
+          "ok": true
+        }
+      ],
+      "answer": "เครื่อง: cs-01mb2bm90tzca0eh1qfvay0dz7\nuptime: 2 ชม. 57 นาที (เริ่ม 2026-12-30 02:14:34)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2365
+    },
+    {
       "id": "r-my9o9sfb06h",
       "at": "2026-12-30T05:06:18.421Z",
       "bot": "ops",
@@ -432,7 +452,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T05:06:18.421Z",
+  "updated_at": "2026-12-30T05:12:27.671Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -458,6 +478,15 @@
       "last_run": "2026-12-30T04:53:55.954Z",
       "last_status": "ok",
       "last_run_id": "r-my9ntwrb0hz",
+      "count": 1
+    },
+    "telegram": {
+      "name": "telegram",
+      "every_minutes": null,
+      "bot": "main",
+      "last_run": "2026-12-30T05:12:27.671Z",
+      "last_status": "ok",
+      "last_run_id": "r-my9ohryy1fy",
       "count": 1
     }
   }
