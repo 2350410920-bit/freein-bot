@@ -109,6 +109,7 @@ async function telegram(req, env) {
     text: String(m.text).slice(0, 800),
     key: env.DEMO_KEY || "",
     allow: "1",
+    kind: "telegram",
     tg_chat: chatId,
     tg_msg: String(m.message_id || ""),
   });
