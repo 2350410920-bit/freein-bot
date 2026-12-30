@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>freein bot · invite codes</title>
+<style>
+  :root{--bg:#0b0b0c;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--dim:#9a9aa2;--ok:#5fd38a;--bad:#f2705f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px 60px}
+  h1{font-size:18px;margin:0 0 4px}
+  p.sub{margin:0 0 20px;color:var(--dim);font-size:13px}
+  .wrap{max-width:720px;margin:0 auto}
+  form{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+  input,button{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:14px}
+  input{padding:0 12px;min-width:0}
+  input#note{flex:1;min-width:140px}
+  input#max{width:72px}
+  button{padding:0 16px;background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer}
+  button.ghost{background:transparent;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--dim);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  code{font:600 15px/1 ui-monospace,monospace;letter-spacing:.08em}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--dim)}
+  .pill.ok{color:var(--ok);border-color:#234a33}
+  .pill.bad{color:var(--bad);border-color:#4a2521}
+  .row{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 8px}
+  #msg{font-size:13px;color:var(--dim);min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Invite codes</h1>
+  <p class="sub">One code per person. A code stops working at its use limit or when you switch it off.</p>
+  <form id="mk">
+    <input id="note" placeholder="who it is for (note)" autocomplete="off">
+    <input id="max" type="number" min="1" max="20" value="1" aria-label="uses">
+    <button type="submit">Make code</button>
+    <button type="button" class="ghost" id="reload">Refresh</button>
+  </form>
+  <p id="msg"></p>
+  <table>
+    <thead><tr><th>Code</th><th>Uses</th><th>Note</th><th>State</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="5" style="color:#9a9aa2">loading…</td></tr></tbody>
+  </table>
+</div>
+<script>
+var K = "__K__";
+function api(path, body) {
+  return fetch(path + (path.indexOf("?") < 0 ? "?k=" : "&k=") + K, body ? {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body)
+  } : {}).then(function (r) { return r.json(); });
+}
+function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function draw(j) {
+  var tb = document.getElementById("rows"); tb.innerHTML = "";
+  var keys = Object.keys(j.codes || {}).sort(function (a, b) { return (j.codes[b].at || 0) - (j.codes[a].at || 0); });
+  if (!keys.length) { var tr = el("tr"); var td = el("td", "", "no codes yet"); td.colSpan = 5; td.style.color = "#9a9aa2"; tr.appendChild(td); tb.appendChild(tr); return; }
+  keys.forEach(function (c) {
+    var v = j.codes[c], tr = el("tr");
+    tr.appendChild(el("td", "", "")).appendChild(el("code", "", c));
+    tr.appendChild(el("td", "", (v.used || 0) + " / " + (v.max || 1)));
+    tr.appendChild(el("td", "", v.note || ""));
+    var st = el("td");
+    st.appendChild(el("span", "pill " + (v.revoked ? "bad" : (v.used || 0) >= (v.max || 1) ? "bad" : "ok"),
+      v.revoked ? "switched off" : (v.used || 0) >= (v.max || 1) ? "used up" : "open"));
+    tr.appendChild(st);
+    var act = el("td");
+    if (!v.revoked) {
+      var b = el("button", "ghost", "Switch off");
+      b.onclick = function () { api("/api/codes/revoke", { code: c }).then(load); };
+      act.appendChild(b);
+    }
+    tr.appendChild(act);
+    tb.appendChild(tr);
+  });
+}
+function load() { api("/api/codes").then(draw); }
+document.getElementById("mk").onsubmit = function (e) {
+  e.preventDefault();
+  var note = document.getElementById("note").value, max = document.getElementById("max").value;
+  api("/api/codes/new", { note: note, max: max }).then(function (j) {
+    document.getElementById("msg").textContent = j.ok ? "made " + j.code : "could not make a code";
+    document.getElementById("note").value = "";
+    load();
+  });
+};
+document.getElementById("reload").onclick = load;
+load();
+</script>
+</body>
+</html>
