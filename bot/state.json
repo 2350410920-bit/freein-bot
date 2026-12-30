@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9r9afbl92",
+      "at": "2026-12-30T06:29:50.349Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "บอกว่าวันนี้วันที่เท่าไหร่ (ตอบสั้น)",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ date '+%Y-%m-%d %A'",
+          "result": "2026-12-30 Wednesday\n",
+          "ok": true
+        }
+      ],
+      "answer": "วันนี้ 30 ธันวาคม 2026 (วันพุธ) ครับนาย",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2182
+    },
+    {
       "id": "r-my9r8buq8pd",
       "at": "2026-12-30T06:29:04.408Z",
       "bot": "main",
@@ -753,27 +773,10 @@
       "answer": "จำแล้ว 2 ข้อ:\n\n1. โปรเจกต์นี้ชื่อ **freein bot** และคอมของมันคือ **GitHub Actions runner ไม่ใช่ VPS**\n2. เจ้าของคือ **Ash**",
       "model": "deepseek-v4.1-flash",
       "ms": 2887
-    },
-    {
-      "id": "r-my9l2a3r",
-      "at": "2026-12-30T03:36:25.967Z",
-      "message": "รันคำสั่งบนเครื่องของตัวเองแล้วรายงานผลสั้น ๆ: uname -srm; node -v; nproc; free -h | head -2; curl -s -o /dev/null -w \"freein=%{http_code}\" https://freein-ai.pages.dev/health",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ uname -srm; node -v; nproc; free -h | head -2; curl -s -o /dev/null -w \"freein=%{http_code}\\n\" https://freein-ai.pages.dev/health",
-          "result": "Linux 7.0.0-1024-azure x86_64\nv20.20.2\n4\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.5Gi        12Gi        44Mi       2.0Gi        14Gi\nfreein=200\n",
-          "ok": true
-        }
-      ],
-      "answer": "ผลรันบนเครื่องนี้:\n\n| รายการ | ค่า |\n|---|---|\n| OS / kernel | Linux 7.0.0-1024-azure x86_64 |\n| Node | v20.20.2 |\n| CPU cores (nproc) | 4 |\n| RAM | total 15Gi, used 1.5Gi, available 14Gi |\n| https://freein-ai.pages.dev/health | HTTP 200 ✅ |\n\nสรุป: เครื่องปกติ resource ว่างมาก และ health endpoint ตอบ 200",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2504
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:29:04.408Z",
+  "updated_at": "2026-12-30T06:29:50.349Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -805,10 +808,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:29:04.408Z",
+      "last_run": "2026-12-30T06:29:50.349Z",
       "last_status": "ok",
-      "last_run_id": "r-my9r8buq8pd",
-      "count": 21
+      "last_run_id": "r-my9r9afbl92",
+      "count": 22
     }
   }
 }
