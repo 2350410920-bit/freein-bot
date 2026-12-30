@@ -26,5 +26,9 @@
   {
     "at": "2026-12-30T06:54:10.755Z",
     "fact": "โค้ด freein bot อยู่ที่ /teamspace/studios/this_studio/freein-bot บนเครื่องนี้ (Lightning Studio ไม่ใช่ GH runner ตามที่เคยจำ) service รันด้วย `node service.mjs` จากรากโปรเจกต์ เขียน log ที่ service.log"
+  },
+  {
+    "at": "2026-12-30T06:57:32.996Z",
+    "fact": "freein-bot มี cloud phone ผ่าน mobilerun (bot/phone.mjs, ledger bot/phone.json) แต่ config.json ยังไม่มี mobilerun_key และไม่มี env MOBILERUN_API_KEY ทำให้ phone_start เปิดเครื่องไม่ได้ (ทดสอบ 2026-12-?? โควต้า 60 นาที ยังใช้ 0)"
   }
 ]
