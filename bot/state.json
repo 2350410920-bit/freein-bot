@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya2n4eq14q",
+      "at": "2026-12-30T11:48:45.907Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say hello in three words",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello, welcome back.",
+      "model": "unlimited",
+      "person": "web:tok-F0a_ARFEoVRxXBMXZDyLbw",
+      "ms": 16577
+    },
+    {
       "id": "r-mya2jqdjnx7",
       "at": "2026-12-30T11:46:15.014Z",
       "bot": "main",
@@ -634,23 +648,10 @@
       "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 46876 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
       "model": "deepseek-v4.1-flash",
       "ms": 5667
-    },
-    {
-      "id": "r-mya0qxfam1n",
-      "at": "2026-12-30T10:55:34.791Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Hi",
-      "status": "error",
-      "steps": [],
-      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 47066 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
-      "model": "deepseek-v4.1-flash",
-      "ms": 7121
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:46:15.014Z",
+  "updated_at": "2026-12-30T11:48:45.907Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -682,10 +683,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:46:15.014Z",
+      "last_run": "2026-12-30T11:48:45.907Z",
       "last_status": "ok",
-      "last_run_id": "r-mya2jqdjnx7",
-      "count": 123
+      "last_run_id": "r-mya2n4eq14q",
+      "count": 124
     }
   }
 }
