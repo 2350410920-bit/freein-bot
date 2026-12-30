@@ -2,6 +2,23 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9l8cv1",
+      "at": "2026-12-30T03:41:10.165Z",
+      "message": "รันคำสั่งนี้บนเครื่องของคุณแล้วรายงานผล: uname -srm; node -v; uptime -p; echo; echo -n \"freein health: \"; curl -s https://freein-ai.pages.dev/health",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ uname -srm; node -v; uptime -p; echo; echo -n \"freein health: \"; curl -s https://freein-ai.pages.dev/health",
+          "result": "Linux 7.0.0-1024-azure x86_64\nv20.20.2\nup 1 minute\n\nfreein health: {\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true},{\"id\":\"deepseek-v4.1-flash-1214\",\"label\":\"DeepSeek V4.1 Flash 1214\",\"default\":false},{\"id\":\"gpt-6.2-sol\",\"label\":\"GPT 6.2 Sol\",\"default\":false},{\"id\":\"gpt-6.1-sol\",\"label\":\"GPT 6.1 Sol\",\"default\":false},{\"id\":\"gpt-6.1-terra\",\"label\":\"GPT 6.1 Terra\",\"default\":false},{\"id\":\"gpt-6-luna\",\"label\":\"GPT 6 Luna\",\"default\":false},{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false}],\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
+          "ok": true
+        }
+      ],
+      "answer": "รันครบแล้ว ผลจริงบนเครื่อง:\n\n| คำสั่ง | ผล |\n|---|---|\n| `uname -srm` | `Linux 7.0.0-1024-azure x86_64` |\n| `node -v` | `v20.20.2` |\n| `uptime -p` | `up 1 minute` (runner เพิ่งบูตใหม่) |\n| health check | HTTP 200, `status: \"ok\"` |\n\nHealth ของ freein-ai.pages.dev ตอบ came back normally — สรุปข้อมูลที่ได้:\n- service: `freein`, default model: `deepseek-v4.1-flash`\n- models ทั้งหมด 8 ตัว (`deepseek-v4.1-flash`, `-1214`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna`, `auto`, `unlimited`)\n- `daily_token_cap: null` (ไม่จำกัดโควตารายวัน)\n- rate limit: 1200 req / 3600 วิ ทั้งแบบต่อ IP (dsh) และต่อ API key\n- session TTL 3600 วิ (ต่ออายุได้ถึง 2592000), mint key ที่ `/v1/keys`\n\nทุกอย่างปกติ ไม่มี error ตรงไหนครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 3192
+    },
+    {
       "id": "r-my9l5smp",
       "at": "2026-12-30T03:39:09.400Z",
       "message": "รอบนี้เป็น run ใหม่เอี่ยม ไม่มีความจำของบทสนทนาก่อนหน้า คุณจำอะไรไว้บ้าง? ตอบสั้น ๆ ว่าโปรเจกต์นี้ชื่ออะไร คอมของคุณคืออะไร และเจ้าของคือใคร",
@@ -53,5 +70,5 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T03:39:09.400Z"
+  "updated_at": "2026-12-30T03:41:10.165Z"
 }
