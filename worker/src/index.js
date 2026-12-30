@@ -1,4 +1,5 @@
 import PAGE from "./page.html";
+import CODES_HTML from "./codes.html";
 import APP from "./app.html";
 import SW from "./sw.mjs";
 import { ICON192, ICON512 } from "./icons.mjs";
@@ -153,25 +154,168 @@ async function telegram(req, env) {
 }
 
 // ---- the app: one message in, one answer out, same queue the Telegram path uses ----
+
+// ---- sessions and invite codes -------------------------------------------------
+// One session concept for every way in: an anonymous trial, an invite code, and later a
+// Google account. All of them are the same signed httpOnly cookie holding one record in the
+// Durable Object, so a new issuer only has to write {gate} or {uid} onto an existing session.
+const enc = new TextEncoder();
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function hmacKey(env) {
+  const secret = env.AUTH_SECRET || env.BOT_SHARED || env.DEMO_KEY || "freein";
+  return crypto.subtle.importKey("raw", enc.encode("freein-session|" + secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+}
+async function signVal(env, v) {
+  const k = await hmacKey(env);
+  return b64u(await crypto.subtle.sign("HMAC", k, enc.encode(v)));
+}
+async function makeSid(env) {
+  const id = b64u(crypto.getRandomValues(new Uint8Array(18)));
+  return id + "." + (await signVal(env, id));
+}
+// The cookie carries id.signature; the session record is keyed by the bare id, so the same
+// record is found on the next request.
+async function newSid(env) {
+  const full = await makeSid(env);
+  const id = full.slice(0, full.indexOf("."));
+  return { id, cookie: sidCookie(full, SID_MAX) };
+}
+async function readSid(req, env) {
+  const c = req.headers.get("cookie") || "";
+  const m = /(?:^|;\s*)fbs=([^;]+)/.exec(c);
+  if (!m) return null;
+  const raw = decodeURIComponent(m[1]);
+  const i = raw.indexOf(".");
+  if (i < 0) return null;
+  const id = raw.slice(0, i), sig = raw.slice(i + 1);
+  if (!id || !sig) return null;
+  return (await signVal(env, id)) === sig ? id : null;
+}
+const sidCookie = (v, max) => `fbs=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${max}`;
+const SID_MAX = 60 * 60 * 24 * 180;
+
+const sessUrl = (env) => queue(env);
+async function sessGet(env, sid) {
+  try { return (await (await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(sid))).json()).rec || null; } catch { return null; }
+}
+async function sessPut(env, sid, patch, msgs) {
+  try {
+    const r = await queue(env).fetch("https://q/sess", { method: "POST", body: JSON.stringify({ sid, patch, msgs }) });
+    return (await r.json()).rec || null;
+  } catch { return null; }
+}
+const withCookie = (res, ck) => { if (ck) res.headers.append("set-cookie", ck); return res; };
+
+// A code the user can read out loud: no 0/O/1/I.
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newCode(len = 6) {
+  const b = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(b, (x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join("");
+}
+const normCode = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 24);
+function adminOk(req, env) {
+  const u = new URL(req.url);
+  const t = u.searchParams.get("k") || req.headers.get("x-admin") || "";
+  const want = env.ADMIN_SECRET || env.BOT_SHARED || "";
+  return !!want && t === want;
+}
+async function codeGet(env, code) {
+  try { return (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec || null; } catch { return null; }
+}
+
 async function appSay(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   const text = String(b.text || "").trim();
   const key = String(b.key || "").trim();
   if (!text) return json({ ok: false, code: "empty", error: "\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21" }, 400);
-  if (!env.DEMO_KEY || key !== env.DEMO_KEY) return json({ ok: false, code: "key", error: "key \u0e44\u0e21\u0e48\u0e16\u0e39\u0e01" }, 401);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
   if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
+
+  // The key path is unchanged: whoever brings the key is never asked for anything.
+  const byok = !!key && key === env.DEMO_KEY;
+  let ck = null, sid = null, rec = null, left = null;
+  if (!byok) {
+    sid = await readSid(req, env);
+    if (!sid) { const n = await newSid(env); sid = n.id; ck = n.cookie; }
+    rec = await sessGet(env, sid);
+    const inside = !!(rec && (rec.gate || rec.uid));
+    if (!inside) {
+      const used = (rec && rec.n) || 0;
+      if (used >= 3) {
+        return withCookie(json({ ok: false, code: "code", need_code: true, left: 0,
+          error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 3 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
+      }
+      rec = await sessPut(env, sid, { n: used + 1 }, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
+      left = Math.max(0, 3 - ((rec && rec.n) || used + 1));
+    } else {
+      await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
+    }
+  }
+
   const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app", who: "app", at: new Date().toISOString() };
   if (await studioAlive(env)) {
     await Promise.all([
       queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) }),
       sponsorLine(env, "cc.statusline", "th", 2500),
     ]);
-    return json({ ok: true, route: "studio" });
+    return withCookie(json({ ok: true, route: "studio", left }), ck);
   }
   const status = await dispatch(env, "bot", { text: payload.text, key: env.DEMO_KEY, allow: "1", kind: "app" });
-  return json({ ok: true, route: "github", queued: status === 204 });
+  return withCookie(json({ ok: true, route: "github", queued: status === 204, left }), ck);
+}
+
+// What the page asks on load: am I in, how many free messages are left, and what has been said.
+async function appMe(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  const inside = !!(rec && (rec.gate || rec.uid));
+  return json({
+    ok: true, inside, anon: !inside,
+    code: rec && rec.gate ? rec.gate.code : null,
+    email: rec && rec.uid ? rec.email : null,
+    used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, 3 - ((rec && rec.n) || 0)),
+    history: ((rec && rec.msgs) || []).slice(-12),
+  });
+}
+
+// Entering a code is the one thing that turns an anonymous trial into a session.
+async function appClaim(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const code = normCode(b.code);
+  if (!code) return json({ ok: false, code: "empty", error: "Enter the code first." }, 400);
+  let sid = await readSid(req, env), ck = null;
+  if (!sid) { const n = await newSid(env); sid = n.id; ck = n.cookie; }
+  const r = await (await queue(env).fetch("https://q/code-use", {
+    method: "POST", body: JSON.stringify({ code, who: (req.headers.get("cf-connecting-ip") || "") }),
+  })).json();
+  if (!r.ok) {
+    const why = r.why === "unknown" ? "That code is not one of ours."
+      : r.why === "revoked" ? "That code was switched off."
+      : r.why === "used" ? "That code has been used already."
+      : "That code did not work.";
+    return withCookie(json({ ok: false, code: r.why || "bad", error: why }, 403), ck);
+  }
+  const rec = await sessPut(env, sid, { gate: { type: "invite", code, at: new Date().toISOString() } });
+  return withCookie(json({ ok: true, inside: true, code, used: (rec && rec.n) || 0, history: ((rec && rec.msgs) || []).slice(-12) }), ck);
+}
+
+async function appOut(req, env) {
+  const sid = await readSid(req, env);
+  if (sid) { try { await queue(env).fetch("https://q/sess", { method: "POST", body: JSON.stringify({ sid, patch: { gate: null, uid: null }, reset: true }) }); } catch {} }
+  const res = json({ ok: true });
+  res.headers.append("set-cookie", "fbs=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  return res;
+}
+
+// The small private page where codes are made and switched off. Not linked from the site.
+function codesPage(req, env) {
+  if (!adminOk(req, env)) return new Response("not found", { status: 404 });
+  const k = new URL(req.url).searchParams.get("k") || "";
+  return new Response(CODES_HTML.replace("__K__", encodeURIComponent(k)), {
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
 }
 
 // ---- the Studio service: heartbeat, work queue, replies, repo sync ----
@@ -232,20 +376,17 @@ async function sponsorLine(env, surface, lang, capMs) {
     const j = await r.json();
     const ad = j && j.ad;
     if (!ad || !ad.headline) return null;
-    // The catalog's headline often opens with its own label ("sponsored: Firecrawl ..."), so
-    // prefixing it printed "Sponsored · sponsored: Firecrawl". One label, once.
-    const lab = ad.label || "Sponsored";
-    // The label is ours, so a headline that opens with its own "sponsored:" drops it: the page
-    // draws one label and the headline, never the word twice.
-    const head = String(ad.headline || "").trim().replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
-    let line = head.toLowerCase().startsWith(lab.toLowerCase()) ? head : lab + " \u00b7 " + head;
+    let line = (ad.label || "Sponsored") + " \u00b7 " + ad.headline;
     const link = ad.click_url || ad.link || "";
     const norm = (x) => String(x).toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]/g, "");
     if (link && !norm(ad.headline).includes(norm(link).slice(0, 20))) line += " \u2192 " + link;
     // The app draws the sponsor as its own line under the answer, so the pieces travel as
     // fields and the answer text never carries them.
+    // The catalog's own headline often opens with its label ("sponsored: Firecrawl ..."); the
+    // page draws one label and the headline, so the headline arrives without it.
+    const head = String(ad.headline || "").trim().replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
     const out = { line, token: ad.impression_token, surface: ad.surface, min: ad.min_visible_ms || 0,
-      label: lab, headline: head, link: link || null };
+      label: ad.label || "Sponsored", headline: head, link: link || null };
     try { await queue(env).fetch("https://q/ad", { method: "POST", body: JSON.stringify({ key: surface + "|" + lang, ad: out, at: Date.now() }) }); } catch {}
     return out;
   } catch { return null; }
@@ -400,6 +541,64 @@ export class Queue {
       }
       return json({ ok: true, last: (await this.state.storage.get("app_last")) || null });
     }
+    if (url.pathname === "/sess") {
+      const sid = url.searchParams.get("sid");
+      if (req.method === "POST") {
+        const b = await req.json();
+        const k = "sess:" + b.sid;
+        const cur = (await this.state.storage.get(k)) || { n: 0, msgs: [] };
+        const rec = Object.assign({}, cur, b.patch || {});
+        if (b.reset) { rec.gate = null; rec.uid = null; }
+        if (b.msgs) rec.msgs = (cur.msgs || []).concat(b.msgs).slice(-40);
+        await this.state.storage.put(k, rec);
+        return json({ ok: true, rec });
+      }
+      return json({ ok: true, rec: (await this.state.storage.get("sess:" + sid)) || null });
+    }
+    if (url.pathname === "/sess-move") {
+      const b = await req.json();
+      const from = (await this.state.storage.get("sess:" + b.from)) || { msgs: [] };
+      const k = "sess:" + b.to;
+      const to = (await this.state.storage.get(k)) || { n: 0, msgs: [] };
+      to.msgs = (from.msgs || []).concat(to.msgs || []).slice(-40);
+      await this.state.storage.put(k, to);
+      if (b.from && b.from !== b.to) await this.state.storage.delete("sess:" + b.from);
+      return json({ ok: true, rec: to });
+    }
+    if (url.pathname === "/code") {
+      const c = url.searchParams.get("c");
+      if (req.method === "POST") {
+        const b = await req.json();
+        const rec = { max: b.max || 1, used: 0, note: b.note || "", at: Date.now(), revoked: false };
+        await this.state.storage.put("code:" + b.code, rec);
+        return json({ ok: true, code: b.code, rec });
+      }
+      if (req.method === "DELETE") {
+        const rec = (await this.state.storage.get("code:" + c)) || null;
+        if (!rec) return json({ ok: false }, 404);
+        rec.revoked = true; rec.revoked_at = Date.now();
+        await this.state.storage.put("code:" + c, rec);
+        return json({ ok: true, rec });
+      }
+      return json({ ok: true, rec: (await this.state.storage.get("code:" + c)) || null });
+    }
+    if (url.pathname === "/code-use") {
+      const b = await req.json();
+      const k = "code:" + b.code;
+      const rec = (await this.state.storage.get(k)) || null;
+      if (!rec) return json({ ok: false, why: "unknown" });
+      if (rec.revoked) return json({ ok: false, why: "revoked" });
+      if ((rec.used || 0) >= (rec.max || 1)) return json({ ok: false, why: "used" });
+      rec.used = (rec.used || 0) + 1; rec.last_at = Date.now(); rec.last_who = b.who || null;
+      await this.state.storage.put(k, rec);
+      return json({ ok: true, rec });
+    }
+    if (url.pathname === "/codes") {
+      const all = await this.state.storage.list({ prefix: "code:" });
+      const out = {};
+      for (const [k, v] of all) out[k.slice(5)] = v;
+      return json({ ok: true, codes: out });
+    }
     if (url.pathname === "/pull") {
       const list = (await this.state.storage.get("q")) || [];
       if (list.length) await this.state.storage.put("q", []);
@@ -534,6 +733,28 @@ export default {
       return json({ ok: true, alive: await studioAlive(env), last, photo_at });
     }
     if (url.pathname === "/api/app/say" && req.method === "POST") return appSay(req, env);
+    if (url.pathname === "/api/app/me") return appMe(req, env);
+    if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
+    if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
+    if (url.pathname === "/codes") return codesPage(req, env);
+    if (url.pathname === "/api/codes") {
+      if (!adminOk(req, env)) return json({ ok: false }, 404);
+      const all = await queue(env).fetch("https://q/codes");
+      return json(await all.json());
+    }
+    if (url.pathname === "/api/codes/new" && req.method === "POST") {
+      if (!adminOk(req, env)) return json({ ok: false }, 404);
+      let b = {}; try { b = await req.json(); } catch {}
+      const code = normCode(b.code) || newCode(6);
+      const r = await queue(env).fetch("https://q/code", { method: "POST", body: JSON.stringify({ code, max: Math.max(1, Number(b.max) || 1), note: String(b.note || "").slice(0, 60) }) });
+      return json(await r.json());
+    }
+    if (url.pathname === "/api/codes/revoke" && req.method === "POST") {
+      if (!adminOk(req, env)) return json({ ok: false }, 404);
+      let b = {}; try { b = await req.json(); } catch {}
+      const r = await queue(env).fetch("https://q/code?c=" + encodeURIComponent(normCode(b.code)), { method: "DELETE" });
+      return json(await r.json());
+    }
     if (url.pathname === "/" || url.pathname === "/bot") {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
