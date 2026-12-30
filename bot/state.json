@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya01y60u74",
+      "at": "2026-12-30T10:36:02.544Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "new host line 2",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48244 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 312
+    },
+    {
       "id": "r-mya01svgzmn",
       "at": "2026-12-30T10:36:00.957Z",
       "bot": "main",
@@ -987,62 +1000,10 @@
       "answer": "รันแล้ว ผ่านทุกขั้น ผลดิบ:\n\nCHECK-OK\n1\n1\n-rwxr--r-- 1 nli421013 nli421013 15974 Dec 30 07:11 bot/agent.mjs\n-rwxr--r-- 1 nli421013 nli421013 4276 Dec 30 07:11 service.mjs\n\nสรุป: ดาวน์โหลด 3 ไฟล์สำเร็จ, syntax check ผ่านทั้ง service.mjs, bot/agent.mjs, bot/phone.mjs, เจอ 'maxSteps = 12' 1 ครั้งใน agent.mjs และ 'api/studio/photo' 1 ครั้งใน service.mjs\n\nหมายเหตุ: service ที่รันอยู่ยังใช้โค้ดเก่า ต้องรีสตาร์ทถึงจะเป็นเวอร์ชันใหม่ ให้ ops รีสตาร์ทไหมครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 3819
-    },
-    {
-      "id": "r-my9soo36dpx",
-      "at": "2026-12-30T07:10:21.378Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ทดสอบมือถือจริง ทำตามนี้: 1) phone_start 2) phone_state ดูหน้าจอ 3) แตะไอคอน Settings ตามพิกัดที่เห็น 4) phone_state อีกครั้งเพื่อดูว่าหน้าจอเปลี่ยนเป็นอะไร 5) phone_screenshot 6) phone_stop แล้วรายงานสั้นๆ: id เครื่อง, หน้าจอก่อน/หลังแตะ, นาทีที่ใช้ และโควต้าคงเหลือ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "phone_start",
-          "arg": "",
-          "result": "เปิดมือถือแล้ว (3ee5d467-bf3b-4acb-9ae3-35f3751625e2) ใช้เวลา 11 วิ\nโควต้าเดือน 2026-12: ใช้ไป 0 นาที เหลือ 60 นาที",
-          "ok": true
-        },
-        {
-          "tool": "phone_state",
-          "arg": "",
-          "result": "จอ 1080x2424 · com.android.mxLauncher3\n1. \"Apps list\" @540,2024 [แตะได้]\n2. \"Folder: System Tools\" @162,258 [แตะได้]\n3. \"System Tools\" @162,366\n4. \"Chrome\" @414,258 [แตะได้]\n5. \"Settings\" @162,2194 [แตะได้]\n6. \"Play Store\" @414,2194 [แตะได้]\n7. \"Files\" @666,2194 [แตะได้]",
-          "ok": true
-        },
-        {
-          "tool": "phone_tap",
-          "arg": "tap 162,2194",
-          "result": "แตะที่ 162,2194 แล้ว",
-          "ok": true
-        },
-        {
-          "tool": "phone_state",
-          "arg": "",
-          "result": "จอ 1080x2424 · com.android.settings\n1. (android.widget.LinearLayout) @540,195 [แตะได้]\n2. \"Search Settings\" @384,195\n3. (android.widget.LinearLayout) @540,455 [แตะได้]\n4. \"Google services\" @398,409\n5. \"Sign in to your Google Account\" @462,470\n6. (android.widget.LinearLayout) @540,682 [แตะได้]\n7. \"Network & internet\" @428,657\n8. \"Mobile, Wi‑Fi, hotspot\" @386,718\n9. (android.widget.LinearLayout) @540,909 [แตะได้]\n10. \"Connected devices\" @434,863\n11. \"Bluetooth, pairing\" @354,924\n12. (android.widget.LinearLayout) @540,1136 [แตะได้]\n13. \"Apps\" @271,1111\n14. \"Recent apps, default apps\" @423,1172\n15. (android.widget.LinearLayout) @540,1342 [แตะได้]\n16. \"Notifications\" @360,1317\n17. \"Notification history, conversations\" @488,1378\n18. (android.widget.LinearLayout) @540,1548 [แตะได้]\n19. \"Sound & vibration\" @416,1523\n20. \"Volume, vibration, Do Not Disturb\" @480,1584\n21. (android.widget.LinearLayout) @540,1754 [แตะได้]\n22. \"Display\" @296,1729\n23. \"Dark theme, font size, brightness\" @478,1790\n24. (android.widget.LinearLayout) @540,1981 [แตะได้]\n25. \"Wallpaper\" @329,1935\n26. \"Home, lock screen\" @362,1996\n27. (android.widget.LinearLayout) @540,2208 [แตะได้]\n28. \"Storage\" @301,2183\n29. \"94% used - 7.75 GB free\" @406,2244\n30. (android.widget.LinearLayout) @540,2368 [แตะได้]\n31. \"Battery\" @294,2389\n32. \"63% - 2 min left until full\" @405,2424\n33. (android.widget.LinearLayout) @540,2471 [แตะได้]\n34. \"System\" @297,2492\n35. \"Languages, gestures, time, backup\" @493,2527\n36. (android.widget.LinearLayout) @540,2574 [แตะได้]\n37. \"About phone\" @360,2595\n38. \"Pixel 9\" @265,2630\n39. (android.widget.LinearLayout) @540,2698 [แตะได้]\n40. \"Security & privacy\" @419,2719\n41. \"App security, device lock, permissions\" @521,2754\n42. (android.widget.LinearLayout) @540,2801 [แตะได้]\n43. \"Location\" @313,2822\n44. \"On / 2 apps have access to location\" @502,2857\n45. (android.widget.LinearLayout) @540,2904 [แตะได้]",
-          "ok": true
-        },
-        {
-          "tool": "phone_screenshot",
-          "arg": "",
-          "result": "จับภาพหน้าจอแล้ว (184 KB) ส่งเข้าแชทให้ดู",
-          "ok": true,
-          "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614608074.png"
-        },
-        {
-          "tool": "phone_stop",
-          "arg": "",
-          "result": "ปิดมือถือแล้ว ใช้รอบนี้ 1 นาที · เดือน 2026-12 ใช้ไป 1 เหลือ 59 นาที",
-          "ok": true
-        }
-      ],
-      "answer": "(จบโดยไม่มีคำตอบ)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 36048,
-      "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614608074.png"
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T10:36:00.958Z",
+  "updated_at": "2026-12-30T10:36:02.544Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1074,10 +1035,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T10:36:00.957Z",
+      "last_run": "2026-12-30T10:36:02.544Z",
       "last_status": "error",
-      "last_run_id": "r-mya01svgzmn",
-      "count": 80
+      "last_run_id": "r-mya01y60u74",
+      "count": 81
     }
   }
 }
