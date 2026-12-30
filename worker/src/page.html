@@ -121,7 +121,7 @@ function renderRoutines(state) {
     const x = r[id];
     const cls = x.last_status === "ok" ? "ok" : x.last_status === "waiting_approval" ? "warn" : "err";
     return '<div class="run" style="border-top:0;padding-top:0;margin-top:0"><div class="run-head"><span>' + esc(x.name || id) + '</span>' +
-      '<span class="pill">ทุก ' + esc(x.every_minutes || "?") + ' นาที</span>' +
+      '<span class="pill">' + (x.every_minutes ? "ทุก " + esc(x.every_minutes) + " นาที" : "เมื่อมีเหตุการณ์") + '</span>' +
       '<span class="pill ' + cls + '">' + esc(label[x.last_status] || x.last_status || "-") + '</span>' +
       '<span>ล่าสุด ' + esc(when(x.last_run)) + '</span><span>รัน ' + esc(x.count || 0) + ' ครั้ง</span></div></div>';
   }).join("");
@@ -135,7 +135,7 @@ function renderRuns(state) {
     const steps = (r.steps || []).map((s) =>
       '<div class="step"><div class="tool">' + esc(s.tool) + '</div><div class="arg">' + esc(s.arg) + '</div><pre>' + esc(s.result) + '</pre></div>').join("");
     const cls = r.status === "ok" ? "ok" : r.status === "waiting_approval" ? "warn" : "err";
-    const trig = r.trigger && r.trigger !== "manual" ? '<span class="pill warn">' + esc(r.trigger === "schedule" ? "ตั้งเวลาเอง" : "เหตุการณ์") + '</span>' : '<span class="pill">สั่งเอง</span>';
+    const trig = r.trigger && r.trigger !== "manual" ? '<span class="pill warn">' + esc(r.trigger === "schedule" ? "ตั้งเวลาเอง" : r.trigger === "telegram" ? "Telegram" : "เหตุการณ์") + '</span>' : '<span class="pill">สั่งเอง</span>';
     return '<div class="run"><div class="run-head"><span>' + esc(when(r.at)) + '</span>' + trig + '<span class="pill ' + cls + '">' + esc(label[r.status] || r.status) + '</span><span>' + esc(r.id) + '</span><span>' + (r.ms ? (r.ms / 1000).toFixed(1) + "s" : "") + '</span></div>' +
       '<div class="run-msg">' + esc(r.message) + '</div>' + steps +
       '<div class="answer' + (r.status === "ok" ? "" : " err") + '">' + md(r.answer) + '</div></div>';
