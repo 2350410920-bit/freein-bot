@@ -2,6 +2,27 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya8dt9gwd7",
+      "at": "2026-12-30T14:29:19.590Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "what is my cat called?",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "remember",
+          "arg": "my cat is named Mee",
+          "result": "จำไว้ (เฉพาะ main): my cat is named Mee",
+          "ok": true
+        }
+      ],
+      "answer": "Your cat is called Mee.",
+      "model": "unlimited",
+      "person": "code:P62FSX",
+      "ms": 6914
+    },
+    {
       "id": "r-mya8dmepy11",
       "at": "2026-12-30T14:29:07.191Z",
       "bot": "main",
@@ -646,24 +667,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 14266
-    },
-    {
-      "id": "r-mya17aj04xb",
-      "at": "2026-12-30T11:08:17.962Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hi",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hi! How can I help you today?\n\n(auto → auto)",
-      "model": "auto",
-      "person": "web:w3lauizWUbn2",
-      "ms": 6814
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:29:07.191Z",
+  "updated_at": "2026-12-30T14:29:19.590Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -695,10 +702,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:29:07.191Z",
+      "last_run": "2026-12-30T14:29:19.590Z",
       "last_status": "ok",
-      "last_run_id": "r-mya8dmepy11",
-      "count": 133
+      "last_run_id": "r-mya8dt9gwd7",
+      "count": 134
     }
   }
 }
