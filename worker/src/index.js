@@ -207,7 +207,7 @@ async function sponsorLine(env, surface, lang, capMs) {
   // an answer must never sit waiting on this fetch.
   try {
     const c = await (await queue(env).fetch("https://q/ad?surface=" + encodeURIComponent(surface) + "&lang=" + lang)).json();
-    if (c && c.ad && c.ad.line) return c.ad;
+    if (c && c.ad && c.ad.line) return Object.assign({ cached: true }, c.ad);
   } catch {}
   const cap = capMs || 700;
   try {
@@ -230,6 +230,10 @@ async function sponsorLine(env, surface, lang, capMs) {
   } catch { return null; }
 }
 
+async function adStat(env, k) {
+  try { await queue(env).fetch("https://q/adstat", { method: "POST", body: JSON.stringify({ k }) }); } catch {}
+}
+
 async function sponsorImpression(env, ad) {
   if (!ad || !ad.token) return;
   try {
@@ -249,6 +253,7 @@ async function studioReply(req, env) {
   const isApp = String(b.chat_id) === "app";
   const surface = String(b.surface || (isApp ? "cc.statusline" : "opencode.tui.line"));
   const ad = b.noad ? null : await sponsorLine(env, surface, b.lang === "en" ? "en" : "th");
+  if (!b.noad) await adStat(env, ad ? (ad.cached ? "hit" : "fetched") : "none");
   const text = (ad ? String(b.text) + "\n\n" + ad.line : String(b.text)).slice(0, 4000);
   if (isApp) {
     const item = { at: new Date().toISOString(), text };
@@ -310,6 +315,16 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
     }
+    if (url.pathname === "/adstat") {
+      const cur = (await this.state.storage.get("ad_stats")) || { hit: 0, fetched: 0, none: 0, since: Date.now() };
+      if (req.method === "POST") {
+        const b = await req.json();
+        cur[b.k] = (cur[b.k] || 0) + 1;
+        await this.state.storage.put("ad_stats", cur);
+        return json({ ok: true, stats: cur });
+      }
+      return json({ ok: true, stats: cur });
+    }
     if (url.pathname === "/ad") {
       if (req.method === "POST") {
         const b = await req.json();
@@ -318,8 +333,13 @@ export class Queue {
       }
       const key = url.searchParams.get("surface") + "|" + url.searchParams.get("lang");
       const c = (await this.state.storage.get("ad:" + key)) || null;
-      const fresh = c && Date.now() - Number(c.at || 0) < 120000;
-      return json({ ok: true, ad: fresh ? c.ad : null });
+      // Fresh for 15 minutes, refilled by the 5 minute cron: three times the margin, so cron
+      // drift or a slow catalog can never leave a reply with nothing. Past that, the last good
+      // ad still stands in for up to six hours rather than dropping the line entirely.
+      const age = c ? Date.now() - Number(c.at || 0) : Infinity;
+      if (c && age < 900000) return json({ ok: true, ad: c.ad });
+      if (c && age < 6 * 3600 * 1000) return json({ ok: true, ad: Object.assign({}, c.ad, { stale: true }) });
+      return json({ ok: true, ad: null });
     }
     if (url.pathname === "/beat") {
       if (req.method === "POST") {
@@ -359,8 +379,13 @@ export default {
       catch (e) { err = String((e && e.message) || e); }
       // A slept Studio never drains its queue, so the leftover work goes to GitHub instead of
       // sitting there looking queued. App messages are put back: only the Studio can answer them.
-      // keep both surfaces' ad lines warm so a reply rarely has to fetch at all
-      try { await Promise.all([sponsorLine(env, "opencode.tui.line", "th", 2500), sponsorLine(env, "cc.statusline", "th", 2500)]); } catch {}
+      // One probe per surface counts what a reply would have seen, then the cache is refilled.
+      try {
+        for (const sf of ["opencode.tui.line", "cc.statusline"]) {
+          const got = await sponsorLine(env, sf, "th", 2500);
+          await adStat(env, got ? (got.cached ? "hit" : "fetched") : "none");
+        }
+      } catch {}
       let drained = 0;
       try {
         if (!(await studioAlive(env))) {
@@ -415,6 +440,11 @@ export default {
     if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/icon-192.png") return png(ICON192);
     if (url.pathname === "/icon-512.png") return png(ICON512);
+    if (url.pathname === "/api/ad-stats") {
+      if ((req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 401);
+      const j = await (await queue(env).fetch("https://q/adstat")).json();
+      return json({ ok: true, stats: j.stats, age_seconds: Math.round((Date.now() - (j.stats.since || Date.now())) / 1000) });
+    }
     if (url.pathname === "/api/app/last") {
       let last = null;
       try { last = (await (await queue(env).fetch("https://q/last")).json()).last; } catch {}

@@ -75,7 +75,7 @@
 </header>
 <main id="log"><div class="empty" id="hello">พิมพ์สั่งงานได้เลย<br><b>บอทมีคอมของตัวเอง</b> — shell, ไฟล์, ความจำ</div></main>
 <div id="offline" class="banner" hidden>บอทออฟไลน์อยู่ — ข้อความที่ส่งจะรอจนกว่าจะกลับมา</div>
-<a id="ad" class="ad" hidden target="_blank" rel="noopener"><span class="label" id="adlabel">สปอนเซอร์</span><span class="txt" id="adtxt"></span><button class="x" id="adx" aria-label="ปิด">×</button></a>
+
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="พิมพ์สั่งงาน…" enterkeyhint="send"></textarea>
   <button class="send" id="send" type="submit">ส่ง</button>
@@ -174,56 +174,7 @@
   };
   if (!KEY) $("#keybox").hidden = false;
 
-  // ---- the sponsor slot: the server picks the ad, the app only draws it ----
-  var AD_API = "https://freein-api.zhypixa1.workers.dev";
-  var adShown = 0, adToken = null, adSurface = null, adMin = 1000;
-
-  function adSession(){
-    var inst = localStorage.getItem("freein-install");
-    if (!inst){
-      var b = new Uint8Array(16); crypto.getRandomValues(b);
-      inst = Array.prototype.map.call(b, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
-      localStorage.setItem("freein-install", inst);
-    }
-    var cached = null;
-    try { cached = JSON.parse(localStorage.getItem("freein-session") || "null"); } catch(e){}
-    if (cached && cached.t && cached.exp > Date.now() + 60000) return Promise.resolve(cached.t);
-    return fetch(AD_API + "/v1/session", {method:"POST", headers:{"content-type":"application/json"},
-      body: JSON.stringify({install: inst, ttl: 2592000})})
-      .then(function(r){ return r.json(); })
-      .then(function(j){
-        if (!j.token) throw new Error("no token");
-        localStorage.setItem("freein-session", JSON.stringify({t: j.token, exp: new Date(j.expires_at).getTime()}));
-        return j.token;
-      });
-  }
-
-  function loadAd(){
-    if (localStorage.getItem("ad-hidden") === "1") return;
-    adSession().then(function(t){
-      return fetch(AD_API + "/v1/ad?surface=cc.statusline&lang=th&t=" + Date.now(), {headers: {authorization: "Bearer " + t}})
-        .then(function(r){ return r.json(); });
-    }).then(function(j){
-      var ad = j && j.ad; if (!ad || !ad.headline) return;
-      adToken = ad.impression_token; adSurface = ad.surface; adMin = ad.min_visible_ms || 1000;
-      $("#adlabel").textContent = ad.label || "สปอนเซอร์";
-      $("#adtxt").textContent = ad.headline;
-      var box = $("#ad");
-      box.hidden = false;
-      box.href = ad.click_url || ad.link || "#";
-      adShown = Date.now();
-      setTimeout(function(){
-        if (box.hidden || !adToken) return;
-        fetch(AD_API + "/v1/ad/impression", {method:"POST", headers:{"content-type":"application/json"},
-          body: JSON.stringify({token: adToken, surface: adSurface,
-            box: {w: box.offsetWidth, h: box.offsetHeight, dpr: {w: devicePixelRatio, h: devicePixelRatio}},
-            fit: "text", visible_ms: Date.now() - adShown})}).catch(function(){});
-      }, adMin + 200);
-    }).catch(function(){});
-  }
-  $("#adx").onclick = function(e){ e.preventDefault(); e.stopPropagation(); $("#ad").hidden = true; localStorage.setItem("ad-hidden","1"); };
-
-  render(); poll(); setInterval(poll, 3000); loadAd();
+  render(); poll(); setInterval(poll, 3000);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){});
 })();
 </script>
