@@ -121,17 +121,52 @@ ${extra ? extra + "\n" : ""}What you remember:
 ${bot.memory.length ? bot.memory.map((m, i) => `${i + 1}. ${m.fact}`).join("\n") : "(ยังไม่มีอะไร)"}`;
 }
 
-async function chat(key, messages, final) {
-  const body = { model: MODEL, messages, max_tokens: 1200 };
+// A busy model is not the user's problem to read. The raw gateway answer goes to the log; the
+// user gets one short line, and a second model gets the turn before we give up.
+const FALLBACK_MODEL = process.env.FREEIN_MODEL_FALLBACK || "auto";
+const BUSY = "\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e42\u0e21\u0e40\u0e14\u0e25\u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14 \u0e2d\u0e35\u0e01\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48\u0e04\u0e48\u0e2d\u0e22\u0e25\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48";
+const BROKEN = "\u0e23\u0e30\u0e1a\u0e1a\u0e15\u0e2d\u0e1a\u0e01\u0e25\u0e31\u0e1a\u0e44\u0e21\u0e48\u0e1b\u0e01\u0e15\u0e34 \u0e2d\u0e35\u0e01\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48\u0e25\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48";
+
+function modelBody(model, messages, final) {
+  const body = { model, messages, max_tokens: 1200 };
   if (final) { body.tool_choice = "none"; } else { body.tools = TOOLS; body.tool_choice = "auto"; }
+  return body;
+}
+
+async function postChat(key, model, messages, final) {
   const res = await fetch(API + "/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + key, "x-freein-sponsor": "client" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(modelBody(model, messages, final)),
   });
-  if (!res.ok) throw new Error("freein " + res.status + ": " + cut(await res.text(), 300));
-  const j = await res.json();
-  return (j.choices && j.choices[0] && j.choices[0].message) || { role: "assistant", content: "" };
+  let text = "";
+  try { text = await res.text(); } catch {}
+  return { res, text };
+}
+
+async function chat(key, messages, final) {
+  let { res, text } = await postChat(key, MODEL, messages, final);
+  let used = MODEL;
+  let note = "";
+  if (!res.ok) {
+    // Never let the gateway's own JSON reach the page: it reads as a broken product.
+    console.log("upstream " + res.status + " on " + MODEL + ": " + cut(text, 400));
+    const busy = res.status === 429 || res.status >= 500 || /rate_limit|too many|busy|overload/i.test(text);
+    if (!busy) throw new Error(BROKEN);
+    ({ res, text } = await postChat(key, FALLBACK_MODEL, messages, final));
+    if (!res.ok) {
+      console.log("upstream " + res.status + " on " + FALLBACK_MODEL + ": " + cut(text, 400));
+      throw new Error(res.status === 429 || /rate_limit|too many|busy/i.test(text) ? BUSY : BROKEN);
+    }
+    used = FALLBACK_MODEL;
+    note = used !== MODEL ? "\n\n(\u0e15\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22 " + used + " \u0e40\u0e1e\u0e23\u0e32\u0e30 " + MODEL + " \u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07)" : "";
+  }
+  let j = {};
+  try { j = JSON.parse(text); } catch { throw new Error(BROKEN); }
+  const msg = (j.choices && j.choices[0] && j.choices[0].message) || { role: "assistant", content: "" };
+  if (note && msg.content) msg.content = String(msg.content).trimEnd() + note;
+  msg.model_used = used;
+  return msg;
 }
 
 // One turn for one bot. Returns the run record; that bot's memory file is updated in place.
