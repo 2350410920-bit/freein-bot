@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya19dqd4hk",
+      "at": "2026-12-30T11:09:50.446Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 10",
+      "status": "ok",
+      "steps": [],
+      "answer": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 1833
+    },
+    {
       "id": "r-mya195r226q",
       "at": "2026-12-30T11:09:48.467Z",
       "bot": "main",
@@ -674,23 +688,10 @@
       "answer": "ยังไม่เห็นงาน cookie ในเครื่องครับ bot/work ว่างเปล่า ไม่มีไฟล์อะไรเกี่ยวกับ cookie เลย\n\n\"cookie probe one\" หมายถึงอะไรครับ\n- ให้เช็ค cookie ของเว็บ freein?\n- ให้ probe หน้าเว็บอะไรสักตัว?\n- หรือเป็นแค่ข้อความทดสอบ\n\nบอกเป้าหมายมา 1 บรรทัด เดี๋ยวจัดให้ (ถ้าเป็นเรื่อง service freein ผมจะส่งต่อ ops)",
       "model": "deepseek-v4.1-flash",
       "ms": 5581
-    },
-    {
-      "id": "r-my9uk57nv61",
-      "at": "2026-12-30T08:02:16.125Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hello from the trial 3",
-      "status": "ok",
-      "steps": [],
-      "answer": "สวัสดีครับนาย ได้รับข้อความจาก trial 3 แล้ว ระบบพร้อมใช้งาน มีอะไรให้ช่วยต่อไหมครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2650
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:09:48.467Z",
+  "updated_at": "2026-12-30T11:09:50.446Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -722,10 +723,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:09:48.467Z",
+      "last_run": "2026-12-30T11:09:50.446Z",
       "last_status": "ok",
-      "last_run_id": "r-mya195r226q",
-      "count": 103
+      "last_run_id": "r-mya19dqd4hk",
+      "count": 104
     }
   }
 }
