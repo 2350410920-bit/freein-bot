@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9tc2sllcz",
+      "at": "2026-12-30T07:27:59.102Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "เช็คอีกที: ตอบว่า ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1625
+    },
+    {
       "id": "r-my9tbhe8qxs",
       "at": "2026-12-30T07:27:31.444Z",
       "bot": "main",
@@ -1167,23 +1180,10 @@
       "answer": "วันนี้วันพุธที่ 30 ธันวาคม 2026 ครับนาย",
       "model": "deepseek-v4.1-flash",
       "ms": 2038
-    },
-    {
-      "id": "r-my9r1587tt9",
-      "at": "2026-12-30T06:23:29.317Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตอบคำเดียว: ok-1323",
-      "status": "ok",
-      "steps": [],
-      "answer": "ok-1323",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1134
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T07:27:31.444Z",
+  "updated_at": "2026-12-30T07:27:59.102Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1215,10 +1215,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T07:27:31.444Z",
+      "last_run": "2026-12-30T07:27:59.102Z",
       "last_status": "ok",
-      "last_run_id": "r-my9tbhe8qxs",
-      "count": 55
+      "last_run_id": "r-my9tc2sllcz",
+      "count": 56
     }
   }
 }
