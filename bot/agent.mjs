@@ -5,7 +5,7 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import * as phone from "./phone.mjs";
 
-export const API = (process.env.FREEIN_API || "https://ai-gateway-8hu.pages.dev/v1").replace(/\/+$/, "");
+export const API = (process.env.FREEIN_API || "https://freein-ai.pages.dev/v1").replace(/\/+$/, "");
 // auto is the default: the gateway picks a free model that is not busy. A user can still pin one.
 // The gateway's own catalogue names one model "unlimited" (quota: none). That is the default so a
 // new user's first turn does not land on a model that is busy or capped; auto stays as a fallback.
