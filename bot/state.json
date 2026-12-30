@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya18bs82w7",
+      "at": "2026-12-30T11:09:08.665Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 4",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3, 4.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 9233
+    },
+    {
       "id": "r-mya187jd75t",
       "at": "2026-12-30T11:08:59.264Z",
       "bot": "main",
@@ -767,30 +781,10 @@
       "answer": "ได้รับ test three ครับ — บอทตอบได้ปกติ\n\nที่เช็คเครื่องนี้:\n- bot/work มีไฟล์อยู่ (ops-report.txt + screenshot มือถือ 4 รูป ล่าสุด 07:21)\n- service.log ของ freein-bot ล่าสุด 06:58 ตอบ ok {\"ok\":true,\"app\":true,\"ad\":true}\n\nต้องการให้ทำอะไรต่อ บอกได้เลย",
       "model": "deepseek-v4.1-flash",
       "ms": 2445
-    },
-    {
-      "id": "r-my9uhglov20",
-      "at": "2026-12-30T08:00:10.475Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "test two",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls bot/work 2>/dev/null | head; date -u",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\nWed Dec 30 08:00:09 UTC 2026\n",
-          "ok": true
-        }
-      ],
-      "answer": "รับทราบครับ ทดสอบสองผ่าน\n\nเครื่องยังปกติ: อยู่ที่ /teamspace/studios/this_studio/freein-bot/bot/work, เวลา UTC 30 ธ.ค. 2026 08:00, โฟลเดอร์ work ยังว่าง\n\nต้องการให้ผมทำอะไรต่อครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2207
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:08:59.264Z",
+  "updated_at": "2026-12-30T11:09:08.665Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -822,10 +816,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:08:59.264Z",
+      "last_run": "2026-12-30T11:09:08.665Z",
       "last_status": "ok",
-      "last_run_id": "r-mya187jd75t",
-      "count": 97
+      "last_run_id": "r-mya18bs82w7",
+      "count": 98
     }
   }
 }
