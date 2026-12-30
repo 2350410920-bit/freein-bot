@@ -6,6 +6,14 @@ workers_dev = true
 [triggers]
 crons = ["*/5 * * * *"]
 
+[[durable_objects.bindings]]
+name = "QUEUE"
+class_name = "Queue"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Queue"]
+
 [[kv_namespaces]]
 binding = "BOTKV"
 id = "545a188b6b5e45eda9a8279bcc38ccd7"
@@ -14,3 +22,8 @@ id = "545a188b6b5e45eda9a8279bcc38ccd7"
 type = "Text"
 globs = ["**/*.html"]
 fallthrough = true
+
+# A worker cannot fetch a sibling worker on workers.dev (error 1042); a service binding can.
+[[services]]
+binding = "FREEIN"
+service = "freein-api"
