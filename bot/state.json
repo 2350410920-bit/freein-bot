@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myar77r2urx",
+      "at": "2026-12-30T23:15:57.846Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "error",
+      "steps": [],
+      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 280
+    },
+    {
       "id": "r-myaqnx7git4",
       "at": "2026-12-30T23:00:57.716Z",
       "bot": "ops",
@@ -842,24 +856,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 1155
-    },
-    {
-      "id": "r-myacttm5u0p",
-      "at": "2026-12-30T16:33:57.757Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "สรุปสั้นๆ ว่าเธอทำอะไรได้บ้าง",
-      "status": "ok",
-      "steps": [],
-      "answer": "คุยกับคุณและส่งงานให้บอทอื่นทำแทน\nรันคำสั่งบนเครื่อง Ubuntu (GitHub Actions runner)\nอ่านเขียนไฟล์ในโฟลเดอร์ร่วม bot/work\nจำข้อมูลเกี่ยวกับคุณหรืองานไว้ใช้รอบหน้า\nส่งงานเรื่อง freein service ให้ ops บอทดูแล เช่น สุขภาพระบบ ปรับใช้ ตัวเลข\nใช้โทรศัพท์แอนดรอยด์จริงในคลาวด์ได้ แตะ พิมพ์ ปัด ถ่ายภาพหน้าจอ เสียเวลาจากโควต้า 60 นาทีต่อเดือน",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 19664
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T23:00:57.716Z",
+  "updated_at": "2026-12-30T23:15:57.846Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -873,10 +873,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T23:00:57.716Z",
+      "last_run": "2026-12-30T23:15:57.846Z",
       "last_status": "error",
-      "last_run_id": "r-myaqnx7git4",
-      "count": 33
+      "last_run_id": "r-myar77r2urx",
+      "count": 34
     },
     "handoff": {
       "name": "handoff",
