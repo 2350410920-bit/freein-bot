@@ -2,9 +2,5 @@
   {
     "at": "2026-12-30T04:53:54.915Z",
     "fact": "ops เป็นคนดูแล health ของ freein (endpoint https://freein-ai.pages.dev/health, เขียนรายงานลง bot/work/ops-report.txt)"
-  },
-  {
-    "at": "2026-12-30T07:11:25.969Z",
-    "fact": "freein health: รายงานอยู่ที่ bot/work/ops-report.txt (ไฟล์เดียว, path ตรง ไม่มี bot/work/bot/work แล้ว). health ปกติ model หลัก deepseek-v4.1-flash (default), models_source=gateway, daily_token_cap=null"
   }
 ]
