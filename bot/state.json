@@ -2,56 +2,24 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-my9tz8f4isw",
-      "at": "2026-12-30T07:46:06.127Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "id": "r-my9uh3mrry5",
+      "at": "2026-12-30T07:59:57.515Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "test one: what machine is this",
       "status": "ok",
       "steps": [
         {
           "tool": "run_shell",
-          "arg": "$ curl -s -o /tmp/health.txt -w \"HTTP:%{http_code} time:%{time_total}\\n\" https://freein-ai.pages.dev/health; echo \"---body---\"; head -c 2000 /tmp/health.txt",
-          "result": "HTTP:200 time:2.581337\n---body---\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd bot/work && printf '%s\\n' \"$(date -u '+%Y-%m-%d %H:%M UTC') HTTP 200 status=ok model=deepseek-v4.1-flash default=true models_source=gateway latency=2.58s daily_cap=null\" >> ops-report.txt && tail -5 ops-report.txt",
-          "result": "2026-12-30T07:15:57Z HTTP 200 ok model=deepseek-v4.1-flash (default, source=gateway) latency=0.28s\n2026-12-30T07:26:07Z OK HTTP200 model=deepseek-v4.1-flash (default) latency=0.28s\n2026-12-30T07:31:01Z HTTP 200 ok model=deepseek-v4.1-flash latency=0.159s\n2026-12-30 07:46 UTC HTTP 200 status=ok model=deepseek-v4.1-flash default=true models_source=gateway latency=2.58s daily_cap=null\n",
+          "arg": "$ hostname; uname -a; cat /etc/os-release | head -3; whoami; pwd; nproc; free -h | head -2; df -h / | tail -1",
+          "result": "cs-01mb2qfv0n7fms3y9qprkws2zj\nLinux cs-01mb2qfv0n7fms3y9qprkws2zj 6.8.0-1071-gcp #79-Ubuntu SMP Wed Sep 30 13:21:49 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nPRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nnli421013\n/teamspace/studios/this_studio/freein-bot/bot/work\n4\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       5.0Gi       175Mi       5.1Mi        10Gi        10Gi\noverlay         369G   57G  293G  17% /\n",
           "ok": true
         }
       ],
-      "answer": "ok — HTTP 200, status=ok, โมเดลหลัก deepseek-v4.1-flash (default, source=gateway), latency 2.58s. ไม่มีอะไรผิดปกติ (daily_token_cap=null), บันทึกลง bot/work/ops-report.txt แล้ว",
+      "answer": "เครื่องนี้:\n\nhostname cs-01mb2qfv0n7fms3y9qprkws2zj\nUbuntu 24.04.5 LTS, kernel 6.8.0-1071-gcp, x86_64\nuser nli421013\npwd /teamspace/studios/this_studio/freein-bot/bot/work\nCPU 4 cores, RAM 15Gi (เหลือ ~10Gi), ดิสก์ / 369G ใช้ 57G (17%)\n\nเป็น Lightning Studio ตามที่จำไว้ ไม่ใช่ GitHub Actions runner",
       "model": "deepseek-v4.1-flash",
-      "ms": 8272
-    },
-    {
-      "id": "r-my9tfxut82i",
-      "at": "2026-12-30T07:31:13.546Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s -o /tmp/health.json -w \"%{http_code} %{time_total}\" https://freein-ai.pages.dev/health; echo; cat /tmp/health.json",
-          "result": "200 0.158965\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/*/bot/work 2>/dev/null || cd bot/work; pwd; printf '%s HTTP 200 ok model=deepseek-v4.1-flash latency=0.159s\\n' \"$(date -u +%FT%TZ)\" >> bot/work/ops-report.txt 2>/dev/null || printf '%s HTTP 200 ok model=deepseek-v4.1-flash latency=0.159s\\n' \"$(date -u +%FT%TZ)\" >> ops-report.txt; tail -3 ops-report.txt 2>/dev/null || tail -3 bot/work/ops-report.txt",
-          "result": "/home/runner/work/freein-bot/freein-bot/bot/work/bot/work\n2026-12-30T07:15:57Z HTTP 200 ok model=deepseek-v4.1-flash (default, source=gateway) latency=0.28s\n2026-12-30T07:26:07Z OK HTTP200 model=deepseek-v4.1-flash (default) latency=0.28s\n2026-12-30T07:31:01Z HTTP 200 ok model=deepseek-v4.1-flash latency=0.159s\n",
-          "ok": true
-        }
-      ],
-      "answer": "freein ok: HTTP 200 จาก /health, status ok, โมเดลหลัก deepseek-v4.1-flash (default, source=gateway), ตอบเร็ว 0.16 วิ ไม่มีอะไรผิดปกติ (บันทึกผลลง bot/work/ops-report.txt แล้ว)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 15845
+      "ms": 6056
     },
     {
       "id": "r-my9tc2sllcz",
@@ -1199,10 +1167,23 @@
       "answer": "สอง",
       "model": "deepseek-v4.1-flash",
       "ms": 1158
+    },
+    {
+      "id": "r-my9r528vhlz",
+      "at": "2026-12-30T06:26:32.078Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "บอกชื่อบอทตัวเองสั้นๆ",
+      "status": "ok",
+      "steps": [],
+      "answer": "ผมชื่อ main ครับ นายมีอะไรให้ช่วยไหม",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1135
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T07:46:06.128Z",
+  "updated_at": "2026-12-30T07:59:57.515Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1216,10 +1197,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T07:46:06.127Z",
+      "last_run": "2026-12-30T05:06:18.421Z",
       "last_status": "ok",
-      "last_run_id": "r-my9tz8f4isw",
-      "count": 6
+      "last_run_id": "r-my9o9sfb06h",
+      "count": 4
     },
     "handoff": {
       "name": "handoff",
@@ -1234,10 +1215,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T07:27:59.102Z",
+      "last_run": "2026-12-30T07:59:57.515Z",
       "last_status": "ok",
-      "last_run_id": "r-my9tc2sllcz",
-      "count": 56
+      "last_run_id": "r-my9uh3mrry5",
+      "count": 57
     }
   }
 }
