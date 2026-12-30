@@ -2,6 +2,32 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9rjvwse93",
+      "at": "2026-12-30T06:38:09.124Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Freecash.com",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -sS -m 20 -A \"Mozilla/5.0\" https://freecash.com/ -o /tmp/fc.html -w \"%{http_code} %{size_download}\\n\"; head -c 600 /tmp/fc.html; echo; grep -oiE \"<title>[^<]*</title>|<meta name=\\\"description\\\" content=\\\"[^\\\"]*\\\"\" /tmp/fc.html | head -5",
+          "result": "302 0\n\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -sSI -m 20 -A \"Mozilla/5.0\" https://freecash.com/ | head -20; echo \"---\"; curl -sSL -m 25 -A \"Mozilla/5.0\" https://freecash.com/ -o /tmp/fc2.html -w \"%{http_code} %{url_effective} %{size_download}\\n\"; grep -oiE \"<title>[^<]*</title>\" /tmp/fc2.html | head -3",
+          "result": "HTTP/2 302 \r\ndate: Wed, 30 Dec 2026 06:38:07 GMT\r\nx-fc-release: 1.1886.2\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\nlocation: /en\r\nx-envoy-upstream-service-time: 132\r\nx-fc-proxy: off\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\nset-cookie: fc_access_token=eyJhbGciOiJFUzI1NiIsImtpZCI6ImR5VjczS3BlUmY4dTdaUFU2Wm1YK3c9PSJ9.eyJ0b2tlblVzZSI6ImFjY2VzcyIsImlhdCI6MTc5ODYxMjY4NywiZXhwIjoxNzk4NjE2Mjg3LCJhdWQiOiJub25lIiwianRpIjoiYzFmMDEzYjUtZTUwMS00NDQ4LTgxZTMtYjVhZTJjNzE2NGY5In0.9DS54sxsA4KCEGpN9MmHnimSBU4fg5n6XgZjZ2Y1I68I8g7neASAV3h5sur_6TAXfS7ENigH0jb9bn5dJInSoA; Max-Age=3599; Path=/; Expires=Wed, 30 Dec 2026 07:38:07 GMT; HttpOnly; Secure; SameSite=Lax\r\nset-cookie: fc_refresh_token=eyJhbGciOiJFUzI1NiIsImtpZCI6ImR5VjczS3BlUmY4dTdaUFU2Wm1YK3c9PSJ9.eyJ0b2tlblVzZSI6InJlZnJlc2giLCJpYXQiOjE3OTg2MTI2ODcsImV4cCI6MTgzMDE0ODY4NywiYXVkIjoibm9uZSIsImp0aSI6ImMxZjAxM2I1LWU1MDEtNDQ0OC04MWUzLWI1YWUyYzcxNjRmOSJ9.j16vrzyhf2XOvLTIZVIWwOc-1Xi6laZESrLf0hcokGJQhm-KUCYIdX2XjgqpApoHALn8lyDDT5W-cwj2iQ4pqQ; Max-Age=31535999; Path=/; Expires=Thu, 30 Dec 2027 06:38:07 GMT; HttpOnly; Secure; SameSite=Lax\r\nset-cookie: fc_device_id=c1f013b5-e501-4448-81e3-b5ae2c7164f9; Max-Age=34560000; Path=/; Expires=Thu, 03 Feb 2028 06:38:07 GMT; HttpOnly; Secure; SameSite=Lax\r\nset-cookie: site_visited=1; Path=/; Max-Age=3600; HttpOnly\r\nset-cookie: __cflb=0H28uvkgyopw4X2BqEj2wVu7ifpaXxRsvmcDbkcwUKo; HttpOnly; SameSite=None; Secure; Path=/; Expires=Wed, 30 Dec 2026 07:08:07 GMT\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=IIzMzrT36shWFkhSEeZPYYKfgw1xGBdqToK3J%2BJmC6NIcA6sAFRpr6zW%2FiGJ5YBpRXFPlAdM0HRxzK6a4VVQZ9IoJDA15Fgmky3YhgvYDEnA7JgzBcjlxIEcwnVCaA%3D%3D\"}]}\r\ncf-ray: a71f0a2dbaf2549d-ORD\r\nalt-svc: h3=\":443\"; ma=86400\r\n\r\n---\n200 https://freecash.com/en 396754\n<title>Freecash: Get Paid for Games &amp; Surveys | Earn Real Cash</title>\n",
+          "ok": true
+        }
+      ],
+      "answer": "เช็คให้แล้วครับนาย freecash.com ตอนนี้เข้าได้ปกติ\n\n- https://freecash.com/ ตอบ 302 ไปที่ /en\n- หน้า /en โหลด 200 (~397 KB)\n- title: \"Freecash: Get Paid for Games & Surveys | Earn Real Cash\"\n- ใช้ Cloudflare + envoy, header x-fc-release: 1.1886.2\n- ฝั่งเว็บเซ็ตคุกกี้ fc_access_token / fc_refresh_token / fc_device_id ให้ตั้งแต่ยังไม่ล็อกอิน\n\nอยากให้ผมทำอะไรต่อกับเว็บนี้ครับ เช่น ดูหน้าไหนเฉพาะ ตรวจ API หรือแค่เช็คว่าล่มหรือไม่",
+      "model": "deepseek-v4.1-flash",
+      "ms": 6552
+    },
+    {
       "id": "r-my9rj7acw97",
       "at": "2026-12-30T06:37:36.570Z",
       "bot": "main",
@@ -776,27 +802,10 @@
       "answer": "ตรวจแล้วครับ (issue #2) — เครื่องนี้คือ GitHub Actions runner ไม่ใช่ VPS\n\nไฟล์ในโฟลเดอร์ bot/:\n- agent.mjs (9223 bytes)\n- memory.json (344)\n- routines.json (478)\n- run.mjs (922)\n- state.json (9177)\n- tick.mjs (1286)\n- work/ (โฟลเดอร์ย่อย ข้างในมีแค่ .gitkeep)\n\nเวอร์ชัน node: v20.20.2 (npm 10.8.2)\nระบบ: Linux x86_64, Ubuntu, hostname runnervmee2he\n\nหมายเหตุ: ลองตอบกลับใน issue แล้ว แต่ gh ไม่มี token ในรอบนี้ เลยตอบที่นี่แทนครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 3970
-    },
-    {
-      "id": "r-my9lctsv",
-      "at": "2026-12-30T03:44:43.545Z",
-      "message": "(อนุมัติ r-my9lbtis)",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ hostname",
-          "result": "runnervmee2he\n",
-          "ok": true
-        }
-      ],
-      "answer": "ชื่อเครื่องคือ runnervmee2he (เครื่อง Ubuntu ของ GitHub Actions runner)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 7995
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:37:36.570Z",
+  "updated_at": "2026-12-30T06:38:09.124Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -828,10 +837,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:37:36.570Z",
+      "last_run": "2026-12-30T06:38:09.124Z",
       "last_status": "ok",
-      "last_run_id": "r-my9rj7acw97",
-      "count": 27
+      "last_run_id": "r-my9rjvwse93",
+      "count": 28
     }
   }
 }
