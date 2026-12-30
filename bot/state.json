@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9ymbe7kf6",
+      "at": "2026-12-30T09:55:56.929Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 50644 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 3667
+    },
+    {
       "id": "r-my9ya5vbdf6",
       "at": "2026-12-30T09:46:41.739Z",
       "bot": "main",
@@ -1061,36 +1074,10 @@
       "answer": "ใช่ รันโค้ดใหม่แล้ว\n\n- process: pid 43449 `node .../freein-bot/service.mjs`\n- เริ่มรัน 07:12:27, ไฟล์ service.mjs แก้ล่าสุด 07:11:29 → ไฟล์ใหม่กว่า process เกิดหลังไฟล์ถูกแก้\n- log /tmp/freein-bot.log ท้ายสุด: \"phone key loaded from worker\" แล้วขึ้น \"service up\" 07:12:29 (มีข้อความ phone key แบบใหม่ เลยยืนยันว่าเป็นโค้ดชุดล่าสุด)",
       "model": "deepseek-v4.1-flash",
       "ms": 13530
-    },
-    {
-      "id": "r-my9srtk7ism",
-      "at": "2026-12-30T07:12:20.644Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว) แล้วตอบแค่ KILL-SCHEDULED จบ turn ทันที:\nprintf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED\n(สคริปต์จะรอ 6 วิ ให้คำตอบออกก่อน แล้วฆ่า service ตัวเก่า ตัวคุม sup.sh จะรันโค้ดใหม่ให้เองใน 3 วิ)",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ps -eo pid,ppid,args | grep -E 'service\\.mjs|sup\\.sh' | grep -v grep",
-          "result": "  40729       1 /bin/sh /tmp/sup.sh\n  40810   40729 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
-          "result": "KILL-SCHEDULED\n",
-          "ok": true
-        }
-      ],
-      "answer": "KILL-SCHEDULED",
-      "model": "deepseek-v4.1-flash",
-      "ms": 8253
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T09:46:41.739Z",
+  "updated_at": "2026-12-30T09:55:56.930Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1104,10 +1091,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T09:41:01.339Z",
+      "last_run": "2026-12-30T09:55:56.929Z",
       "last_status": "error",
-      "last_run_id": "r-my9y33oglcf",
-      "count": 11
+      "last_run_id": "r-my9ymbe7kf6",
+      "count": 12
     },
     "handoff": {
       "name": "handoff",
