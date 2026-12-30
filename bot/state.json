@@ -2,6 +2,33 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya4vheiqdy",
+      "at": "2026-12-30T12:51:38.768Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -w '\\nHTTP_CODE:%{http_code}\\n' https://freein-ai.pages.dev/health",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\nHTTP_CODE:200\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ printf '%s health: ok HTTP 200 model=deepseek-v4.1-flash\\n' \"$(date -u +%FT%TZ)\" >> bot/work/ops-report.txt; tail -3 bot/work/ops-report.txt",
+          "result": "2026-05-20T? HTTP 200 ok; model deepseek-v4.1-flash (default). endpoint https://freein-ai.pages.dev/healthdate: 2026-12-30T12:36:07Z\nhealth: 200\n2026-12-30T12:51:34Z health: ok HTTP 200 model=deepseek-v4.1-flash\n",
+          "ok": true
+        }
+      ],
+      "answer": "freein ปกติ: HTTP 200, status ok, โมเดลหลักคือ deepseek-v4.1-flash (มี auto และ unlimited เป็นทางเลือก) บันทึกลง bot/work/ops-report.txt แล้ว",
+      "model": "auto",
+      "person": "owner",
+      "ms": 40118
+    },
+    {
       "id": "r-mya4c5wtl34",
       "at": "2026-12-30T12:36:12.771Z",
       "bot": "ops",
@@ -709,23 +736,10 @@
       "model": "unlimited",
       "person": "web:OaQtG-_yLz75",
       "ms": 10731
-    },
-    {
-      "id": "r-mya0z57glvc",
-      "at": "2026-12-30T11:02:07.412Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "J",
-      "status": "ok",
-      "steps": [],
-      "answer": "มีอะไรให้ช่วยครับนาย พิมพ์ \"J\" มาเฉย ๆ ผมเลยไม่แน่ใจว่าหมายถึงอะไร",
-      "model": "unlimited",
-      "ms": 16408
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T12:36:12.772Z",
+  "updated_at": "2026-12-30T12:51:38.768Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -739,10 +753,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T12:36:12.771Z",
+      "last_run": "2026-12-30T12:51:38.768Z",
       "last_status": "ok",
-      "last_run_id": "r-mya4c5wtl34",
-      "count": 8
+      "last_run_id": "r-mya4vheiqdy",
+      "count": 9
     },
     "handoff": {
       "name": "handoff",
