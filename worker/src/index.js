@@ -108,15 +108,80 @@ async function telegram(req, env) {
   const rec = { at: new Date().toISOString(), update_id: u.update_id, from: fromId, who: (m.from && (m.from.username || m.from.first_name)) || "?", chat: chatId, message_id: m.message_id, date: m.date, text: String(m.text).slice(0, 200) };
   await env.BOTKV.put("tg_accepted:" + (u.update_id || Date.now()), JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 7 });
 
+  // The Studio answers in a second or two. GitHub Actions is only the fallback for when it is down.
+  const payload = {
+    update_id: u.update_id, text: String(m.text).slice(0, 800), chat: chatId,
+    who: (m.from && (m.from.username || m.from.first_name)) || "?", message_id: m.message_id, at: new Date().toISOString(),
+  };
+  if (await studioAlive(env)) {
+    await env.BOTKV.put("tq:" + String(Date.now()).padStart(14, "0") + ":" + (u.update_id || 0), JSON.stringify(payload), { expirationTtl: 3600 });
+    return json({ ok: true, route: "studio" });
+  }
   const status = await dispatch(env, "bot", {
-    text: String(m.text).slice(0, 800),
-    key: env.DEMO_KEY || "",
-    allow: "1",
-    kind: "telegram",
-    tg_chat: chatId,
-    tg_msg: String(m.message_id || ""),
+    text: payload.text, key: env.DEMO_KEY || "", allow: "1", kind: "telegram",
+    tg_chat: chatId, tg_msg: String(m.message_id || ""),
   });
-  return json({ ok: true, queued: status === 204 });
+  return json({ ok: true, route: "github", queued: status === 204 });
+}
+
+// ---- the Studio service: heartbeat, work queue, replies, repo sync ----
+function studioAuth(req, env) {
+  return (req.headers.get("authorization") || "") === "Bearer " + (env.STUDIO_SECRET || "-");
+}
+
+async function studioBeat(req, env) {
+  if (!studioAuth(req, env)) return json({ ok: false }, 401);
+  await env.BOTKV.put("studio_beat", String(Date.now()), { expirationTtl: 600 });
+  return json({ ok: true });
+}
+
+async function studioAlive(env) {
+  const t = await env.BOTKV.get("studio_beat");
+  return t && Date.now() - Number(t) < 90000;
+}
+
+async function studioPull(req, env) {
+  if (!studioAuth(req, env)) return json({ ok: false }, 401);
+  const list = await env.BOTKV.list({ prefix: "tq:", limit: 10 });
+  const updates = [];
+  for (const k of list.keys) {
+    const v = await env.BOTKV.get(k.name);
+    await env.BOTKV.delete(k.name);
+    if (v) { try { updates.push(JSON.parse(v)); } catch {} }
+  }
+  return json({ ok: true, updates, alive: true });
+}
+
+async function studioReply(req, env) {
+  if (!studioAuth(req, env)) return json({ ok: false }, 401);
+  let b = {};
+  try { b = await req.json(); } catch {}
+  if (!b.chat_id || !b.text) return json({ ok: false, error: "chat_id and text required" }, 400);
+  const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text: String(b.text).slice(0, 4000), disable_web_page_preview: true });
+  return json({ ok: r.ok, status: r.status });
+}
+
+async function studioSync(req, env) {
+  if (!studioAuth(req, env)) return json({ ok: false }, 401);
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const files = b.files || {};
+  const out = {};
+  for (const [p, content] of Object.entries(files)) {
+    if (!/^bot\/(state\.json|bots\/[a-z0-9_-]+\/memory\.json)$/.test(p)) { out[p] = "skipped"; continue; }
+    const cur = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${p}?ref=${BRANCH}`, {
+      headers: { authorization: "Bearer " + env.GH_TOKEN, accept: "application/vnd.github+json", "user-agent": "freein-bot-api" },
+    });
+    const body = { message: "studio: " + p, content: btoa(unescape(encodeURIComponent(content))), branch: BRANCH };
+    if (cur.ok) { const j = await cur.json(); body.sha = j.sha; }
+    const put = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${p}`, {
+      method: "PUT",
+      headers: { authorization: "Bearer " + env.GH_TOKEN, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "freein-bot-api" },
+      body: JSON.stringify(body),
+    });
+    out[p] = put.status;
+  }
+  return json({ ok: true, files: out });
 }
 
 async function tgReply(req, env) {
@@ -158,6 +223,10 @@ export default {
     if (url.pathname === "/api/say" && req.method === "POST") return say(req, env);
     if (url.pathname === "/telegram/webhook" && req.method === "POST") return telegram(req, env);
     if (url.pathname === "/api/tg-reply" && req.method === "POST") return tgReply(req, env);
+    if (url.pathname === "/api/studio/beat" && req.method === "POST") return studioBeat(req, env);
+    if (url.pathname === "/api/studio/pull") return studioPull(req, env);
+    if (url.pathname === "/api/studio/reply" && req.method === "POST") return studioReply(req, env);
+    if (url.pathname === "/api/studio/sync" && req.method === "POST") return studioSync(req, env);
     if (url.pathname === "/api/tg-log") {
       if ((req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 401);
       const out = {};
@@ -169,7 +238,7 @@ export default {
       }
       return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [] });
     }
-    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 7, last_cron: await env.BOTKV.get("last_cron") });
+    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await env.BOTKV.get("last_cron"), studio_alive: await studioAlive(env) });
     if (url.pathname === "/" || url.pathname === "/bot") {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
