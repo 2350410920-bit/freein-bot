@@ -2,6 +2,80 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9s0vhffv4",
+      "at": "2026-12-30T06:51:54.887Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ทดสอบมือถือจริง: เปิดมือถือด้วย phone_start แล้วแตะไอคอน Settings บนหน้าจอ (ใช้พิกัดจาก phone_state) อ่านหน้าจอว่าเครื่องเป็น Android อะไร ถ่ายภาพหน้าจอด้วย phone_screenshot แล้วปิดเครื่องด้วย phone_stop รายงาน: id เครื่อง, สิ่งที่เห็นบนจอ, นาทีที่ใช้ และโควต้าที่เหลือ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la; ls -la ..; which phone_start phone_state phone_screenshot phone_stop 2>&1 | head",
+          "result": "total 16\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 05:48 .\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 06:50 ..\n-rwxr--r-- 1 nli421013 nli421013    0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013 1873 Dec 30 05:09 ops-report.txt\ntotal 188\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 ..\n-rwxr--r-- 1 nli421013 nli421013  15191 Dec 30 06:50 agent.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  1  2000 bots\n-rwxr--r-- 1 nli421013 nli421013    214 Dec 30 05:09 bots.json\n-rwxr--r-- 1 nli421013 nli421013   1587 Dec 30 05:09 handoff.mjs\n-rwxr--r-- 1 nli421013 nli421013    554 Dec 30 05:09 memory.json\n-rw-r--r-- 1 nli421013 nli421013  12516 Dec 30 06:50 phone.mjs\n-rwxr--r-- 1 nli421013 nli421013    612 Dec 30 05:09 routines.json\n-rwxr--r-- 1 nli421013 nli421013   1011 Dec 30 05:09 run.mjs\n-rwxr--r-- 1 nli421013 nli421013 102658 Dec 30 06:50 state.json\n-rwxr--r-- 1 nli421013 nli421013   1348 Dec 30 05:09 tick.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 work\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ compgen -c | grep -i phone | sort -u | head -50",
+          "result": "(ไม่มี output)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cat ../bots.json; echo ---; head -60 ../phone.mjs",
+          "result": "[\n  {\n    \"id\": \"main\",\n    \"name\": \"main\",\n    \"role\": \"primary bot, talks to Ash, hands work off\"\n  },\n  {\n    \"id\": \"ops\",\n    \"name\": \"ops\",\n    \"role\": \"owns the freein service: health, deploys, numbers\"\n  }\n]---\n// The bot's own cloud Android phone (mobilerun). One device at a time, stopped when the turn ends.\n// Free plan is 60 Android minutes a month, so every function here is written to cost as little as\n// possible: nothing starts unless a tool asks for it, and the turn's end always stops the device.\nimport fs from \"node:fs\";\nimport path from \"node:path\";\n\nexport const MR_API = \"https://api.mobilerun.ai/v1\";\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n\nexport function phoneCfg(root) {\n  let c = {};\n  try { c = JSON.parse(fs.readFileSync(path.join(root, \"config.json\"), \"utf8\")); } catch {}\n  return {\n    key: c.mobilerun_key || process.env.MOBILERUN_API_KEY || \"\",\n    monthly: Number(c.mobilerun_monthly_minutes || 60),\n  };\n}\n\nexport const ledgerPath = (root) => path.join(root, \"bot\", \"phone.json\");\n\nexport function ledger(root) {\n  const month = new Date().toISOString().slice(0, 7);\n  let l = {};\n  try { l = JSON.parse(fs.readFileSync(ledgerPath(root), \"utf8\")); } catch {}\n  if (l.month !== month) l = { month, minutes: 0, sessions: 0, last: l.last || null };\n  l.sessions = l.sessions || 0;\n  return l;\n}\n\nfunction saveLedger(root, l) {\n  fs.mkdirSync(path.dirname(ledgerPath(root)), { recursive: true });\n  fs.writeFileSync(ledgerPath(root), JSON.stringify(l, null, 2) + \"\\n\");\n}\n\nexport function usage(root) {\n  const c = phoneCfg(root);\n  const l = ledger(root);\n  return { month: l.month, used: Math.round(l.minutes * 10) / 10, remaining: Math.max(0, Math.round((c.monthly - l.minutes) * 10) / 10), sessions: l.sessions };\n}\n\nasync function api(root, method, p, body, timeoutMs = 25000) {\n  const c = phoneCfg(root);\n  if (!c.key) throw new Error(\"ยังไม่ได้ตั้งค่า mobilerun_key ใน config.json\");\n  const ac = new AbortController();\n  const t = setTimeout(() => ac.abort(), timeoutMs);\n  try {\n    const r = await fetch(MR_API + p, {\n      method,\n      headers: Object.assign({ authorization: \"Bearer \" + c.key }, body ? { \"content-type\": \"application/json\" } : {}),\n      body: body ? JSON.stringify(body) : undefined,\n      signal: ac.signal,\n    });\n    const text = await r.text();\n    let j = null;\n    try { j = JSON.parse(text); } catch {}\n    if (!r.ok) throw new Error(\"mobilerun \" + r.status + \": \" + String(text).slice(0, 220));\n    return j === null ? text : j;\n  } finally { clearTimeout(t); }\n}\n\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ls ../bots; echo ---; cat ../work/ops-report.txt",
+          "result": "main\nops\n---\nfreein health check\n===================\n\nchecked_at_utc: (this run) $(date -u) -- see shell\ncommand:        curl -s -o body -w \"HTTP:%{http_code} TIME:%{time_total}\" https://freein-ai.pages.dev/health\nhttp_status:    200\ntime_total:     0.10s\n\nbody:\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n\nsummary:\n- health: normal. status=\"ok\", HTTP 200, 0.10s.\n- default model: deepseek-v4.1-flash (default:true, label \"DeepSeek V4.1 Flash\") -- from live response.\n- model ids: auto, unlimited, deepseek-v4.1-flash (models_source: gateway).\n- rate limits: 1200 req / 3600s per IP (dsh), 1200 req / 3600s per API key; daily_token_cap null.\n- sessions: /v1/session, ttl default 3600s, max 2592000s.\n- previous run (Wed Dec 30 04:53:52 UTC 2026) also 200/ok, same model -- no change.\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ sed -n 60,400p ../phone.mjs",
+          "result": "\nexport async function listDevices(root) {\n  const j = await api(root, \"GET\", \"/devices\");\n  return (j && j.items) || [];\n}\n\nasync function runningDevice(root) {\n  try {\n    const d = await listDevices(root);\n    return d.find((x) => x && [\"running\", \"starting\", \"awake\", \"ready\", \"stopping\"].includes(x.state)) || null;\n  } catch { return null; }\n}\n\n// Starts one device and waits for it to be usable. Refuses when any device is already awake:\n// the free plan is 60 minutes a month and two phones at once would burn it twice as fast.\nexport async function start(root, opts = {}) {\n  const u = usage(root);\n  if (u.remaining <= 0) return { ok: false, text: `โควต้ามือถือเดือน ${u.month} หมดแล้ว (ใช้ไป ${u.used} จาก ${phoneCfg(root).monthly} นาที) ไม่เปิดเครื่องใหม่` };\n  const busy = await runningDevice(root);\n  if (busy) return { ok: false, text: `มีมือถือเปิดอยู่แล้ว (${busy.name || busy.id}, สถานะ ${busy.state}) ต้องหยุดตัวเดิมก่อน ถึงจะเปิดตัวใหม่ได้` };\n\n  let j;\n  try {\n    j = await api(root, \"POST\", \"/devices?deviceType=android_cloud_phone&billing=minute\", opts.name ? { name: opts.name } : undefined, 40000);\n  } catch (e) {\n    const m = String(e.message || e);\n    if (/plan_device_slots_exhausted|RESOURCE_EXHAUSTED/.test(m)) return { ok: false, text: \"เครื่องยังไม่ว่าง (แผนฟรีมีช่องเดียว) เครื่องเดิมกำลังปิดอยู่ รอสักครู่แล้วลองใหม่\" };\n    return { ok: false, text: \"เปิดเครื่องไม่สำเร็จ: \" + m.slice(0, 160) };\n  }\n  const id = (j && (j.id || (j.device && j.device.id))) || \"\";\n  if (!id) return { ok: false, text: \"เปิดเครื่องแล้วแต่ไม่ได้ id กลับมา: \" + JSON.stringify(j).slice(0, 200) };\n\n  const l = ledger(root);\n  l.device = { id, name: (j && j.name) || opts.name || \"freein\", started_at: new Date().toISOString() };\n  saveLedger(root, l);\n\n  const t0 = Date.now();\n  let dev = j;\n  while (Date.now() - t0 < 60000) {\n    await sleep(2500);\n    try { dev = await api(root, \"GET\", \"/devices/\" + id); } catch { continue; }\n    if (dev && (dev.state === \"running\" || dev.state === \"awake\" || dev.state === \"ready\")) break;\n    if (dev && (dev.state === \"error\" || dev.state === \"failed\")) return { ok: false, text: \"เครื่องเปิดไม่สำเร็จ: \" + (dev.stateMessage || dev.state) };\n  }\n  const ready = dev && (dev.state === \"running\" || dev.state === \"awake\" || dev.state === \"ready\");\n  const secs = Math.round((Date.now() - t0) / 1000);\n  const u2 = usage(root);\n  return {\n    ok: !!ready,\n    text: (ready ? `เปิดมือถือแล้ว (${id}) ใช้เวลา ${secs} วิ` : `เครื่องยังไม่พร้อมหลัง ${secs} วิ (สถานะ ${dev && dev.state})`)\n      + `\\nโควต้าเดือน ${u2.month}: ใช้ไป ${u2.used} นาที เหลือ ${u2.remaining} นาที`,\n    id,\n  };\n}\n\nconst txt = (e) => String(e.text || e.contentDescription || e.label || \"\").replace(/\\s+/g, \" \").trim();\n\nfunction flat(node, out, depth = 0) {\n  if (!node || out.length > 90) return out;\n  const b = node.boundsInScreen || node.bounds || null;\n  const t = txt(node);\n  const clickable = node.isClickable || node.clickable;\n  const editable = node.isEditable || node.editable || /EditText|TextField|AutoComplete/i.test(String(node.className || \"\"));\n  if (t || clickable || editable) {\n    const cx = b ? Math.round((Number(b.left) + Number(b.right)) / 2) : null;\n    const cy = b ? Math.round((Number(b.top) + Number(b.bottom)) / 2) : null;\n    out.push(`${out.length + 1}. ${t ? '\"' + t.slice(0, 70) + '\"' : \"(\" + (node.className || node.type || \"element\") + \")\"}`\n      + (cx !== null ? ` @${cx},${cy}` : \"\") + (clickable ? \" [แตะได้]\" : \"\") + (editable ? \" [พิมพ์ได้]\" : \"\"));\n  }\n  const kids = node.children || node.nodes || [];\n  for (const k of kids) flat(k, out, depth + 1);\n  return out;\n}\n\nexport async function state(root) {\n  const id = await currentId(root);\n  if (!id) return { ok: false, text: \"ยังไม่มีมือถือที่เปิดอยู่ ใช้ phone_start ก่อน\" };\n  const j = await api(root, \"GET\", `/devices/${id}/ui-state`);\n  const tree = (j && (j.a11y_tree || j.a11yTree)) || null;\n  const lines = [];\n  if (Array.isArray(tree)) { for (const n of tree)\n… (ตัด 4695 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la ..; ls -la ../bot 2>/dev/null; cat ../config.json 2>/dev/null | head -20; echo \"KEY set: ${MOBILERUN_API_KEY:+yes}\"",
+          "result": "total 188\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 ..\n-rwxr--r-- 1 nli421013 nli421013  15191 Dec 30 06:50 agent.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  1  2000 bots\n-rwxr--r-- 1 nli421013 nli421013    214 Dec 30 05:09 bots.json\n-rwxr--r-- 1 nli421013 nli421013   1587 Dec 30 05:09 handoff.mjs\n-rwxr--r-- 1 nli421013 nli421013    554 Dec 30 05:09 memory.json\n-rw-r--r-- 1 nli421013 nli421013  12516 Dec 30 06:50 phone.mjs\n-rwxr--r-- 1 nli421013 nli421013    612 Dec 30 05:09 routines.json\n-rwxr--r-- 1 nli421013 nli421013   1011 Dec 30 05:09 run.mjs\n-rwxr--r-- 1 nli421013 nli421013 102658 Dec 30 06:50 state.json\n-rwxr--r-- 1 nli421013 nli421013   1348 Dec 30 05:09 tick.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 work\nKEY set: \n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd .. && find / -name \"config.json\" -path \"*bot*\" 2>/dev/null | head; env | grep -i -E \"mobilerun|phone\" ; cat bot/phone.json 2>/dev/null",
+          "result": "/home/zeus/content/freein-bot/config.json\n/teamspace/studios/this_studio/freein-bot/config.json",
+          "ok": false
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd .. && node -e 'import(\"./phone.mjs\").then(async m=>{console.log(JSON.stringify(m.usage(\"/\")));})' 2>&1 | head -20",
+          "result": "{\"month\":\"2026-12\",\"used\":0,\"remaining\":60,\"sessions\":0}\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ pwd; cd .. && node -e 'const c=JSON.parse(require(\"fs\").readFileSync(\"config.json\",\"utf8\"));console.log(\"keys:\",Object.keys(c));console.log(\"has_mr_key:\", !!c.mobilerun_key, \"len:\", (c.mobilerun_key||\"\").length, \"monthly:\", c.mobilerun_monthly_minutes)' 2>&1",
+          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\nnode:fs:440\n    return binding.readFileUtf8(path, stringToFlags(options.flag));\n                   ^\n\nError: ENOENT: no such file or directory, open 'config.json'\n    at Object.readFileSync (node:fs:440:20)\n    at [eval]:1:34\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_string:74:3 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: 'config.json'\n}\n\nNode.js v22.23.5",
+          "ok": false
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && ls -la && node -e 'const c=JSON.parse(require(\"fs\").readFileSync(\"config.json\",\"utf8\"));console.log(\"keys:\",Object.keys(c));console.log(\"has_mr_key:\", !!c.mobilerun_key, \"len:\", (c.mobilerun_key||\"\").length, \"monthly:\", c.mobilerun_monthly_minutes)'",
+          "result": "total 52\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 06:50 .\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 05:48 ..\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 06:50 bot\n-rwxr--r-- 1 nli421013 nli421013  168 Dec 30 05:08 config.json\n-rwxr--r-- 1 nli421013 nli421013 4030 Dec 30 05:15 loadtest.mjs\n-rwxr--r-- 1 nli421013 nli421013 9322 Dec 30 06:51 service.log\n-rwxr--r-- 1 nli421013 nli421013 3507 Dec 30 05:09 service.mjs\ndrwxr-xr-x 2 nli421013 nli421013 4096 Dec 30 06:50 studio\nkeys: [ 'worker', 'secret', 'key', 'poll_ms' ]\nhas_mr_key: false len: 0 monthly: undefined\n",
+          "ok": true
+        }
+      ],
+      "answer": "(จบโดยไม่มีคำตอบ)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 39716
+    },
+    {
       "id": "r-my9s08wbm3g",
       "at": "2026-12-30T06:50:59.159Z",
       "bot": "main",
@@ -880,29 +954,10 @@
       "answer": "จำแล้ว และส่งงานให้ ops แล้ว\n\n- จำว่า Ash ชอบคำตอบสั้น ๆ ภาษาไทย\n- งานเช็ค health ส่งให้ ops แล้ว: curl ไปที่ https://freein-ai.pages.dev/health เขียนผลลง bot/work/ops-report.txt และให้ ops จำว่าตัวเองดูแล health ของ freein",
       "model": "deepseek-v4.1-flash",
       "ms": 3104
-    },
-    {
-      "id": "r-my9nqyp2kw5",
-      "at": "2026-12-30T04:51:41.998Z",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s -o /tmp/h.json -w \"HTTP %{http_code} time %{time_total}s\\n\" https://freein-ai.pages.dev/health; cat /tmp/h.json",
-          "result": "HTTP 200 time 0.212177s\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
-          "ok": true
-        }
-      ],
-      "answer": "สุขภาพ freein ok: HTTP 200 ตอบใน 0.21s, status=ok, โมเดลหลัก deepseek-v4.1-flash (default) พร้อม auto/unlimited, models_source=gateway ไม่มีอะไรผิดปกติ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 7688
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:50:59.159Z",
+  "updated_at": "2026-12-30T06:51:54.887Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -934,10 +989,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:50:59.159Z",
+      "last_run": "2026-12-30T06:51:54.887Z",
       "last_status": "ok",
-      "last_run_id": "r-my9s08wbm3g",
-      "count": 33
+      "last_run_id": "r-my9s0vhffv4",
+      "count": 34
     }
   }
 }
