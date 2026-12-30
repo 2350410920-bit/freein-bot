@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya229pjmb1",
+      "at": "2026-12-30T11:32:20.178Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "what is 2 plus 2",
+      "status": "ok",
+      "steps": [],
+      "answer": "4\n\n(auto → auto)",
+      "model": "auto",
+      "person": "web:Y1XBr1UlymzK",
+      "ms": 3755
+    },
+    {
       "id": "r-mya21sh6veo",
       "at": "2026-12-30T11:32:01.680Z",
       "bot": "main",
@@ -621,23 +635,10 @@
       "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48262 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
       "model": "deepseek-v4.1-flash",
       "ms": 5029
-    },
-    {
-      "id": "r-mya018luozx",
-      "at": "2026-12-30T10:35:29.401Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "via the new host",
-      "status": "error",
-      "steps": [],
-      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48277 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
-      "model": "deepseek-v4.1-flash",
-      "ms": 295
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:32:01.680Z",
+  "updated_at": "2026-12-30T11:32:20.178Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -669,10 +670,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:32:01.680Z",
+      "last_run": "2026-12-30T11:32:20.178Z",
       "last_status": "ok",
-      "last_run_id": "r-mya21sh6veo",
-      "count": 117
+      "last_run_id": "r-mya229pjmb1",
+      "count": 118
     }
   }
 }
