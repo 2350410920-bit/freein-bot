@@ -11,6 +11,10 @@ const ROOT = process.env.BOT_ROOT || "/teamspace/freein-bot";
 const CFG = readJson(path.join(ROOT, "config.json"), {});
 const WORKER = (CFG.worker || process.env.WORKER_URL || "").replace(/\/+$/, "");
 const SECRET = CFG.secret || process.env.STUDIO_SECRET || "";
+// A gateway key in config.json means the bot talks to the gateway directly instead of through
+// the public host: one hop less, and the sponsor line still comes from the worker.
+const GW = CFG.gw_base && CFG.gw_key ? { base: String(CFG.gw_base).replace(/\/+$/, ""), key: CFG.gw_key } : null;
+if (GW) process.env.FREEIN_API = GW.base;
 const POLL_MS = Number(CFG.poll_ms || 1000);
 const BEAT_MS = 20000;
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -64,7 +68,7 @@ async function handle(u) {
   let run = null;
   try {
     run = await runTurn({
-      root: ROOT, botId: u.bot || "main", key: CFG.key || process.env.FREEIN_KEY || "",
+      root: ROOT, botId: u.bot || "main", key: GW ? GW.key : (CFG.key || process.env.FREEIN_KEY || ""),
       message: u.text, allow: true, trigger: { kind: "telegram", id: "telegram" },
       model: u.model || undefined,
       // Who this memory belongs to. Telegram here is only ever the owner (the webhook is
