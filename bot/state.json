@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya19f8xmi2",
+      "at": "2026-12-30T11:09:58.137Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 11",
+      "status": "ok",
+      "steps": [],
+      "answer": "What should I count to 11? (e.g., files, lines, items) — give me the target and I'll do it.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 7560
+    },
+    {
       "id": "r-mya19dqd4hk",
       "at": "2026-12-30T11:09:50.446Z",
       "bot": "main",
@@ -668,30 +682,10 @@
       "answer": "รับทราบครับ \"count check 1\" — เครื่องยังปกติ (cwd = freein-bot/bot/work, service.log ล่าสุด 06:58 run ok) แต่ไม่เจอไฟล์ตัวนับอะไรเลยใน bot/work มีแค่ ops-report.txt กับภาพหน้าจอโทรศัพท์\n\nจะให้นับอะไรครับ บอกมาได้เลย (เช่น จำนวน run ใน service.log, จำนวน request, หรือรอบทดสอบ)",
       "model": "deepseek-v4.1-flash",
       "ms": 7400
-    },
-    {
-      "id": "r-my9ukt123vt",
-      "at": "2026-12-30T08:02:49.923Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "cookie probe one",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null | head -50; echo ---; grep -ril \"cookie\" bot/work 2>/dev/null | head -20",
-          "result": "---\n",
-          "ok": true
-        }
-      ],
-      "answer": "ยังไม่เห็นงาน cookie ในเครื่องครับ bot/work ว่างเปล่า ไม่มีไฟล์อะไรเกี่ยวกับ cookie เลย\n\n\"cookie probe one\" หมายถึงอะไรครับ\n- ให้เช็ค cookie ของเว็บ freein?\n- ให้ probe หน้าเว็บอะไรสักตัว?\n- หรือเป็นแค่ข้อความทดสอบ\n\nบอกเป้าหมายมา 1 บรรทัด เดี๋ยวจัดให้ (ถ้าเป็นเรื่อง service freein ผมจะส่งต่อ ops)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 5581
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:09:50.446Z",
+  "updated_at": "2026-12-30T11:09:58.137Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -723,10 +717,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:09:50.446Z",
+      "last_run": "2026-12-30T11:09:58.137Z",
       "last_status": "ok",
-      "last_run_id": "r-mya19dqd4hk",
-      "count": 104
+      "last_run_id": "r-mya19f8xmi2",
+      "count": 105
     }
   }
 }
