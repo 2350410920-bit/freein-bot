@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myalhghs62g",
+      "at": "2026-12-30T20:35:58.125Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "error",
+      "steps": [],
+      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 365
+    },
+    {
       "id": "r-myaky696rq3",
       "at": "2026-12-30T20:20:58.283Z",
       "bot": "ops",
@@ -863,24 +877,10 @@
       "model": "unlimited",
       "person": "code:P62FSX",
       "ms": 3426
-    },
-    {
-      "id": "r-mya8e1c7hzw",
-      "at": "2026-12-30T14:29:24.528Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "what is my cat called?",
-      "status": "ok",
-      "steps": [],
-      "answer": "I don't know — you haven't told me your cat's name, and I don't have any memory of it.",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 1385
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T20:20:58.283Z",
+  "updated_at": "2026-12-30T20:35:58.125Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -894,10 +894,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T20:20:58.283Z",
+      "last_run": "2026-12-30T20:35:58.125Z",
       "last_status": "error",
-      "last_run_id": "r-myaky696rq3",
-      "count": 21
+      "last_run_id": "r-myalhghs62g",
+      "count": 22
     },
     "handoff": {
       "name": "handoff",
