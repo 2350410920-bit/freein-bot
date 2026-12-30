@@ -2,6 +2,45 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myac0o3l0o1",
+      "at": "2026-12-30T16:11:38.637Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -w '\\nHTTP:%{http_code}\\n' https://freein-ai.pages.dev/health",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\nHTTP:200\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ printf 'freein health %s: status=%s model=%s http=200\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"$(curl -s https://freein-ai.pages.dev/health | grep -o '\"status\":\"[^\"]*\"')\" \"$(curl -s https://freein-ai.pages.dev/health | grep -o '\"model\":\"[^\"]*\"')\" >> /bot/work/ops-report.txt; tail -1 /bot/work/ops-report.txt",
+          "result": "/bin/sh: 1: cannot create /bot/work/ops-report.txt: Directory nonexistent\ntail: cannot open '/bot/work/ops-report.txt' for reading: No such file or directory",
+          "ok": false
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ pwd; ls -la; curl -s https://freein-ai.pages.dev/health | head -c 300",
+          "result": "/home/runner/work/freein-bot/freein-bot/bot/work\ntotal 16\ndrwxr-xr-x 3 runner runner 4096 Dec 30 16:10 .\ndrwxr-xr-x 4 runner runner 4096 Dec 30 16:10 ..\n-rw-r--r-- 1 runner runner    0 Dec 30 16:10 .gitkeep\ndrwxr-xr-x 3 runner runner 4096 Dec 30 16:10 bot\n-rw-r--r-- 1 runner runner  162 Dec 30 16:10 ops-report.txt\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"l",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /home/runner/work/freein-bot/freein-bot/bot/work && printf '%s status=ok http=200 model=deepseek-v4.1-flash\\n' \"$(date -u +%H:%M:%SZ)\" >> ops-report.txt && cat ops-report.txt",
+          "result": "2025 run: curl -s https://freein-ai.pages.dev/health -> HTTP 200, status ok, model deepseek-v4.1-flash. ปกติ ไม่มีข้อผิดพลาด16:11:37Z status=ok http=200 model=deepseek-v4.1-flash\n",
+          "ok": true
+        }
+      ],
+      "answer": "freein สุขภาพดี: HTTP 200, status ok, โมเดลหลักคือ deepseek-v4.1-flash (ผ่าน gateway) ไม่มีปัญหาและไม่มีข้อผิดพลาด",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 40716
+    },
+    {
       "id": "r-myabhdtuggu",
       "at": "2026-12-30T15:56:26.683Z",
       "bot": "ops",
@@ -674,24 +713,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 6492
-    },
-    {
-      "id": "r-mya19v1y5n2",
-      "at": "2026-12-30T11:10:14.298Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count 15",
-      "status": "ok",
-      "steps": [],
-      "answer": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
-      "model": "unlimited",
-      "person": "web:KTrDqKRkPe-B",
-      "ms": 3236
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T15:56:26.683Z",
+  "updated_at": "2026-12-30T16:11:38.637Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -705,10 +730,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T15:56:26.683Z",
+      "last_run": "2026-12-30T16:11:38.637Z",
       "last_status": "ok",
-      "last_run_id": "r-myabhdtuggu",
-      "count": 6
+      "last_run_id": "r-myac0o3l0o1",
+      "count": 7
     },
     "handoff": {
       "name": "handoff",
