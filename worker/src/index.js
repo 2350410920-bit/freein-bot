@@ -3,15 +3,27 @@ import PAGE from "./page.html";
 const OWNER = "2350410920-bit";
 const REPO = "freein-bot";
 const BRANCH = "main";
-const RAW = (p) => `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${p}`;
 
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-async function getJson(url) {
-  const r = await fetch(url, { cf: { cacheTtl: 0 } });
-  if (!r.ok) return null;
-  try { return await r.json(); } catch { return null; }
+// raw.githubusercontent.com is CDN-cached for 5 minutes and ignores a cache-busting query,
+// so a run committed a minute ago would still read as missing. The contents API is never stale.
+async function getJson(env, path) {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`, {
+      headers: {
+        authorization: "Bearer " + env.GH_TOKEN,
+        accept: "application/vnd.github.raw",
+        "user-agent": "freein-bot-api",
+        "cache-control": "no-cache",
+      },
+    });
+    if (!r.ok) return { __err: "http " + r.status };
+    return JSON.parse(await r.text());
+  } catch (e) {
+    return { __err: String((e && e.message) || e) };
+  }
 }
 
 async function limited(env, key, seconds) {
@@ -55,12 +67,14 @@ async function say(req, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/api/state") {
-      const [state, memory] = await Promise.all([getJson(RAW("bot/state.json")), getJson(RAW("bot/memory.json"))]);
-      return json({ state: state || { runs: [], pending: null }, memory: memory || [] });
+    if (url.pathname === "/api/state" || url.pathname === "/api/state/") {
+      const [state, memory] = await Promise.all([getJson(env, "bot/state.json"), getJson(env, "bot/memory.json")]);
+      const bad = [state && state.__err, memory && memory.__err].filter(Boolean);
+      if (bad.length && url.searchParams.get("debug")) return json({ ok: false, errors: bad }, 500);
+      return json({ state: state && !state.__err ? state : { runs: [], pending: null }, memory: memory && !memory.__err ? memory : [] });
     }
     if (url.pathname === "/api/say" && req.method === "POST") return say(req, env);
-    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot" });
+    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 6 });
     if (url.pathname === "/" || url.pathname === "/bot") {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
