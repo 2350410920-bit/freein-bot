@@ -284,6 +284,7 @@
   var seen = localStorage.getItem("bot-seen") || "";
   var photoSeen = null;
   var waiting = false;
+  var waitNote = "";
   var $ = function (s) { return document.querySelector(s); };
   var scroll = $("#scroll"), thread = $("#thread"), empty = $("#empty"), dot = $("#dot"), sttext = $("#statetext");
 
@@ -389,7 +390,7 @@
     if (waiting) {
       var w = document.createElement("div");
       w.className = "waiting";
-      w.innerHTML = "<i></i><i></i><i></i><span>Queued. A run takes about a minute.</span>";
+      w.innerHTML = "<i></i><i></i><i></i><span>" + (waitNote || "Queued. A run takes about a minute.") + "</span>";
       thread.appendChild(w);
     }
     if (keep || has) toBottom();
@@ -444,7 +445,13 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         $("#send").disabled = false;
-        if (j.ok) { toBottom(); return; }
+        if (j.ok) {
+          // The machine being asleep is not an error: the message is in the queue and the thread
+          // says so until the answer arrives.
+          waitNote = j.route === "queued" ? "The machine is asleep. Your message is queued and will be answered when it wakes." : "";
+          setOnline(j.route !== "queued");
+          render(); toBottom(); return;
+        }
         waiting = false;
         if (typeof j.left === "number") { ME = ME || {}; ME.left = j.left; paintGate(); }
         if (j.code === "code") {
