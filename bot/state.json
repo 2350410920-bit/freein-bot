@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya8psw0x1w",
+      "at": "2026-12-30T14:38:32.280Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "gateway test two: reply with the single word OK",
+      "status": "error",
+      "steps": [],
+      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 225
+    },
+    {
       "id": "r-mya8om1cyu1",
       "at": "2026-12-30T14:37:36.717Z",
       "bot": "main",
@@ -647,24 +661,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 2128
-    },
-    {
-      "id": "r-mya18jtyj6f",
-      "at": "2026-12-30T11:09:15.522Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count 5",
-      "status": "ok",
-      "steps": [],
-      "answer": "1, 2, 3, 4, 5.",
-      "model": "unlimited",
-      "person": "web:KTrDqKRkPe-B",
-      "ms": 5660
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:37:36.720Z",
+  "updated_at": "2026-12-30T14:38:32.289Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -696,10 +696,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:37:36.717Z",
+      "last_run": "2026-12-30T14:38:32.280Z",
       "last_status": "error",
-      "last_run_id": "r-mya8om1cyu1",
-      "count": 138
+      "last_run_id": "r-mya8psw0x1w",
+      "count": 139
     }
   }
 }
