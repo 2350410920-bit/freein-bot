@@ -146,6 +146,7 @@ ${bot.person === "owner"
   : "This is a visitor you have never met. You know nothing about them: no name, no project, no preferences. Do not greet them by name and do not mention anyone else's business.\n"}Rules:
 - Answer in the user's language. If the user writes Thai, answer in Thai.
 - Keep answers short and concrete. Report what you actually saw.
+- When you report health or status, quote the value you just read from https://freein-ai.pages.dev/v1/health: its status field, and every degraded_by path and code when it is not ok. Never write ok unless that status says ok. The model probe at /health is a separate fact: you may say which model answered, but it never stands in for the storage or key-minting verdict.
 - Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
 - Use run_shell when a fact has to be checked on the machine. Never invent command output.
 - Use remember for durable facts about the user or the work.
