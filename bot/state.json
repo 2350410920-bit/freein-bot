@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya18jtyj6f",
+      "at": "2026-12-30T11:09:15.522Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 5",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3, 4, 5.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 5660
+    },
+    {
       "id": "r-mya18bs82w7",
       "at": "2026-12-30T11:09:08.665Z",
       "bot": "main",
@@ -755,36 +769,10 @@
       "answer": "รับทราบครับนาย \"test four\" ผ่าน — main ทำงานปกติ\n\nเครื่อง: cs-01mb2qfv0n7fms3y9qprkws2zj เวลา 2026-12-30 08:00 UTC\nโฟลเดอร์ bot/work ว่างอยู่ ยังไม่มีไฟล์จากบอทตัวไหน\n\nถ้าอยากให้ทดสอบอะไรเฉพาะ (เช่น freein health หรือสั่งงาน ops) บอกได้เลยครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 2057
-    },
-    {
-      "id": "r-my9uhsx2nes",
-      "at": "2026-12-30T08:00:26.675Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "test three",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null || ls -la .; echo \"---\"; cat bot/work/*.md 2>/dev/null | head -50",
-          "result": "total 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n---\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot 2>/dev/null && ls && tail -5 service.log 2>/dev/null",
-          "result": "bot\nconfig.json\nloadtest.mjs\nservice.log\nservice.mjs\nstudio\n2026-12-30T06:57:44.581Z reply {\"ok\":true,\"app\":true,\"ad\":true} 2962ms total\n2026-12-30T06:58:21.762Z update app-1798613901257 from app : รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว ไม่ต้องแก้อะไร):\nprintf '%s\\n' '#!/bi\n2026-12-30T06:58:28.847Z run r-my9sa0n76l4 ok 7085ms\n2026-12-30T06:58:29.110Z reply {\"ok\":true,\"app\":true,\"ad\":true} 7348ms total\n",
-          "ok": true
-        }
-      ],
-      "answer": "ได้รับ test three ครับ — บอทตอบได้ปกติ\n\nที่เช็คเครื่องนี้:\n- bot/work มีไฟล์อยู่ (ops-report.txt + screenshot มือถือ 4 รูป ล่าสุด 07:21)\n- service.log ของ freein-bot ล่าสุด 06:58 ตอบ ok {\"ok\":true,\"app\":true,\"ad\":true}\n\nต้องการให้ทำอะไรต่อ บอกได้เลย",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2445
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:09:08.665Z",
+  "updated_at": "2026-12-30T11:09:15.522Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -816,10 +804,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:09:08.665Z",
+      "last_run": "2026-12-30T11:09:15.522Z",
       "last_status": "ok",
-      "last_run_id": "r-mya18bs82w7",
-      "count": 98
+      "last_run_id": "r-mya18jtyj6f",
+      "count": 99
     }
   }
 }
