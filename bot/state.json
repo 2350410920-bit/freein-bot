@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9okjxecuj",
+      "at": "2026-12-30T05:14:36.084Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "เก่งไหม",
+      "status": "ok",
+      "steps": [],
+      "answer": "เก่งพอตัวครับ 🙂\nแต่จะเก่งจริงตอนได้ลองงาน konkret — บอกมาได้เลยว่าอยากให้เช็คอะไรหรือทำอะไร\nถ้าเป็นเรื่องสุขภาพ/ดีพลอยของ freein ผมส่งต่อให้ ops ทำให้นะ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1234
+    },
+    {
       "id": "r-my9ok96tx6i",
       "at": "2026-12-30T05:14:22.964Z",
       "bot": "main",
@@ -524,7 +537,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T05:14:22.964Z",
+  "updated_at": "2026-12-30T05:14:36.084Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -556,10 +569,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T05:14:22.964Z",
+      "last_run": "2026-12-30T05:14:36.084Z",
       "last_status": "ok",
-      "last_run_id": "r-my9ok96tx6i",
-      "count": 5
+      "last_run_id": "r-my9okjxecuj",
+      "count": 6
     }
   }
 }
