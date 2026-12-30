@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9uo13mbuk",
+      "at": "2026-12-30T08:05:16.135Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "probe A",
+      "status": "ok",
+      "steps": [],
+      "answer": "ได้รับ probe A แล้วครับนาย ระบบพร้อม ต้องการให้ตรวจอะไรเป็นพิเศษไหม",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1365
+    },
+    {
       "id": "r-my9unmpvrs8",
       "at": "2026-12-30T08:05:08.212Z",
       "bot": "main",
@@ -1261,48 +1274,10 @@
       "answer": "ส่งให้ ops ทำต่อแล้วครับนาย เพราะเป็นงานโค้ด/ติดตั้งของ freein\n\nที่ผมเช็คบนเครื่องก่อนส่งไป เจอปัญหา 3 ข้อ:\n1. path ที่ให้มา /teamspace/freein-bot ไม่มีจริง — repo อยู่ที่ /teamspace/studios/this_studio/freein-bot\n2. โฟลเดอร์นั้นไม่ใช่ git repo เลย (git ตอบ fatal: not a git repository) ขั้น git pull --rebase origin main จะทำไม่ได้\n3. bot/agent.mjs มีอยู่ ขนาด 11332 bytes แต่ bot/phone.mjs ไม่มีในเครื่อง\n\nops กำลังรันทีละขั้นตาม path จริงและจะรายงานผลดิบกลับมา ไม่มีการ restart service ตามที่สั่งครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 18674
-    },
-    {
-      "id": "r-my9rnez6kgg",
-      "at": "2026-12-30T06:40:56.360Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "เล่นเกมใน freecash.com บนมือถือ android เพื่อเอาเงินฟรี",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s -o /tmp/fc.html -w \"%{http_code} %{size_download}\\n\" --max-time 20 -A \"Mozilla/5.0\" https://freecash.com/ ; head -c 400 /tmp/fc.html",
-          "result": "302 0\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ which adb emulator 2>/dev/null; echo \"---\"; uname -a",
-          "result": "/usr/bin/adb\n---\nLinux cs-01mb2qfv0n7fms3y9qprkws2zj 6.8.0-1071-gcp #79-Ubuntu SMP Wed Sep 30 13:21:49 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ adb devices -l 2>&1; echo \"--- emulator:\"; ls /usr/bin | grep -i -E \"emul|qemu|sdk\" ; echo \"--- ANDROID:\"; env | grep -i android",
-          "result": "* daemon not running; starting now at tcp:5037\n* daemon started successfully\nList of devices attached\n\n--- emulator:\nx-terminal-emulator\n--- ANDROID:",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sL -o /tmp/fc2.html -w \"%{http_code} %{url_effective}\\n\" --max-time 25 -A \"Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36\" https://freecash.com/ ; grep -o -i -E \"<title>[^<]*\" /tmp/fc2.html | head -3",
-          "result": "200 https://freecash.com/en\n<title>Freecash: Get Paid for Games &amp; Surveys | Earn Real Cash\n",
-          "ok": true
-        }
-      ],
-      "answer": "เช็คของจริงแล้วครับนาย ทำแทนบนเครื่องนี้ไม่ได้\n\n- คอมนี้เป็น Ubuntu runner ไม่มีมือถือ Android ต่ออยู่ (มี adb แต่ `adb devices` ว่าง)\n- ไม่มี emulator ติดตั้ง (ไม่มี qemu/avd)\n- freecash.com เข้าถึงได้ (HTTP 200, title \"Get Paid for Games & Surveys\") แต่เกมแต่ละตัวต้องเล่นบนเครื่องจริงผ่านบัญชีของนายเอง ผมเล่นแทนไม่ได้\n\nข้อควรรู้ก่อนเล่นจริง ๆ\n- เงินที่ได้ต่อเกมน้อยมาก ถ้าเทียบกับชั่วโมงที่เสียไป มักไม่คุ้ม\n- อย่าจ่ายเงินเติมก่อนเพื่อ \"ปลดล็อก\" และอย่าให้ข้อมูลบัญชี/บัตร กับเกมหรือ offer แปลก ๆ\n- เช็คยอดถอนขั้นต่ำกับค่าธรรมเนียมก่อนเริ่ม ไม่งั้นเล่นได้แต่ถอนไม่ได้\n- ระวังโฆษณา/offer ที่พาไปติดตั้งแอปนอก Play Store\n\nอยากให้ผมช่วยอะไรต่อ บอกได้ เช่น หาข้อมูลรีวิว freecash เรื่องการจ่ายเงินจริง หรือดูเงื่อนไขถอนขั้นต่ำ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 9110
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:05:08.212Z",
+  "updated_at": "2026-12-30T08:05:16.135Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1334,10 +1309,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:05:08.212Z",
+      "last_run": "2026-12-30T08:05:16.135Z",
       "last_status": "ok",
-      "last_run_id": "r-my9unmpvrs8",
-      "count": 70
+      "last_run_id": "r-my9uo13mbuk",
+      "count": 71
     }
   }
 }
