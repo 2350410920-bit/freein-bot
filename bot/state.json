@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya8iojw3i4",
+      "at": "2026-12-30T14:33:02.518Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "what is my cat called?",
+      "status": "ok",
+      "steps": [],
+      "answer": "I don't know that — you haven't told me your cat's name, and I have no memory of past conversations with you.",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 2666
+    },
+    {
       "id": "r-mya8iaclhlt",
       "at": "2026-12-30T14:32:44.871Z",
       "bot": "main",
@@ -647,24 +661,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 9233
-    },
-    {
-      "id": "r-mya187jd75t",
-      "at": "2026-12-30T11:08:59.264Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count 3",
-      "status": "ok",
-      "steps": [],
-      "answer": "1, 2, 3.",
-      "model": "unlimited",
-      "person": "web:KTrDqKRkPe-B",
-      "ms": 5335
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:32:44.871Z",
+  "updated_at": "2026-12-30T14:33:02.518Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -696,10 +696,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:32:44.871Z",
+      "last_run": "2026-12-30T14:33:02.518Z",
       "last_status": "ok",
-      "last_run_id": "r-mya8iaclhlt",
-      "count": 136
+      "last_run_id": "r-mya8iojw3i4",
+      "count": 137
     }
   }
 }
