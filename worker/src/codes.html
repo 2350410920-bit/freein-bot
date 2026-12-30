@@ -48,7 +48,7 @@
 <script>
 var K = "__K__";
 function api(path, body) {
-  return fetch(path + (path.indexOf("?") < 0 ? "?k=" : "&k=") + K, body ? {
+  return fetch(path + (K ? (path.indexOf("?") < 0 ? "?k=" : "&k=") + K : ""), body ? {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body)
   } : {}).then(function (r) { return r.json(); });
 }
