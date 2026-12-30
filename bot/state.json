@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9uk57nv61",
+      "at": "2026-12-30T08:02:16.125Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "hello from the trial 3",
+      "status": "ok",
+      "steps": [],
+      "answer": "สวัสดีครับนาย ได้รับข้อความจาก trial 3 แล้ว ระบบพร้อมใช้งาน มีอะไรให้ช่วยต่อไหมครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2650
+    },
+    {
       "id": "r-my9ujqo4kov",
       "at": "2026-12-30T08:01:56.562Z",
       "bot": "main",
@@ -1266,23 +1279,10 @@
       "answer": "ชื่อเครื่อง (hostname): cs-01mb2qfv0n7fms3y9qprkws2zj\nเป็น GitHub Actions runner บน Google Cloud โซน us-central1-a ครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 2518
-    },
-    {
-      "id": "r-my9rbgsiyu9",
-      "at": "2026-12-30T06:31:30.606Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตอบสั้นๆ: ชื่อบอทคืออะไร",
-      "status": "ok",
-      "steps": [],
-      "answer": "ชื่อ main ครับนาย เป็นบอทหลัก ส่วนงาน health/deploy ของ freein ส่งให้ ops ดูแล",
-      "model": "deepseek-v4.1-flash",
-      "ms": 876
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:01:56.562Z",
+  "updated_at": "2026-12-30T08:02:16.125Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1314,10 +1314,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:01:56.562Z",
+      "last_run": "2026-12-30T08:02:16.125Z",
       "last_status": "ok",
-      "last_run_id": "r-my9ujqo4kov",
-      "count": 63
+      "last_run_id": "r-my9uk57nv61",
+      "count": 64
     }
   }
 }
