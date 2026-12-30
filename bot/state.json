@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9uoj3u0ms",
+      "at": "2026-12-30T08:05:40.474Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "probe 2",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ date -u; hostname; pwd; ls bot/work 2>/dev/null | head",
+          "result": "Wed Dec 30 08:05:39 UTC 2026\ncs-01mb2qfv0n7fms3y9qprkws2zj\n/teamspace/studios/this_studio/freein-bot/bot/work\n",
+          "ok": true
+        }
+      ],
+      "answer": "ได้รับ probe 2 ครับ\n\nเวลาเครื่อง 2026-12-30 08:05 UTC\nโฟลเดอร์ bot/work ว่าง\nยังไม่ได้ทำอะไรเพิ่ม ถ้าจะให้เช็ค health หรืออะไรเพิ่ม บอกได้เลยครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2368
+    },
+    {
       "id": "r-my9uo13mbuk",
       "at": "2026-12-30T08:05:16.135Z",
       "bot": "main",
@@ -1236,48 +1256,10 @@
       "answer": "(จบโดยไม่มีคำตอบ)",
       "model": "deepseek-v4.1-flash",
       "ms": 13260
-    },
-    {
-      "id": "r-my9rzj0vgmh",
-      "at": "2026-12-30T06:50:31.041Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "งานติดตั้งโค้ดใหม่ ทำตามนี้ทีละขั้นด้วย run_shell แล้วรายงานผลดิบ: 1) cd /teamspace/freein-bot && git rev-parse --abbrev-ref HEAD && git log --oneline -1 2) git pull --rebase origin main 3) node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK 4) ls bot/phone.mjs และบอกขนาดไฟล์ ยังไม่ต้อง restart service",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -d /teamspace/freein-bot 2>&1; ls -d /teamspace 2>&1; pwd; ls",
-          "result": "ls: cannot access '/teamspace/freein-bot': No such file or directory\n/teamspace\n/teamspace/studios/this_studio/freein-bot/bot/work\nops-report.txt\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -d /teamspace/studios/this_studio/freein-bot 2>&1; ls /teamspace/studios/this_studio/freein-bot 2>&1 | head -20; ls -l /teamspace/studios/this_studio/freein-bot/bot/phone.mjs 2>&1",
-          "result": "/teamspace/studios/this_studio/freein-bot\nbot\nconfig.json\nloadtest.mjs\nservice.log\nservice.mjs\nls: cannot access '/teamspace/studios/this_studio/freein-bot/bot/phone.mjs': No such file or directory",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && ls -la bot | head -30; echo ---; git rev-parse --abbrev-ref HEAD 2>&1; git log --oneline -1 2>&1",
-          "result": "total 164\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 ..\n-rwxr--r-- 1 nli421013 nli421013  11332 Dec 30 05:09 agent.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  1  2000 bots\n-rwxr--r-- 1 nli421013 nli421013    214 Dec 30 05:09 bots.json\n-rwxr--r-- 1 nli421013 nli421013   1587 Dec 30 05:09 handoff.mjs\n-rwxr--r-- 1 nli421013 nli421013    554 Dec 30 05:09 memory.json\n-rwxr--r-- 1 nli421013 nli421013    612 Dec 30 05:09 routines.json\n-rwxr--r-- 1 nli421013 nli421013   1011 Dec 30 05:09 run.mjs\n-rwxr--r-- 1 nli421013 nli421013 102027 Dec 30 06:40 state.json\n-rwxr--r-- 1 nli421013 nli421013   1348 Dec 30 05:09 tick.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 work\n---\nfatal: not a git repository (or any parent up to mount point /teamspace/studios)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\nfatal: not a git repository (or any parent up to mount point /teamspace/studios)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).",
-          "ok": false
-        },
-        {
-          "tool": "hand_off",
-          "arg": "→ ops: งานติดตั้งโค้ด freein bot ตามคำสั่งของนาย (ยังไม่ต้อง restart service) ทำทีละขั้นและรายงานผลดิบทุกขั้น\n\nข้อเท็จจริงที่ main เช็คมาแล้วบนเครื่อง:\n- path ที่นายให้มา /teamspace/freein-bot ไม่มีจริง (ls: No such file or directory)\n- repo อยู่ที่ /teamspace/studios/this_studio/freein-bot (ข้างในมี bot/, config.json, loadtest.mjs, service.log, service.mjs)\n- โฟลเดอร์นี้ ไม่ใช่ git repo: git rev-parse --abbrev-ref HEAD และ git log --oneline -1 ตอบ \"fatal: not a git repository (or any parent up to mount point /teamspace/studios)\"\n- bot/agent.mjs มีอยู่ (11332 bytes), bot/phone.mjs ไม่มีอยู่\n\nขั้นที่ต้องทำ (ใช้ path จริงด้านบน):\n1) cd /teamspace/studios/this_studio/freein-bot && git rev-parse --abbrev-ref HEAD && git log --oneline -1\n2) git pull --rebase origin main (ถ้าไม่มี .git ให้รายงาน error ตามจริง ไม่ต้องพยายามแก้/hardcode)\n3) node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK\n4) ls -l bot/phone.mjs และบอกขนาดไฟล์\n\nข้อกำหนด: ห้าม restart service, ห้ามแก้ไฟล์หรือ init git เอง ให้รายงานผลดิบ (stdout/stderr/exit code) ของแต่ละขั้นตามที่เห็น แล้วสรุปว่าขั้นไหนผ่าน/ไม่ผ่าน พร้อมบอกนายว่าต้องตัดสินใจอะไรต่อ (เช่น ส่ง path ใหม่ หรือ repo ยังไม่ได้โคลน/phone.mjs ยังไม่มีในเครื่อง)",
-          "result": "ส่งงานให้ ops แล้ว (1798613420350-from-main.json)",
-          "ok": true
-        }
-      ],
-      "answer": "ส่งให้ ops ทำต่อแล้วครับนาย เพราะเป็นงานโค้ด/ติดตั้งของ freein\n\nที่ผมเช็คบนเครื่องก่อนส่งไป เจอปัญหา 3 ข้อ:\n1. path ที่ให้มา /teamspace/freein-bot ไม่มีจริง — repo อยู่ที่ /teamspace/studios/this_studio/freein-bot\n2. โฟลเดอร์นั้นไม่ใช่ git repo เลย (git ตอบ fatal: not a git repository) ขั้น git pull --rebase origin main จะทำไม่ได้\n3. bot/agent.mjs มีอยู่ ขนาด 11332 bytes แต่ bot/phone.mjs ไม่มีในเครื่อง\n\nops กำลังรันทีละขั้นตาม path จริงและจะรายงานผลดิบกลับมา ไม่มีการ restart service ตามที่สั่งครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 18674
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:05:16.135Z",
+  "updated_at": "2026-12-30T08:05:40.474Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1309,10 +1291,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:05:16.135Z",
+      "last_run": "2026-12-30T08:05:40.474Z",
       "last_status": "ok",
-      "last_run_id": "r-my9uo13mbuk",
-      "count": 71
+      "last_run_id": "r-my9uoj3u0ms",
+      "count": 72
     }
   }
 }
