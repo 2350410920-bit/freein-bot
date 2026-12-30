@@ -4,3 +4,4 @@
 2026-12-30 07:46 UTC HTTP 200 status=ok model=deepseek-v4.1-flash default=true models_source=gateway latency=2.58s daily_cap=null
 2026-12-30T08:11:05Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 3.33s (slow, ปกติ ~0.2-0.3s) | models_source=gateway
 2026-12-30T08:41:11Z freein health: HTTP 200, status ok, model deepseek-v4.1-flash (default), models_source gateway, latency 0.05s
+2026-12-30T08:56:08Z freein health: HTTP 200, status ok, model deepseek-v4.1-flash (default), models_source gateway, latency 3.49s (ปกติ ~0.2-0.3s, ช้าเล็กน้อย)
