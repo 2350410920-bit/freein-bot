@@ -61,8 +61,9 @@ async function handle(u) {
   const started = Date.now();
   log("update", u.update_id, "from", u.who, ":", String(u.text).slice(0, 80));
   let answer = "";
+  let run = null;
   try {
-    const run = await runTurn({
+    run = await runTurn({
       root: ROOT, botId: u.bot || "main", key: CFG.key || process.env.FREEIN_KEY || "",
       message: u.text, allow: true, trigger: { kind: "telegram", id: "telegram" },
     });
