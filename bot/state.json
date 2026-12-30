@@ -2,6 +2,27 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya8qr01h6h",
+      "at": "2026-12-30T14:39:23.866Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "revert check: ตอบสั้นๆ ว่า กลับมาแล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ echo ok",
+          "result": "ok\n",
+          "ok": true
+        }
+      ],
+      "answer": "กลับมาแล้ว",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 7593
+    },
+    {
       "id": "r-mya8psw0x1w",
       "at": "2026-12-30T14:38:32.280Z",
       "bot": "main",
@@ -647,24 +668,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 11145
-    },
-    {
-      "id": "r-mya18obpq8o",
-      "at": "2026-12-30T11:09:17.813Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count 6",
-      "status": "ok",
-      "steps": [],
-      "answer": "1 2 3 4 5 6",
-      "model": "unlimited",
-      "person": "web:KTrDqKRkPe-B",
-      "ms": 2128
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:38:32.289Z",
+  "updated_at": "2026-12-30T14:39:23.867Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -696,10 +703,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:38:32.280Z",
-      "last_status": "error",
-      "last_run_id": "r-mya8psw0x1w",
-      "count": 139
+      "last_run": "2026-12-30T14:39:23.866Z",
+      "last_status": "ok",
+      "last_run_id": "r-mya8qr01h6h",
+      "count": 140
     }
   }
 }
