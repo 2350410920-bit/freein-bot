@@ -36,6 +36,7 @@ jobs:
           BOT_ALLOW: ${{ github.event.client_payload.allow || github.event.inputs.allow }}
           BOT_APPROVE: ${{ github.event.client_payload.approve }}
           BOT_TRIGGER_KIND: ${{ github.event.client_payload.kind }}
+          BOT_ID: ${{ github.event.client_payload.bot || 'main' }}
         run: node bot/run.mjs
 
       - name: scheduled tick
@@ -58,13 +59,19 @@ jobs:
           BOT_TRIGGER_NOTE: "This run was started by an event, someone opened a GitHub issue in this repo. Nobody asked in the chat."
         run: node bot/run.mjs
 
+      - name: hand off
+        if: github.event_name != 'issues'
+        env:
+          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}
+        run: node bot/handoff.mjs
+
       - name: reply to telegram
         if: github.event_name == 'repository_dispatch' && github.event.client_payload.tg_chat != ''
         env:
           BOT_SHARED: ${{ secrets.BOT_SHARED }}
           TG_CHAT: ${{ github.event.client_payload.tg_chat }}
         run: |
-          ANSWER=$(jq -r '.runs[0].answer // "no answer"' bot/state.json)
+          ANSWER=$(jq -r 'if (.runs[0].handoff_from // "") != "" then "[" + .runs[0].bot + " ต่อจาก " + .runs[0].handoff_from + "]\n" + .runs[0].answer else .runs[0].answer end' bot/state.json)
           jq -n --arg c "$TG_CHAT" --arg t "$ANSWER" '{chat_id: $c, text: $t}' > /tmp/tg.json
           curl -s -X POST https://freein-bot-api.zhypixa1.workers.dev/api/tg-reply \
             -H "authorization: Bearer $BOT_SHARED" -H 'content-type: application/json' --data-binary @/tmp/tg.json
