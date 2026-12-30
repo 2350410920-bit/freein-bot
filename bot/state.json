@@ -2,6 +2,32 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9srtk7ism",
+      "at": "2026-12-30T07:12:20.644Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว) แล้วตอบแค่ KILL-SCHEDULED จบ turn ทันที:\nprintf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED\n(สคริปต์จะรอ 6 วิ ให้คำตอบออกก่อน แล้วฆ่า service ตัวเก่า ตัวคุม sup.sh จะรันโค้ดใหม่ให้เองใน 3 วิ)",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ps -eo pid,ppid,args | grep -E 'service\\.mjs|sup\\.sh' | grep -v grep",
+          "result": "  40729       1 /bin/sh /tmp/sup.sh\n  40810   40729 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
+          "result": "KILL-SCHEDULED\n",
+          "ok": true
+        }
+      ],
+      "answer": "KILL-SCHEDULED",
+      "model": "deepseek-v4.1-flash",
+      "ms": 8253
+    },
+    {
       "id": "r-my9sqvck6j1",
       "at": "2026-12-30T07:11:31.871Z",
       "bot": "main",
@@ -994,23 +1020,10 @@
       "answer": "มีอะไรให้ช่วยครับ? ข้อความตัดมาสั้น ๆ (\"อะไรน\")\n\nถ้าถามสถานะ freein: ops เช็คล่าสุดแล้ว ปกติ HTTP 200 status ok โมเดล default deepseek-v4.1-flash ตอบ 0.10s\n\nบอกได้เลยว่าจะให้ทำอะไรต่อ",
       "model": "deepseek-v4.1-flash",
       "ms": 3490
-    },
-    {
-      "id": "r-my9ojvdxdnt",
-      "at": "2026-12-30T05:14:04.231Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "◌่",
-      "status": "ok",
-      "steps": [],
-      "answer": "เห็นเป็นสัญลักษณ์ว่าง ๆ มา ไม่มีข้อความครับ ต้องการให้ผมเช็คหรือทำอะไรTell me what you need.",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1186
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T07:11:31.871Z",
+  "updated_at": "2026-12-30T07:12:20.644Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1042,10 +1055,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T07:11:31.871Z",
+      "last_run": "2026-12-30T07:12:20.644Z",
       "last_status": "ok",
-      "last_run_id": "r-my9sqvck6j1",
-      "count": 42
+      "last_run_id": "r-my9srtk7ism",
+      "count": 43
     }
   }
 }
