@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya8x5113e9",
+      "at": "2026-12-30T14:44:15.836Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ตอบคำเดียว: ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 1447
+    },
+    {
       "id": "r-mya8v7coj5i",
       "at": "2026-12-30T14:42:45.744Z",
       "bot": "main",
@@ -654,24 +668,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 7560
-    },
-    {
-      "id": "r-mya19dqd4hk",
-      "at": "2026-12-30T11:09:50.446Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count 10",
-      "status": "ok",
-      "steps": [],
-      "answer": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10",
-      "model": "unlimited",
-      "person": "web:KTrDqKRkPe-B",
-      "ms": 1833
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:42:45.744Z",
+  "updated_at": "2026-12-30T14:44:15.836Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -703,10 +703,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:42:45.744Z",
+      "last_run": "2026-12-30T14:44:15.836Z",
       "last_status": "ok",
-      "last_run_id": "r-mya8v7coj5i",
-      "count": 143
+      "last_run_id": "r-mya8x5113e9",
+      "count": 144
     }
   }
 }
