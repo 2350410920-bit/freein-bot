@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya6pb6wape",
+      "at": "2026-12-30T13:42:27.675Z",
+      "bot": "main",
+      "trigger": "manual",
+      "message": "ตอบสั้นๆ ว่า ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 17779
+    },
+    {
       "id": "r-mya6iv9hz62",
       "at": "2026-12-30T13:37:28.708Z",
       "bot": "main",
@@ -760,20 +773,6 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 14266
-    },
-    {
-      "id": "r-mya17aj04xb",
-      "at": "2026-12-30T11:08:17.962Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hi",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hi! How can I help you today?\n\n(auto → auto)",
-      "model": "auto",
-      "person": "web:w3lauizWUbn2",
-      "ms": 6814
     }
   ],
   "pending": {
@@ -815,7 +814,7 @@
       }
     }
   },
-  "updated_at": "2026-12-30T13:37:28.708Z",
+  "updated_at": "2026-12-30T13:42:27.675Z",
   "routines": {
     "issue": {
       "name": "issue",
