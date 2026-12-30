@@ -66,6 +66,7 @@ async function handle(u) {
     run = await runTurn({
       root: ROOT, botId: u.bot || "main", key: CFG.key || process.env.FREEIN_KEY || "",
       message: u.text, allow: true, trigger: { kind: "telegram", id: "telegram" },
+      model: u.model || undefined,
     });
     answer = run.answer;
     log("run", run.id, run.status, (Date.now() - started) + "ms");
