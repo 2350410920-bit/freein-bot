@@ -1,0 +1,10 @@
+{
+  "from": "main",
+  "to": "ops",
+  "task": "เช็ค health ของ freein ด้วย curl แล้วเขียนผลลงไฟล์ bot/work/ops-report.txt\n\nรายละเอียด:\n1) รัน: curl -sS -i https://freein-ai.pages.dev/health (ใส่ timeout ด้วย เช่น curl -sS -m 20 -i)\n2) เขียนผลลง bot/work/ops-report.txt ให้มี: เวลาที่เช็ค (date -u), HTTP status code, และ body ที่ได้จาก endpoint\n3) endpoint /health คืน JSON ที่มี key status, model, models — สรุปสั้น ๆ ว่า health ปกติหรือไม่ และโมเดล default คืออะไร (ที่รู้คือ deepseek-v4.1-flash แต่ให้ยืนยันจากผลจริง)\n4) ใช้ remember จำไว้ด้วยว่า: ops เป็นคนดูแล health ของ freein\n5) ตอบกลับสั้น ๆ เป็นภาษาไทย ว่าได้ผลอะไร (status + โมเดล) ไม่ต้องยาว",
+  "at": "2026-12-30T04:53:50.848Z",
+  "status": "done",
+  "done_at": "2026-12-30T04:53:55.954Z",
+  "run_id": "r-my9ntwrb0hz",
+  "answer": "ตรวจแล้ว freein ปกติครับ\n\n- HTTP status: 200, status = \"ok\" (ผ่าน cloudflare)\n- โมเดล default: deepseek-v4.1-flash (default: true) ยืนยันจากผลจริงตรงกับที่รู้มา\n- models ที่มี: auto, unlimited, deepseek-v4.1-flash\n- limit: 1200 req/ชม. ต่อ IP และต่อ API key, daily_token_cap = null (ไม่จำกัด)\n- เวลาที่เช็ค: 2026-12-30 04:53:52 UTC\n- เขียนผลลง bot/work/ops-report.txt แล้ว และจำไว้ว่า ops ดูแล health"
+}

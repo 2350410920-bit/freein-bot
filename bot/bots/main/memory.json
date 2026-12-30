@@ -10,5 +10,13 @@
   {
     "at": "2026-12-30T04:41:00.794Z",
     "fact": "freein health endpoint: https://freein-ai.pages.dev/health คืน JSON status/model/models; โมเดล default คือ deepseek-v4.1-flash"
+  },
+  {
+    "at": "2026-12-30T04:53:50.847Z",
+    "fact": "Ash ชอบคำตอบสั้น ๆ เป็นภาษาไทย"
+  },
+  {
+    "at": "2026-12-30T04:53:50.848Z",
+    "fact": "ops เป็นบอทที่ดูแล health ของ freein (main ไม่ต้องเช็คเอง)"
   }
 ]
