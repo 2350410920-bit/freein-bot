@@ -1,15 +1,1 @@
-2026-12-30T05:26:05Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.16s
-2026-12-30T05:41:00Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.26s
-2026-12-30T05:51:01Z HTTP 200 status=ok model=deepseek-v4.1-flash (default) latency=0.16s daily_token_cap=null
-2026-12-30T06:06:03Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.26s
-2026-12-30T06:20:57Z HTTP 200 status=ok model=deepseek-v4.1-flash (default) latency=0.24s daily_token_cap=null models_source=gateway
-2026-12-30T06:25:59Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.04s
-2026-12-30T06:35:59Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.28s
-2026-12-30T06:46:00Z ok HTTP200 model=deepseek-v4.1-flash t=0.335s
-2026-12-30T06:56:09Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.23s
-2026-12-30T07:00:57Z health ok 200 model=deepseek-v4.1-flash latency=0.264s
-2026-12-30T07:11:10Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.27s
-STATUS=200 model=deepseek-v4.1-flash 2026-12-30T05:21:00Z
-2026-12-30T07:11:25Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.27s
-2026-12-30T08:26:14Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash (default, source=gateway) | 4.82s (ช้า, ปกติ ~0.2-0.3s) | daily_cap=null
-2026-12-30T09:11:11Z freein health: HTTP 200, status ok, model deepseek-v4.1-flash (default), models_source gateway, latency 3.15s (ช้ากว่าปกติ ~0.2-0.3s)
+health check 2025: ok, HTTP 200, model deepseek-v4.1-flash (default). service freein, sponsor_mode slot, models_source gateway.
