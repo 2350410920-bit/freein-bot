@@ -1,2 +1,1 @@
-2026-12-30 11:51 UTC: ok, HTTP 200, main model deepseek-v4.1-flash, 0.05s
-2026-12-30 12:21 UTC: ok, HTTP 200, main model deepseek-v4.1-flash
+2025 run: curl -s https://freein-ai.pages.dev/health -> HTTP 200, status ok, model deepseek-v4.1-flash. ปกติ ไม่มีข้อผิดพลาด
