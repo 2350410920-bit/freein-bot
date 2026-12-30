@@ -207,6 +207,11 @@
     padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-2)}
   .adstrip .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .adstrip #adbox{width:320px;max-width:100%;height:50px;overflow:hidden}
+  .adsoff{width:100%;max-width:720px;margin:0 auto;padding:0 var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));text-align:center;
+    font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
+  .adsoff button{height:var(--h2);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--rpill);
+    background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-small);cursor:pointer}
+  .adsoff span{color:var(--ink-2)}
   .adslot{width:100%;max-width:88%;margin:var(--s2) 0 0;min-height:0;overflow:hidden}
   .adslot{display:flex;flex-direction:column;gap:var(--s1)}
   .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
@@ -294,6 +299,7 @@
 </form>
 <p class="foot">Free because a sponsor pays for one line. No account, no email, no card.</p>
 <div class="adstrip" id="adstrip" hidden><span class="adlab">Ad</span><div id="adbox"></div></div>
+<p class="adsoff" id="adsoff" hidden><button type="button" id="adsoffbtn">Turn off ads</button> <span>· the sponsor line stays</span></p>
 
 <script>
 (function () {
@@ -639,7 +645,20 @@
   refreshMe();
   // The ad unit is fetched once and only used after an answer is on screen, so it can never
   // hold the reply up. No unit configured means the slot never appears at all.
-  fetch("/api/app/adunit", { cache: "no-store" }).then(function (r) { return r.json(); })
+  var ADS_OFF = (function () { try { return localStorage.getItem("freein-ads-off") === "1"; } catch (e) { return false; } })();
+  function adsOff() {
+    ADS_OFF = true;
+    try { localStorage.setItem("freein-ads-off", "1"); } catch (e) {}
+    var st = $("#adstrip"); if (st) { st.hidden = true; st.innerHTML = ""; }
+    var btn = $("#adsoff"); if (btn) btn.hidden = true;
+  }
+  (function () {
+    var box = $("#adsoff");
+    if (!box) return;
+    box.hidden = ADS_OFF;
+    $("#adsoffbtn").addEventListener("click", adsOff);
+  })();
+  if (!ADS_OFF) fetch("/api/app/adunit", { cache: "no-store" }).then(function (r) { return r.json(); })
     .then(function (j) { if (j && j.key) { AD = j; setTimeout(mountStrip, 300); } }).catch(function () {});
   (function () {
     if (THREAD.length) return;
