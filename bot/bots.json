@@ -1,0 +1,12 @@
+[
+  {
+    "id": "main",
+    "name": "main",
+    "role": "primary bot, talks to Ash, hands work off"
+  },
+  {
+    "id": "ops",
+    "name": "ops",
+    "role": "owns the freein service: health, deploys, numbers"
+  }
+]
