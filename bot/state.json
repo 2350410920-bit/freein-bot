@@ -2,6 +2,33 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya89meehbm",
+      "at": "2026-12-30T14:26:08.898Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -w '\\nHTTP:%{http_code}\\n' https://freein-ai.pages.dev/health",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\nHTTP:200\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd bot/work 2>/dev/null || cd ./; printf '%s\\n' \"$(date -Is) freein health: ok HTTP:200 model:deepseek-v4.1-flash\" >> ops-report.txt; cat ops-report.txt",
+          "result": "2026: freein health check - HTTP 200, status ok, model deepseek-v4.1-flash (default). Endpoints /v1/models, /v1/session (ttl 3600s), /v1/sponsor, /v1/keys, /v1/chat/completions, /v1/messages, /v1/responses. Limits: dsh 1200 req/3600s per IP (no key), key 1200 req/3600s per key (key required). daily_token_cap: null. sponsor_mode: slot.2026-12-30T14:26:07+00:00 freein health: ok HTTP:200 model:deepseek-v4.1-flash\n",
+          "ok": true
+        }
+      ],
+      "answer": "freein สุขภาพดี ok HTTP 200 โมเดลหลักคือ deepseek-v4.1-flash (default) ไม่มีปัญหาอะไร\n\nเก็บบันทึกไว้ใน bot/work/ops-report.txt แล้ว",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 11740
+    },
+    {
       "id": "r-mya86mb6zpz",
       "at": "2026-12-30T14:23:39.646Z",
       "bot": "main",
@@ -639,24 +666,10 @@
       "model": "auto",
       "person": "web:w3lauizWUbn2",
       "ms": 6814
-    },
-    {
-      "id": "r-mya15dm5udx",
-      "at": "2026-12-30T11:06:44.072Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hi",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hi. I'm a bot on a shared Ubuntu machine with shell, internet, and a cloud Android phone I can drive.\n\nWhat I can do:\n- run commands and check facts on the machine (files, packages, network)\n- write files in the shared bot/work folder\n- do tasks on a real Android phone (tap, type, screenshots) — that uses minutes from a 60-minute monthly plan\n\nSo what do you need? If it's code, a file, a check, or something on a phone, tell me and I'll start.",
-      "model": "deepseek-v4.1-flash",
-      "person": "web:V1o8hpCElFFy",
-      "ms": 2235
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:23:39.646Z",
+  "updated_at": "2026-12-30T14:26:08.899Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -670,10 +683,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T05:06:18.421Z",
+      "last_run": "2026-12-30T14:26:08.898Z",
       "last_status": "ok",
-      "last_run_id": "r-my9o9sfb06h",
-      "count": 4
+      "last_run_id": "r-mya89meehbm",
+      "count": 5
     },
     "handoff": {
       "name": "handoff",
