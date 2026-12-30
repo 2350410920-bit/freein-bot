@@ -105,6 +105,9 @@ async function telegram(req, env) {
     return json({ ok: true, refused: true, replied });
   }
 
+  const rec = { at: new Date().toISOString(), update_id: u.update_id, from: fromId, who: (m.from && (m.from.username || m.from.first_name)) || "?", chat: chatId, message_id: m.message_id, date: m.date, text: String(m.text).slice(0, 200) };
+  await env.BOTKV.put("tg_accepted:" + (u.update_id || Date.now()), JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 7 });
+
   const status = await dispatch(env, "bot", {
     text: String(m.text).slice(0, 800),
     key: env.DEMO_KEY || "",
@@ -151,10 +154,14 @@ export default {
     if (url.pathname === "/api/tg-reply" && req.method === "POST") return tgReply(req, env);
     if (url.pathname === "/api/tg-log") {
       if ((req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 401);
-      const list = await env.BOTKV.list({ prefix: "tg_refused:", limit: 20 });
-      const rows = [];
-      for (const k of list.keys) rows.push(JSON.parse((await env.BOTKV.get(k.name)) || "{}"));
-      return json({ ok: true, refused: rows.length, rows });
+      const out = {};
+      for (const prefix of ["tg_refused:", "tg_accepted:"]) {
+        const list = await env.BOTKV.list({ prefix, limit: 20 });
+        const rows = [];
+        for (const k of list.keys) rows.push(JSON.parse((await env.BOTKV.get(k.name)) || "{}"));
+        out[prefix.replace(":", "")] = rows;
+      }
+      return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [] });
     }
     if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 7, last_cron: await env.BOTKV.get("last_cron") });
     if (url.pathname === "/" || url.pathname === "/bot") {
