@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya0xpjxpt6",
+      "at": "2026-12-30T11:01:00.694Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "which model are you on? answer in one short line",
+      "status": "ok",
+      "steps": [],
+      "answer": "I'm Particle-1, created by Particle AI.",
+      "model": "unlimited",
+      "ms": 16633
+    },
+    {
       "id": "r-mya0x9p1vmx",
       "at": "2026-12-30T11:00:33.125Z",
       "bot": "main",
@@ -832,30 +845,10 @@
       "answer": "คำสั่งรันแบบ foreground จบแล้ว ไม่มี & ต่อท้าย ผลดิบ:\n\nCHECK-OK\n1\n-rwxr--r-- 1 nli421013 nli421013 4288 Dec 30 07:19 service.mjs\n\nแปลว่า ดาวน์โหลดทับไฟล์เดิมสำเร็จ (4288 bytes), syntax ผ่าน, เจอ 'let run = null' 1 ที่\n\nข้อสังเกต: คำสั่งนี้แค่โหลดไฟล์กับตรวจ syntax ไม่ได้สตาร์ท service และตอนนี้ไม่มี process `node service.mjs` รันอยู่บนเครื่องเลย (pgrep เจอแค่ตัว pgrep เอง) ถ้าอยากให้ service ขึ้นจริงต้องสั่งรันแยก บอกได้เลย",
       "model": "deepseek-v4.1-flash",
       "ms": 4612
-    },
-    {
-      "id": "r-my9szpwe106",
-      "at": "2026-12-30T07:18:24.124Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "อ่านอย่างเดียว รันด้วย run_shell: tail -8 /tmp/freein-bot.log",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ tail -8 /tmp/freein-bot.log",
-          "result": "2026-12-30T07:15:33.581Z update app-1798614932812 from app : โหลด service.mjs ใหม่ (แก้บั๊กให้ภาพส่งได้) แล้วรีสตาร์ท รันคำสั่งเดียวนี้:\ncd /\n2026-12-30T07:15:46.254Z run r-my9sw4u7ftb ok 12673ms\n2026-12-30T07:15:46.516Z loop error run is not defined\n2026-12-30T07:16:42.207Z update app-1798615001712 from app : ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, phone_screenshot, ph\n2026-12-30T07:17:23.470Z run r-my9sxlrp0us ok 41263ms\n2026-12-30T07:17:23.759Z loop error run is not defined\n2026-12-30T07:18:20.892Z update app-1798615100628 from app : อ่านอย่างเดียว รันด้วย run_shell: tail -8 /tmp/freein-bot.log\n",
-          "ok": true
-        }
-      ],
-      "answer": "อ่านแล้ว 8 บรรทัดท้ายของ /tmp/freein-bot.log:\n\n07:15:33 update app-... : โหลด service.mjs ใหม่ (แก้บั๊กให้ภาพส่งได้) แล้วรีสตาร์ท\n07:15:46 run r-my9sw4u7ftb ok 12673ms\n07:15:46 loop error run is not defined\n07:16:42 update app-... : ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, screenshot\n07:17:23 run r-my9sxlrp0us ok 41263ms\n07:17:23 loop error run is not defined\n07:18:20 update app-... : คำขอปัจจุบัน (อ่านอย่างเดียว tail log)\n\nจุดที่น่าสังเกต: หลังทุก run ที่ ok จะมี \"loop error run is not defined\" ตามมาทุกครั้ง แปลว่าในโค้ด loop เรียกฟังก์ชัน run ที่ไม่มีนิยาม (น่าจะชื่ออื่นหรือไม่ได้ประกาศ) — ยังไม่ได้แก้ เพราะรอบนี้สั่งอ่านอย่างเดียว ถ้าจะให้ ops ไล่แก้บอกได้ครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 3230
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:00:33.125Z",
+  "updated_at": "2026-12-30T11:01:00.694Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -887,10 +880,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:00:33.125Z",
+      "last_run": "2026-12-30T11:01:00.694Z",
       "last_status": "ok",
-      "last_run_id": "r-mya0x9p1vmx",
-      "count": 87
+      "last_run_id": "r-mya0xpjxpt6",
+      "count": 88
     }
   }
 }
