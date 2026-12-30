@@ -136,7 +136,33 @@ async function execute(root, work, bot, name, args) {
   } catch (e) { return { ok: false, text: String(e.message || e) }; }
 }
 
-function systemPrompt(bot, extra) {
+// A status line the model cannot get wrong: the runtime reads the gateway's own health before the
+// turn and hands the value in. The model was curling /health (the worker's own route, always ok)
+// and reporting "status: ok" while the gateway's /v1/health said degraded, so the rule alone was
+// not enough; the fact now arrives as data.
+let healthCache = { at: 0, line: "" };
+async function healthNow(key) {
+  if (healthCache.line && Date.now() - healthCache.at < 60000) return healthCache.line;
+  const read = async (url, withKey) => {
+    const headers = { "cache-control": "no-cache" };
+    if (withKey && key) headers.authorization = "Bearer " + key;
+    const r = await fetch(url, { headers });
+    if (!r.ok) return null;
+    return r.json();
+  };
+  let j = null;
+  try { j = await read(API + "/health", true); } catch {}
+  if (!j || !j.status) { try { j = await read("https://freein-ai.pages.dev/v1/health", false); } catch {} }
+  if (!j || !j.status) return "";
+  const deg = Array.isArray(j.degraded_by)
+    ? j.degraded_by.map((d) => (d && d.path ? d.path : "?") + (d && d.code ? " (" + d.code + ")" : "")).join(", ")
+    : "";
+  const line = "status=" + j.status + (j.ok === false ? ", ok=false" : "") + (j.storage ? ", storage=" + j.storage : "") + (deg ? "; degraded by: " + deg : "");
+  healthCache = { at: Date.now(), line };
+  return line;
+}
+
+function systemPrompt(bot, extra, health) {
   return `You are "${bot.id}", one of several bots that share one computer.
 Your computer is an Ubuntu machine (a GitHub Actions runner): a shell, a filesystem, and the internet.
 The folder bot/work is shared with the other bots and is still there on the next run. Files you write there, they can read.
@@ -146,8 +172,7 @@ ${bot.person === "owner"
   : "This is a visitor you have never met. You know nothing about them: no name, no project, no preferences. Do not greet them by name and do not mention anyone else's business.\n"}Rules:
 - Answer in the user's language. If the user writes Thai, answer in Thai.
 - Keep answers short and concrete. Report what you actually saw.
-- When you report health or status, quote the value you just read from https://freein-ai.pages.dev/v1/health: its status field, and every degraded_by path and code when it is not ok. Never write ok unless that status says ok. The model probe at /health is a separate fact: you may say which model answered, but it never stands in for the storage or key-minting verdict.
-- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
+${health ? "- Gateway health, read by the runtime for this turn: " + health + ". When you report health or status, quote this line. If it does not say status=ok, say what is degraded and do not write ok. The model name is a separate fact: you may say which model answered, but it never stands in for this status.\n" : "- When you report health or status, read https://freein-ai.pages.dev/v1/health first and quote its status field and every degraded_by path; never write ok unless that status says ok.\n"}- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
 - Use run_shell when a fact has to be checked on the machine. Never invent command output.
 - Use remember for durable facts about the user or the work.
 - Use hand_off when the work belongs to another bot, and put everything that bot needs into the task.
@@ -263,7 +288,10 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
     }
   } else if (!message) { status = "error"; answer = "ไม่มีข้อความ"; }
   else if (!key) { status = "error"; answer = "ไม่มี key ของ freein"; }
-  else messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra) }, { role: "user", content: message }];
+  else {
+    const health = await healthNow(key);
+    messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra, health) }, { role: "user", content: message }];
+  }
 
   outer:
   if (messages) {
