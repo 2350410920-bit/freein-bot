@@ -74,7 +74,7 @@ async function handle(u) {
       // Who this memory belongs to. Telegram here is only ever the owner (the webhook is
       // allowlisted to his id); a web conversation is its own person and starts with nothing.
       // A web conversation with no code carries no person: it is a stranger, not the owner.
-      person: u.person === "anon" ? "anon"
+      person: u.person ? String(u.person) === "anon" ? "anon" : String(u.person)
         : String(u.chat || "").startsWith("app:") ? "web:" + String(u.chat).slice(4) : "owner",
     });
     answer = run.answer;
