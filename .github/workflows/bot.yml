@@ -75,7 +75,15 @@ jobs:
           git config user.name "freein bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A bot
-          if git diff --staged --quiet; then echo "no change"; else git commit -m "bot: turn $(date -u +%Y-%m-%dT%H:%M:%SZ)" && git push; fi
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "bot: turn $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # A run checks out the commit its event pointed at, which can be older than what a
+          # previous run just pushed. Rebase onto the branch head and retry.
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            sleep 4
+          done
+          echo "could not push state"; exit 1
 
       - name: reply on the issue
         if: github.event_name == 'issues'
