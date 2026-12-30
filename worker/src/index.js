@@ -169,13 +169,21 @@ function studioAuth(req, env) {
 
 async function studioBeat(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
-  await env.BOTKV.put("studio_beat", String(Date.now()), { expirationTtl: 600 });
+  const now = Date.now();
+  // The Durable Object is the one place a write is readable everywhere at once; KV lags up to a
+  // minute across colos, and that minute is exactly how long a slept Studio looked alive.
+  try { await queue(env).fetch("https://q/beat", { method: "POST", body: JSON.stringify({ at: now }) }); } catch {}
+  await env.BOTKV.put("studio_beat", String(now), { expirationTtl: 600 });
   return json({ ok: true });
 }
 
 async function studioAlive(env) {
+  try {
+    const j = await (await queue(env).fetch("https://q/beat")).json();
+    if (j && j.at) return Date.now() - Number(j.at) < 90000;
+  } catch {}
   const t = await env.BOTKV.get("studio_beat");
-  return t && Date.now() - Number(t) < 90000;
+  return !!t && Date.now() - Number(t) < 90000;
 }
 
 async function studioPull(req, env) {
@@ -247,6 +255,14 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
     }
+    if (url.pathname === "/beat") {
+      if (req.method === "POST") {
+        const b = await req.json();
+        await this.state.storage.put("beat", b.at || Date.now());
+        return json({ ok: true });
+      }
+      return json({ ok: true, at: (await this.state.storage.get("beat")) || 0 });
+    }
     if (url.pathname === "/last") {
       if (req.method === "POST") {
         const item = await req.json();
@@ -275,7 +291,20 @@ export default {
       let status = 0, err = "";
       try { status = await dispatch(env, "tick", { at: new Date().toISOString() }); }
       catch (e) { err = String((e && e.message) || e); }
-      await env.BOTKV.put("last_cron", JSON.stringify({ at: new Date().toISOString(), status, err }));
+      // A slept Studio never drains its queue, so the leftover work goes to GitHub instead of
+      // sitting there looking queued. App messages are put back: only the Studio can answer them.
+      let drained = 0;
+      try {
+        if (!(await studioAlive(env))) {
+          const r = await (await queue(env).fetch("https://q/pull")).json();
+          for (const u of (r.updates || [])) {
+            if (String(u.chat) === "app") { await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(u) }); continue; }
+            await dispatch(env, "bot", { text: String(u.text || "").slice(0, 800), key: env.DEMO_KEY || "", allow: "1", kind: "telegram", tg_chat: String(u.chat || ""), tg_msg: String(u.message_id || "") });
+            drained++;
+          }
+        }
+      } catch {}
+      await env.BOTKV.put("last_cron", JSON.stringify({ at: new Date().toISOString(), status, err, drained }));
     })());
   },
   async fetch(req, env) {
