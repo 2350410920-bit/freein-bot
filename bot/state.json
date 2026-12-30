@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9r528vhlz",
+      "at": "2026-12-30T06:26:32.078Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "บอกชื่อบอทตัวเองสั้นๆ",
+      "status": "ok",
+      "steps": [],
+      "answer": "ผมชื่อ main ครับ นายมีอะไรให้ช่วยไหม",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1135
+    },
+    {
       "id": "r-my9r4p1fmhl",
       "at": "2026-12-30T06:26:15.865Z",
       "bot": "main",
@@ -721,7 +734,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:26:15.865Z",
+  "updated_at": "2026-12-30T06:26:32.078Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -753,10 +766,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:26:15.865Z",
+      "last_run": "2026-12-30T06:26:32.078Z",
       "last_status": "ok",
-      "last_run_id": "r-my9r4p1fmhl",
-      "count": 17
+      "last_run_id": "r-my9r528vhlz",
+      "count": 18
     }
   }
 }
