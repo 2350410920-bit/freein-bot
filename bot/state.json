@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya17aj04xb",
+      "at": "2026-12-30T11:08:17.962Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "hi",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hi! How can I help you today?\n\n(auto → auto)",
+      "model": "auto",
+      "person": "web:w3lauizWUbn2",
+      "ms": 6814
+    },
+    {
       "id": "r-mya15dm5udx",
       "at": "2026-12-30T11:06:44.072Z",
       "bot": "main",
@@ -764,23 +778,10 @@
       "answer": "ok",
       "model": "deepseek-v4.1-flash",
       "ms": 1700
-    },
-    {
-      "id": "r-my9taseqov8",
-      "at": "2026-12-30T07:26:58.535Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "อีกรอบ: ตอบสั้นๆ ว่าโอเค",
-      "status": "ok",
-      "steps": [],
-      "answer": "โอเค",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1173
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:06:44.072Z",
+  "updated_at": "2026-12-30T11:08:17.963Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -812,10 +813,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:06:44.072Z",
+      "last_run": "2026-12-30T11:08:17.962Z",
       "last_status": "ok",
-      "last_run_id": "r-mya15dm5udx",
-      "count": 93
+      "last_run_id": "r-mya17aj04xb",
+      "count": 94
     }
   }
 }
