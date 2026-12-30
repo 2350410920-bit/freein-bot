@@ -1,7 +1,7 @@
 name: bot
 on:
   repository_dispatch:
-    types: [bot]
+    types: [bot, tick]
   workflow_dispatch:
     inputs:
       message:
@@ -10,8 +10,6 @@ on:
       allow:
         description: "1 = run commands without asking first"
         default: "1"
-  schedule:
-    - cron: "*/10 * * * *"
   issues:
     types: [opened]
 permissions:
@@ -31,7 +29,7 @@ jobs:
           node-version: "20"
 
       - name: turn from a message
-        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action != 'tick')
         env:
           FREEIN_KEY: ${{ github.event.client_payload.key || secrets.FREEIN_KEY }}
           BOT_MESSAGE: ${{ github.event.client_payload.text || github.event.inputs.message }}
@@ -40,7 +38,7 @@ jobs:
         run: node bot/run.mjs
 
       - name: scheduled tick
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || (github.event_name == 'repository_dispatch' && github.event.action == 'tick')
         env:
           FREEIN_KEY: ${{ secrets.FREEIN_KEY }}
         run: node bot/tick.mjs
