@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya86mb6zpz",
+      "at": "2026-12-30T14:23:39.646Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "are you awake? answer with one short line",
+      "status": "ok",
+      "steps": [],
+      "answer": "Yes, I'm awake. What do you need?",
+      "model": "unlimited",
+      "person": "web:tok-6xLA5HJalKFxCOrBmgRLhg",
+      "ms": 2572
+    },
+    {
       "id": "r-mya84uejuo8",
       "at": "2026-12-30T14:22:16.307Z",
       "bot": "main",
@@ -639,24 +653,10 @@
       "model": "deepseek-v4.1-flash",
       "person": "web:V1o8hpCElFFy",
       "ms": 2235
-    },
-    {
-      "id": "r-mya155lw6ut",
-      "at": "2026-12-30T11:06:40.596Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hi",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello! How can I help you today?",
-      "model": "unlimited",
-      "person": "web:xLoAyDjSUGkS",
-      "ms": 9136
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:22:16.307Z",
+  "updated_at": "2026-12-30T14:23:39.646Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -688,10 +688,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:22:16.307Z",
+      "last_run": "2026-12-30T14:23:39.646Z",
       "last_status": "ok",
-      "last_run_id": "r-mya84uejuo8",
-      "count": 131
+      "last_run_id": "r-mya86mb6zpz",
+      "count": 132
     }
   }
 }
