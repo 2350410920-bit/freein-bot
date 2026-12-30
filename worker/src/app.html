@@ -180,12 +180,6 @@
   .keybox button{height:var(--h3);padding:0 var(--s4);border:1px solid var(--ink);border-radius:var(--r2);
     background:var(--ink);color:var(--bg);font-size:var(--f-body);font-weight:600}
   .keybox a{font-size:var(--f-small);color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-  /* ---- the ticker: the model ids, thin, under the header ---- */
-  .ticker{flex:none;height:var(--h1);border-bottom:1px solid var(--line);overflow:hidden;background:var(--bg)}
-  .ticker .rail{display:flex;align-items:center;gap:var(--s4);height:100%;padding:0 var(--s4);white-space:nowrap;
-    font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);color:var(--ink-2);letter-spacing:.06em}
-  .ticker span{flex:none}
-
   /* ---- the invite code notice: the key notice's bones ---- */
   .gate{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));
     border-top:1px solid var(--line);background:var(--bg-2)}
@@ -207,6 +201,12 @@
   .pick .locknote{font-size:var(--f-label);line-height:var(--l-label);color:var(--ink-2)}
   .pick select{height:var(--h2);border:1px solid var(--line);border-radius:var(--rpill);
     background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-small);padding:0 var(--s3)}
+  /* ---- the ad slot: one unit under an answer, never over the composer ---- */
+  .adslot{width:100%;max-width:88%;margin:var(--s2) 0 0;min-height:0;overflow:hidden}
+  .adslot{display:flex;flex-direction:column;gap:var(--s1)}
+  .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .adslot:empty{display:none}
+  .adslot iframe,.adslot img,.adslot ins{max-width:100%;display:block}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -223,7 +223,6 @@
     <span class="lbl">Dark</span>
   </button>
 </header>
-<div class="ticker" aria-hidden="true"><div class="rail" id="rail"></div></div>
 
 <main id="scroll">
   <div class="wrap" id="wrap">
@@ -257,7 +256,7 @@
 <div class="banner" id="offline" hidden>Offline. A message you send now waits until the bot is back.</div>
 
 <div class="gate" id="gate" hidden>
-  <p id="gatetext">Three free messages used. Enter your invite code to keep going.</p>
+  <p id="gatetext">Your 20 free messages are used. Enter your invite code to keep going.</p>
   <div class="line">
     <input id="code" placeholder="Invite code" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Invite code">
     <button id="codebtn" type="button">Use code</button>
@@ -307,6 +306,7 @@
 
   // ---- who is this: a free trial, an invite code, or a key ----
   var ME = null, INSIDE = false, foot = $(".foot");
+  var AD = { key: null, src: null };   // the ad network's unit, once it is configured
   function paintGate() {
     var g = $("#gate");
     if (INSIDE) {
@@ -322,7 +322,7 @@
     foot.textContent = "Free because a sponsor pays for one line. No account, no email, no card.";
     if (ME && ME.left === 0) {
       g.hidden = false;
-      $("#gatetext").textContent = "Three free messages used. Enter your invite code to keep going.";
+      $("#gatetext").textContent = "Your 20 free messages are used. Enter your invite code to keep going.";
     } else { g.hidden = true; }
   }
   function refreshMe() {
@@ -331,19 +331,7 @@
     }).catch(function () {});
   }
 
-  // ---- the ticker: the model ids, twice round, so the loop has no seam ----
-  (function () {
-    var MODELS = ["Qwen3 32B", "Gemini Flash", "GPT-OSS 20B", "freein-coder", "Qwen 32B", "Gemini Flash"];
-    var rail = $("#rail");
-    for (var r = 0; r < 2; r++) {
-      for (var i = 0; i < MODELS.length; i++) {
-        var sp = document.createElement("span");
-        sp.textContent = MODELS[i];
-        rail.appendChild(sp);
-      }
-    }
-  })();
-  function atBottom() { return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80; }
+ function atBottom() { return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80; }
   function toBottom() { scroll.scrollTop = scroll.scrollHeight; }
 
   // Every answer is text; a link in it is the only markup that survives.
@@ -417,7 +405,44 @@
     $("#offline").hidden = on;
   }
 
-  function add(m) { THREAD.push(m); save(); render(); }
+  function add(m) { THREAD.push(m); save(); render(); if (m && m.role === "bot" && !m.err) mountAd(thread); }
+
+  var adMounted = false;
+  function mountAd(host) {
+    // One unit per page: a second answer reuses the slot instead of asking for another banner.
+    if (!AD || !AD.key || !host || adMounted) return;
+    adMounted = true;
+    var wrap = document.createElement("div");
+    wrap.className = "adslot";
+    var lab = document.createElement("span");
+    lab.className = "adlab";
+    lab.textContent = "Ad";
+    wrap.appendChild(lab);
+    // Their tag exactly as written: the container div, then the async script.
+    // Their tag is script first, then the container: keep that order, it matters to the loader.
+    var box = document.createElement("div");
+    box.id = AD.id || ("container-" + AD.key);
+    host.appendChild(wrap);
+    var done = false;
+    var fail = function () {
+      if (done) return;
+      done = true;
+      if (!box.childNodes.length) wrap.remove();
+    };
+    var t = setTimeout(fail, 4000);
+    try {
+      var sc = document.createElement("script");
+      sc.type = "text/javascript";
+      sc.async = true;
+      sc.setAttribute("data-cfasync", "false");
+      sc.setAttribute("fetchpriority", "high");
+      sc.src = AD.src;
+      sc.onerror = fail;
+      sc.onload = function () { clearTimeout(t); setTimeout(function () { if (!box.childNodes.length) fail(); }, 1200); };
+      wrap.appendChild(sc);
+      wrap.appendChild(box);
+    } catch (e) { clearTimeout(t); fail(); }
+  }
 
   function poll() {
     fetch("/api/app/last?t=" + Date.now(), { cache: "no-store" })
@@ -532,6 +557,24 @@
   $("#keysave").addEventListener("click", function () {
     var v = $("#key").value.trim();
     if (!v) return;
+    // One call decides whether the key is real; the verdict is cached against that key.
+    $("#keysave").disabled = true;
+    fetch("/api/app/key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: v }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        $("#keysave").disabled = false;
+        if (!j.ok) {
+          $("#keybox").hidden = false;
+          $("#key").value = "";
+          $("#key").focus();
+          add({ role: "bot", text: "That key did not work. Check it and paste it again.", at: new Date().toISOString(), err: true });
+          return;
+        }
+        takeKey(v);
+      })
+      .catch(function () { $("#keysave").disabled = false; });
+  });
+  function takeKey(v) {
     KEY = v;
     try { localStorage.setItem("freein-key", v); } catch (e) {}
     var sel2 = $("#model"); if (sel2) { Array.prototype.forEach.call(sel2.querySelectorAll("[data-keyonly]"), function (o) { o.disabled = false; }); }
@@ -539,7 +582,7 @@
     $("#keybox").hidden = true;
     $("#key").value = "";
     $("#msg").focus();
-  });
+  }
   $("#codebtn").addEventListener("click", function () {
     var v = $("#code").value.trim();
     if (!v) { $("#code").focus(); return; }
@@ -568,6 +611,17 @@
     }
   });
   refreshMe();
+  // The ad unit is fetched once and only used after an answer is on screen, so it can never
+  // hold the reply up. No unit configured means the slot never appears at all.
+  fetch("/api/app/adunit", { cache: "no-store" }).then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.key) AD = j; }).catch(function () {});
+  (function () {
+    if (THREAD.length) return;
+    fetch("/api/app/hello", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.text || THREAD.length) return;
+      add({ role: "bot", text: j.text, at: new Date().toISOString(), hello: true });
+    }).catch(function () {});
+  })();
   (function () {
     var sel = $("#model");
     if (!sel) return;
