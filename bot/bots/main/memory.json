@@ -22,5 +22,9 @@
   {
     "at": "2026-12-30T05:15:31.893Z",
     "fact": "ผู้ใช้แนะนำตัวว่าชื่อ \"นาย\" (เขียนไทย) — ใช้ชื่อนี้เรียกเขา"
+  },
+  {
+    "at": "2026-12-30T06:54:10.755Z",
+    "fact": "โค้ด freein bot อยู่ที่ /teamspace/studios/this_studio/freein-bot บนเครื่องนี้ (Lightning Studio ไม่ใช่ GH runner ตามที่เคยจำ) service รันด้วย `node service.mjs` จากรากโปรเจกต์ เขียน log ที่ service.log"
   }
 ]
