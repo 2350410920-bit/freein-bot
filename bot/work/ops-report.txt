@@ -11,3 +11,4 @@
 2026-12-30T07:11:10Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.27s
 STATUS=200 model=deepseek-v4.1-flash 2026-12-30T05:21:00Z
 2026-12-30T07:11:25Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.27s
+2026-12-30T08:26:14Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash (default, source=gateway) | 4.82s (ช้า, ปกติ ~0.2-0.3s) | daily_cap=null
