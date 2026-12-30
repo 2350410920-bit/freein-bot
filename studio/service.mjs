@@ -67,6 +67,9 @@ async function handle(u) {
       root: ROOT, botId: u.bot || "main", key: CFG.key || process.env.FREEIN_KEY || "",
       message: u.text, allow: true, trigger: { kind: "telegram", id: "telegram" },
       model: u.model || undefined,
+      // Who this memory belongs to. Telegram here is only ever the owner (the webhook is
+      // allowlisted to his id); a web conversation is its own person and starts with nothing.
+      person: String(u.chat || "").startsWith("app:") ? "web:" + String(u.chat).slice(4) : "owner",
     });
     answer = run.answer;
     log("run", run.id, run.status, (Date.now() - started) + "ms");
