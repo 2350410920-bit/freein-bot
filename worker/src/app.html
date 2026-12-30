@@ -202,6 +202,11 @@
   .pick select{height:var(--h2);border:1px solid var(--line);border-radius:var(--rpill);
     background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-small);padding:0 var(--s3)}
   /* ---- the ad slot: one unit under an answer, never over the composer ---- */
+  /* ---- the ad strip: below the composer, one per page, never over the input ---- */
+  .adstrip{display:flex;flex-direction:column;align-items:center;gap:var(--s1);
+    padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-2)}
+  .adstrip .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .adstrip #adbox{width:320px;max-width:100%;height:50px;overflow:hidden}
   .adslot{width:100%;max-width:88%;margin:var(--s2) 0 0;min-height:0;overflow:hidden}
   .adslot{display:flex;flex-direction:column;gap:var(--s1)}
   .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
@@ -288,6 +293,7 @@
   </button>
 </form>
 <p class="foot">Free because a sponsor pays for one line. No account, no email, no card.</p>
+<div class="adstrip" id="adstrip" hidden><span class="adlab">Ad</span><div id="adbox"></div></div>
 
 <script>
 (function () {
@@ -408,6 +414,26 @@
   function add(m) { THREAD.push(m); save(); render(); if (m && m.role === "bot" && !m.err) mountAd(thread); }
 
   var adMounted = false;
+  function mountStrip() {
+    if (adMounted || !AD || !AD.key) return;
+    adMounted = true;
+    var strip = $("#adstrip"), box = $("#adbox");
+    if (!strip || !box) return;
+    strip.hidden = false;
+    var done = false;
+    var fail = function () { if (done) return; done = true; if (!box.childNodes.length) strip.hidden = true; };
+    var t = setTimeout(fail, 4000);
+    try {
+      // Their block, unaltered: atOptions immediately before the one script.
+      window.atOptions = { key: AD.key, format: "iframe", height: AD.h || 50, width: AD.w || 320, params: {} };
+      var sc = document.createElement("script");
+      sc.src = AD.src;
+      sc.setAttribute("data-cfasync", "false");
+      sc.onerror = fail;
+      sc.onload = function () { clearTimeout(t); setTimeout(function () { if (!box.childNodes.length) fail(); }, 1200); };
+      box.appendChild(sc);
+    } catch (e) { clearTimeout(t); fail(); }
+  }
   function mountAd(host) {
     // One unit per page: a second answer reuses the slot instead of asking for another banner.
     if (!AD || !AD.key || !host || adMounted) return;
@@ -614,7 +640,7 @@
   // The ad unit is fetched once and only used after an answer is on screen, so it can never
   // hold the reply up. No unit configured means the slot never appears at all.
   fetch("/api/app/adunit", { cache: "no-store" }).then(function (r) { return r.json(); })
-    .then(function (j) { if (j && j.key) AD = j; }).catch(function () {});
+    .then(function (j) { if (j && j.key) { AD = j; setTimeout(mountStrip, 300); } }).catch(function () {});
   (function () {
     if (THREAD.length) return;
     fetch("/api/app/hello", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
