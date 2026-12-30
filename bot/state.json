@@ -2,6 +2,56 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9umhu75rd",
+      "at": "2026-12-30T08:04:15.947Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count check 2",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la; echo ---; ls -la .. 2>/dev/null | head -30",
+          "result": "total 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n---\ntotal 260\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 ..\n-rwxr--r-- 1 nli421013 nli421013  15974 Dec 30 07:11 agent.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  1  2000 bots\n-rwxr--r-- 1 nli421013 nli421013    214 Dec 30 05:09 bots.json\n-rwxr--r-- 1 nli421013 nli421013   1587 Dec 30 05:09 handoff.mjs\n-rwxr--r-- 1 nli421013 nli421013    554 Dec 30 05:09 memory.json\n-rw-r--r-- 1 nli421013 nli421013    252 Dec 30 07:21 phone.json\n-rw-r--r-- 1 nli421013 nli421013  12516 Dec 30 07:11 phone.mjs\n-rwxr--r-- 1 nli421013 nli421013    612 Dec 30 05:09 routines.json\n-rwxr--r-- 1 nli421013 nli421013   1011 Dec 30 05:09 run.mjs\n-rwxr--r-- 1 nli421013 nli421013 173444 Dec 30 08:03 state.json\n-rwxr--r-- 1 nli421013 nli421013   1348 Dec 30 05:09 tick.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 work\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd ..; head -c 600 state.json; echo; echo ---; python3 -c \"\nimport json\nd=json.load(open('state.json'))\nprint(type(d), list(d)[:10] if isinstance(d,dict) else len(d))\n\"",
+          "result": "{\n  \"bot\": \"freein-bot\",\n  \"runs\": [\n    {\n      \"id\": \"r-my9um5ickf9\",\n      \"at\": \"2026-12-30T08:03:54.572Z\",\n      \"bot\": \"main\",\n      \"trigger\": \"telegram\",\n      \"routine\": \"telegram\",\n      \"message\": \"count check 1\",\n      \"status\": \"ok\",\n      \"steps\": [\n        {\n          \"tool\": \"run_shell\",\n          \"arg\": \"$ ls -la bot/work 2>/dev/null | head -40; echo ---; ls /teamspace/studios/this_studio/freein-bot 2>/dev/null | head -20\",\n          \"result\": \"---\\nbot\\nconfig.json\\nloadtest.mjs\\nservice.log\\nservice.mjs\\nstudio\\n\",\n          \"ok\": true\n        },\n        {\n          \"tool\": \n---\n<class 'dict'> ['bot', 'runs', 'pending', 'updated_at', 'routines']\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd ..; python3 -c \"\nimport json\nd=json.load(open('state.json'))\nfor r in d['runs'][-6:]:\n    print(r['at'], r['bot'], '|', r['message'][:60], '|', r['status'])\n    print('   steps:', len(r.get('steps',[])), 'reply:', (r.get('reply') or '')[:150].replace('\\n',' / '))\n\"",
+          "result": "2026-12-30T06:50:31.041Z main | งานติดตั้งโค้ดใหม่ ทำตามนี้ทีละขั้นด้วย run_shell แล้วรายงาน | ok\n   steps: 4 reply: \n2026-12-30T06:40:56.360Z main | เล่นเกมใน freecash.com บนมือถือ android เพื่อเอาเงินฟรี | ok\n   steps: 4 reply: \n2026-12-30T06:40:10.558Z main | เล่นเอาเงินฟรีใช้ใน android | ok\n   steps: 0 reply: \n2026-12-30T06:39:11.222Z main | ทดสอบ hit rate รอบสอง | ok\n   steps: 10 reply: \n2026-12-30T06:38:09.124Z main | Freecash.com | ok\n   steps: 2 reply: \n2026-12-30T06:37:36.570Z main | เล่นเว็บ freecrsh.com ให้หน่อย | ok\n   steps: 4 reply: \n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd ..; python3 -c \"\nimport json\nd=json.load(open('state.json'))\nrs=[r for r in d['runs'] if 'count check' in (r['message'] or '')]\nfor r in rs:\n    print(r['at'], r['bot'], r['message'], r['status'])\n    print('  reply:', (r.get('reply') or '')[:400])\n    print('  steps:', [s['tool'] for s in r.get('steps',[])])\nprint('total runs', len(d['runs']))\n\"",
+          "result": "2026-12-30T08:03:54.572Z main count check 1 ok\n  reply: \n  steps: ['run_shell', 'run_shell']\ntotal runs 40\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd ..; python3 -c \"\nimport json\nd=json.load(open('state.json'))\nr=[x for x in d['runs'] if 'count check' in (x['message'] or '')][-1]\nprint(json.dumps(r, ensure_ascii=False, indent=1)[:3000])\n\"; echo ---; tail -5 service.log 2>/dev/null",
+          "result": "{\n \"id\": \"r-my9um5ickf9\",\n \"at\": \"2026-12-30T08:03:54.572Z\",\n \"bot\": \"main\",\n \"trigger\": \"telegram\",\n \"routine\": \"telegram\",\n \"message\": \"count check 1\",\n \"status\": \"ok\",\n \"steps\": [\n  {\n   \"tool\": \"run_shell\",\n   \"arg\": \"$ ls -la bot/work 2>/dev/null | head -40; echo ---; ls /teamspace/studios/this_studio/freein-bot 2>/dev/null | head -20\",\n   \"result\": \"---\\nbot\\nconfig.json\\nloadtest.mjs\\nservice.log\\nservice.mjs\\nstudio\\n\",\n   \"ok\": true\n  },\n  {\n   \"tool\": \"run_shell\",\n   \"arg\": \"$ pwd; echo ---; ls -la; echo ---; tail -3 /teamspace/studios/this_studio/freein-bot/service.log 2>/dev/null\",\n   \"result\": \"/teamspace/studios/this_studio/freein-bot/bot/work\\n---\\ntotal 756\\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\\n---\\nprintf '%s\\\\n' '#!/bi\\n2026-12-30T06:58:28.847Z run r-my9sa0n76l4 ok 7085ms\\n2026-12-30T06:58:29.110Z reply {\\\"ok\\\":true,\\\"app\\\":true,\\\"ad\\\":true} 7348ms total\\n\",\n   \"ok\": true\n  }\n ],\n \"answer\": \"รับทราบครับ \\\"count check 1\\\" — เครื่องยังปกติ (cwd = freein-bot/bot/work, service.log ล่าสุด 06:58 run ok) แต่ไม่เจอไฟล์ตัวนับอะไรเลยใน bot/work มีแค่ ops-report.txt กับภาพหน้าจอโทรศัพท์\\n\\nจะให้นับอะไรครับ บอกมาได้เลย (เช่น จำนวน run ใน service.log, จำนวน request, หรือรอบทดสอบ)\",\n \"model\": \"deepseek-v4.1-flash\",\n \"ms\": 7400\n}\n---",
+          "ok": false
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd ..; python3 -c \"\nimport json\nd=json.load(open('state.json'))\nrs=d['runs']\nprint('runs total:', len(rs))\nprint('ok:', sum(1 for r in rs if r.get('status')=='ok'), 'other:', sum(1 for r in rs if r.get('status')!='ok'))\nprint('bots:', sorted({r['bot'] for r in rs}))\nprint('count-check msgs:', [r['message'] for r in rs if 'count check' in (r['message'] or '')])\n\"",
+          "result": "runs total: 40\nok: 40 other: 0\nbots: ['main']\ncount-check msgs: ['count check 1']\n",
+          "ok": true
+        }
+      ],
+      "answer": "รับทราบ \"count check 2\" ครับ สิ่งที่นับได้ตอนนี้:\n\nrun ทั้งหมดใน state.json: 40 (ok 40, fail 0)\nข้อความ \"count check\" ที่เคยมา: 1 ครั้ง (count check 1) — รอบนี้เป็นครั้งที่ 2\nบอทที่ทำงานตอนนี้: main ตัวเดียว ไม่มี run ของ ops ในประวัติ\nใน bot/work: ops-report.txt 1 ไฟล์ + ภาพหน้าจอโทรศัพท์ 4 รูป\n\nจะให้นับอะไรเพิ่มบอกได้เลยครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 12796
+    },
+    {
       "id": "r-my9um5ickf9",
       "at": "2026-12-30T08:03:54.572Z",
       "bot": "main",
@@ -1254,48 +1304,10 @@
       "answer": "เช็คให้แล้วครับนาย freecash.com ตอนนี้เข้าได้ปกติ\n\n- https://freecash.com/ ตอบ 302 ไปที่ /en\n- หน้า /en โหลด 200 (~397 KB)\n- title: \"Freecash: Get Paid for Games & Surveys | Earn Real Cash\"\n- ใช้ Cloudflare + envoy, header x-fc-release: 1.1886.2\n- ฝั่งเว็บเซ็ตคุกกี้ fc_access_token / fc_refresh_token / fc_device_id ให้ตั้งแต่ยังไม่ล็อกอิน\n\nอยากให้ผมทำอะไรต่อกับเว็บนี้ครับ เช่น ดูหน้าไหนเฉพาะ ตรวจ API หรือแค่เช็คว่าล่มหรือไม่",
       "model": "deepseek-v4.1-flash",
       "ms": 6552
-    },
-    {
-      "id": "r-my9rj7acw97",
-      "at": "2026-12-30T06:37:36.570Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "เล่นเว็บ freecrsh.com ให้หน่อย",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sS -o /tmp/fc.html -w \"%{http_code} %{url_effective} %{size_download}\\n\" -L --max-time 25 https://freecrsh.com ; echo \"---\"; head -c 600 /tmp/fc.html",
-          "result": "000 https://freecrsh.com/ 0\n---\n\ncurl: (6) Could not resolve host: freecrsh.com\nhead: cannot open '/tmp/fc.html' for reading: No such file or directory",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ getent hosts freecrsh.com; echo \"---\"; curl -sS -I --max-time 20 https://freecrsh.com | head -20",
-          "result": "---\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ for d in freecrsh.com freecrash.com freecash.com freecash.io freecrash.io; do printf \"%-16s \" $d; getent hosts $d >/dev/null && echo \"DNS ok\" || echo \"no DNS\"; done",
-          "result": "freecrsh.com     no DNS\nfreecrash.com    DNS ok\nfreecash.com     DNS ok\nfreecash.io      DNS ok\nfreecrash.io     no DNS\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ for u in https://freecrash.com https://freecash.com; do echo \"== $u\"; curl -sS -o /tmp/x -w \"code=%{http_code} size=%{size_download} final=%{url_effective}\\n\" -L --max-time 20 \"$u\"; grep -io \"<title>[^<]*\" /tmp/x | head -2; done",
-          "result": "== https://freecrash.com\ncode=403 size=199 final=https://freecrash.com/\n<title>403 Forbidden\n== https://freecash.com\ncode=200 size=380330 final=https://freecash.com/en\n<title>Freecash: Get Paid for Games &amp; Surveys | Earn Real Cash\n",
-          "ok": true
-        }
-      ],
-      "answer": "เช็คแล้วครับ นาย: โดเมน freecrsh.com ไม่มีอยู่จริง (DNS ไม่ resolve)\n\nที่ใกล้เคียง:\n- freecrash.com → มีอยู่ แต่ตอบ 403 Forbidden (บล็อคบอท)\n- freecash.com → เปิดได้ปกติ เป็นเว็บหาเงินเล่นเกม/ทำแบบสอบถาม\n\nนายหมายถึงอันไหนครับ หรือพิมพ์ชื่อเว็บมาใหม่ ถ้าเป็นเกมแนวเดิมพัน ผมเล่นแทนไม่ได้นะ (ไม่มีบัญชี/เงิน) แต่ดูหน้าเว็บ สมัครขั้นตอน หรือเช็คว่ามีจริงไหมให้ได้",
-      "model": "deepseek-v4.1-flash",
-      "ms": 5910
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:03:54.572Z",
+  "updated_at": "2026-12-30T08:04:15.947Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1327,10 +1339,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:03:54.572Z",
+      "last_run": "2026-12-30T08:04:15.947Z",
       "last_status": "ok",
-      "last_run_id": "r-my9um5ickf9",
-      "count": 66
+      "last_run_id": "r-my9umhu75rd",
+      "count": 67
     }
   }
 }
