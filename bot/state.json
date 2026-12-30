@@ -2,6 +2,31 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9lhfb665c",
+      "at": "2026-12-30T03:48:14.020Z",
+      "trigger": "event",
+      "routine": "issue",
+      "message": "มี issue ใหม่ใน repo นี้ เลขที่ #2\nหัวข้อ: เช็คให้หน่อยว่าเครื่องมีอะไร\nเนื้อหา: บอกชื่อไฟล์ในโฟลเดอร์ bot/ และเวอร์ชัน node ของเครื่อง ตอบสั้น ๆ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la /home/runner/work 2>/dev/null; echo \"---PWD---\"; pwd; echo \"---LS---\"; ls -la; echo \"---BOT---\"; ls -la ..; echo \"---NODE---\"; node -v; echo \"---NPM---\"; npm -v; echo \"---UNAME---\"; uname -a",
+          "result": "total 24\ndrwxr-xr-x  6 runner runner 4096 Dec 30 03:48 .\ndrwxr-x--- 11 runner runner 4096 Dec 30 03:48 ..\ndrwxr-xr-x  3 runner runner 4096 Dec 30 03:48 _PipelineMapping\ndrwxr-xr-x  3 runner runner 4096 Dec 30 03:48 _actions\ndrwxr-xr-x  5 runner runner 4096 Dec 30 03:48 _temp\ndrwxr-xr-x  3 runner runner 4096 Dec 30 03:48 freein-bot\n---PWD---\n/home/runner/work/freein-bot/freein-bot/bot/work\n---LS---\ntotal 8\ndrwxr-xr-x 2 runner runner 4096 Dec 30 03:48 .\ndrwxr-xr-x 3 runner runner 4096 Dec 30 03:48 ..\n-rw-r--r-- 1 runner runner    0 Dec 30 03:48 .gitkeep\n---BOT---\ntotal 52\ndrwxr-xr-x 3 runner runner 4096 Dec 30 03:48 .\ndrwxr-xr-x 6 runner runner 4096 Dec 30 03:48 ..\n-rw-r--r-- 1 runner runner 9223 Dec 30 03:48 agent.mjs\n-rw-r--r-- 1 runner runner  344 Dec 30 03:48 memory.json\n-rw-r--r-- 1 runner runner  478 Dec 30 03:48 routines.json\n-rw-r--r-- 1 runner runner  922 Dec 30 03:48 run.mjs\n-rw-r--r-- 1 runner runner 9177 Dec 30 03:48 state.json\n-rw-r--r-- 1 runner runner 1286 Dec 30 03:48 tick.mjs\ndrwxr-xr-x 2 runner runner 4096 Dec 30 03:48 work\n---NODE---\nv20.20.2\n---NPM---\n10.8.2\n---UNAME---\nLinux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ which gh && gh issue view 2 --json number,title,state 2>&1 | head -20",
+          "result": "/usr/bin/gh\ngh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:\n  env:\n    GH_TOKEN: ${{ github.token }}\n",
+          "ok": true
+        }
+      ],
+      "answer": "ตรวจแล้วครับ (issue #2) — เครื่องนี้คือ GitHub Actions runner ไม่ใช่ VPS\n\nไฟล์ในโฟลเดอร์ bot/:\n- agent.mjs (9223 bytes)\n- memory.json (344)\n- routines.json (478)\n- run.mjs (922)\n- state.json (9177)\n- tick.mjs (1286)\n- work/ (โฟลเดอร์ย่อย ข้างในมีแค่ .gitkeep)\n\nเวอร์ชัน node: v20.20.2 (npm 10.8.2)\nระบบ: Linux x86_64, Ubuntu, hostname runnervmee2he\n\nหมายเหตุ: ลองตอบกลับใน issue แล้ว แต่ gh ไม่มี token ในรอบนี้ เลยตอบที่นี่แทนครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 3970
+    },
+    {
       "id": "r-my9lctsv",
       "at": "2026-12-30T03:44:43.545Z",
       "message": "(อนุมัติ r-my9lbtis)",
@@ -114,5 +139,15 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T03:44:43.545Z"
+  "updated_at": "2026-12-30T03:48:14.020Z",
+  "routines": {
+    "issue": {
+      "name": "issue",
+      "every_minutes": null,
+      "last_run": "2026-12-30T03:48:14.020Z",
+      "last_status": "ok",
+      "last_run_id": "r-my9lhfb665c",
+      "count": 1
+    }
+  }
 }
