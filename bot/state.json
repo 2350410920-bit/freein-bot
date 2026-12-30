@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya24ozhcmt",
+      "at": "2026-12-30T11:34:15.052Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say the word date",
+      "status": "ok",
+      "steps": [],
+      "answer": "date",
+      "model": "unlimited",
+      "person": "web:Y1XBr1UlymzK",
+      "ms": 5519
+    },
+    {
       "id": "r-mya23zjphcx",
       "at": "2026-12-30T11:33:44.541Z",
       "bot": "main",
@@ -625,23 +639,10 @@
       "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48126 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
       "model": "deepseek-v4.1-flash",
       "ms": 4857
-    },
-    {
-      "id": "r-mya01zahylb",
-      "at": "2026-12-30T10:36:03.995Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "new host line 3",
-      "status": "error",
-      "steps": [],
-      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48243 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
-      "model": "deepseek-v4.1-flash",
-      "ms": 306
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:33:44.541Z",
+  "updated_at": "2026-12-30T11:34:15.052Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -673,10 +674,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:33:44.541Z",
+      "last_run": "2026-12-30T11:34:15.052Z",
       "last_status": "ok",
-      "last_run_id": "r-mya23zjphcx",
-      "count": 121
+      "last_run_id": "r-mya24ozhcmt",
+      "count": 122
     }
   }
 }
