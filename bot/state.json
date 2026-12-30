@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya19l8ajwz",
+      "at": "2026-12-30T11:10:00.533Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 12",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 2203
+    },
+    {
       "id": "r-mya19f8xmi2",
       "at": "2026-12-30T11:09:58.137Z",
       "bot": "main",
@@ -656,36 +670,10 @@
       "answer": "รับทราบ \"count check 2\" ครับ สิ่งที่นับได้ตอนนี้:\n\nrun ทั้งหมดใน state.json: 40 (ok 40, fail 0)\nข้อความ \"count check\" ที่เคยมา: 1 ครั้ง (count check 1) — รอบนี้เป็นครั้งที่ 2\nบอทที่ทำงานตอนนี้: main ตัวเดียว ไม่มี run ของ ops ในประวัติ\nใน bot/work: ops-report.txt 1 ไฟล์ + ภาพหน้าจอโทรศัพท์ 4 รูป\n\nจะให้นับอะไรเพิ่มบอกได้เลยครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 12796
-    },
-    {
-      "id": "r-my9um5ickf9",
-      "at": "2026-12-30T08:03:54.572Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count check 1",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null | head -40; echo ---; ls /teamspace/studios/this_studio/freein-bot 2>/dev/null | head -20",
-          "result": "---\nbot\nconfig.json\nloadtest.mjs\nservice.log\nservice.mjs\nstudio\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; echo ---; ls -la; echo ---; tail -3 /teamspace/studios/this_studio/freein-bot/service.log 2>/dev/null",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\n---\ntotal 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n---\nprintf '%s\\n' '#!/bi\n2026-12-30T06:58:28.847Z run r-my9sa0n76l4 ok 7085ms\n2026-12-30T06:58:29.110Z reply {\"ok\":true,\"app\":true,\"ad\":true} 7348ms total\n",
-          "ok": true
-        }
-      ],
-      "answer": "รับทราบครับ \"count check 1\" — เครื่องยังปกติ (cwd = freein-bot/bot/work, service.log ล่าสุด 06:58 run ok) แต่ไม่เจอไฟล์ตัวนับอะไรเลยใน bot/work มีแค่ ops-report.txt กับภาพหน้าจอโทรศัพท์\n\nจะให้นับอะไรครับ บอกมาได้เลย (เช่น จำนวน run ใน service.log, จำนวน request, หรือรอบทดสอบ)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 7400
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:09:58.137Z",
+  "updated_at": "2026-12-30T11:10:00.533Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -717,10 +705,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:09:58.137Z",
+      "last_run": "2026-12-30T11:10:00.533Z",
       "last_status": "ok",
-      "last_run_id": "r-mya19f8xmi2",
-      "count": 105
+      "last_run_id": "r-mya19l8ajwz",
+      "count": 106
     }
   }
 }
