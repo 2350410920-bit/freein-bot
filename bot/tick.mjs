@@ -15,15 +15,13 @@ const due = routines.filter((r) => r.every_minutes && r.prompt).filter((r) => {
   return now - Date.parse(last) >= r.every_minutes * 60 * 1000;
 });
 
-if (!due.length) {
-  console.log(JSON.stringify({ due: 0, note: "ไม่มี routine ถึงเวลา" }));
-  process.exit(0);
-}
+if (!due.length) { console.log(JSON.stringify({ due: 0, note: "ไม่มี routine ถึงเวลา" })); process.exit(0); }
 
 for (const r of due.slice(0, 2)) {
   const run = await runTurn({
-    root, key, message: r.prompt, allow: r.allow !== false,
-    trigger: { kind: "schedule", id: r.id, name: r.name, every_minutes: r.every_minutes, extra: `This run was started by the schedule of the routine "${r.name || r.id}", every ${r.every_minutes} minutes. Nobody asked.` },
+    root, botId: r.bot || "main", key, message: r.prompt, allow: r.allow !== false,
+    trigger: { kind: "schedule", id: r.id, name: r.name, every_minutes: r.every_minutes, bot: r.bot || "main",
+      extra: `This run was started by the schedule of the routine "${r.name || r.id}", every ${r.every_minutes} minutes. Nobody asked.` },
   });
-  console.log(JSON.stringify({ routine: r.id, run: run.id, at: run.at, status: run.status, answer: run.answer.slice(0, 200) }));
+  console.log(JSON.stringify({ routine: r.id, bot: run.bot, run: run.id, at: run.at, status: run.status, answer: run.answer.slice(0, 200) }));
 }
