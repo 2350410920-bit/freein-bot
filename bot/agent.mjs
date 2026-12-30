@@ -12,6 +12,14 @@ export const API = (process.env.FREEIN_API || "https://freein-ai.pages.dev/v1").
 export const MODEL = process.env.FREEIN_MODEL || "unlimited";
 export const MODELS = ["unlimited", "auto", "deepseek-v4.1-flash"];
 
+// A person is who the memory belongs to: the owner (Ash, on his own Telegram) or a visitor.
+// A visitor's memory starts empty and never sees the owner's.
+export const personKey = (person) => {
+  const p = String(person || "").trim();
+  if (!p || p === "owner" || p === "app" || p === "telegram") return "owner";
+  return p.replace(/[^a-zA-Z0-9:_-]/g, "").slice(0, 60) || "owner";
+};
+
 export const paths = (root) => ({
   bot: path.join(root, "bot"),
   work: path.join(root, "bot", "work"),
@@ -28,16 +36,24 @@ export const stripAd = (s) => String(s ?? "").replace(/^>\s*Sponsored by[\s\S]*?
 
 export const botPaths = (root, id) => {
   const dir = path.join(paths(root).bots, id);
-  return { dir, memory: path.join(dir, "memory.json"), instructions: path.join(dir, "instructions.md"), inbox: path.join(dir, "inbox") };
+  return { dir, memory: path.join(dir, "memory.json"), people: path.join(dir, "people"),
+    instructions: path.join(dir, "instructions.md"), inbox: path.join(dir, "inbox") };
 };
 
-export function loadBot(root, id) {
+export function loadBot(root, id, person) {
   const p = botPaths(root, id);
   fs.mkdirSync(p.inbox, { recursive: true });
-  if (!fs.existsSync(p.memory)) writeJson(p.memory, []);
+  const who = personKey(person);
+  // The owner keeps the file his Telegram memory already lives in; anyone else gets their own
+  // file, created empty on first contact.
+  const file = who === "owner" ? p.memory : path.join(p.people, who + ".json");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (!fs.existsSync(file)) writeJson(file, []);
   return {
     id,
-    memory: readJson(p.memory, []),
+    person: who,
+    memoryFile: file,
+    memory: readJson(file, []),
     instructions: (() => { try { return fs.readFileSync(p.instructions, "utf8").trim(); } catch { return ""; } })(),
   };
 }
@@ -113,7 +129,9 @@ function systemPrompt(bot, extra) {
 Your computer is an Ubuntu machine (a GitHub Actions runner): a shell, a filesystem, and the internet.
 The folder bot/work is shared with the other bots and is still there on the next run. Files you write there, they can read.
 Your memory is your own: the other bots do not see it, and you do not see theirs.
-${bot.instructions ? "Your job:\n" + bot.instructions + "\n" : ""}Rules:
+${bot.person === "owner"
+  ? (bot.instructions ? "Your job:\n" + bot.instructions + "\n" : "")
+  : "This is a visitor you have never met. You know nothing about them: no name, no project, no preferences. Do not greet them by name and do not mention anyone else's business.\n"}Rules:
 - Answer in the user's language. If the user writes Thai, answer in Thai.
 - Keep answers short and concrete. Report what you actually saw.
 - Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
@@ -179,10 +197,10 @@ async function chat(key, messages, final, want) {
 }
 
 // One turn for one bot. Returns the run record; that bot's memory file is updated in place.
-export async function runTurn({ root, botId = "main", key, message, allow, approve, trigger, handoffFrom, model, maxSteps = 12, deadlineMs = 6 * 60 * 1000 }) {
+export async function runTurn({ root, botId = "main", key, message, allow, approve, trigger, handoffFrom, model, person, maxSteps = 12, deadlineMs = 6 * 60 * 1000 }) {
   const p = paths(root);
   fs.mkdirSync(p.work, { recursive: true });
-  const bot = loadBot(root, botId);
+  const bot = loadBot(root, botId, person);
   const state = readJson(p.state, { bot: "freein-bot", runs: [], pending: null, routines: {} });
   const started = Date.now();
   const runId = "r-" + started.toString(36) + Math.random().toString(36).slice(2, 5);
@@ -256,7 +274,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
     routine: trigger && trigger.id ? trigger.id : undefined,
     handoff_from: handoffFrom || undefined,
     message: message || (approve ? "(อนุมัติ " + approve + ")" : ""),
-    status, steps, answer, model: usedModel || MODEL, ms: Date.now() - started,
+    status, steps, answer, model: usedModel || MODEL, person: bot.person, ms: Date.now() - started,
     photo: (steps.map((x) => x.photo).filter(Boolean).slice(-1)[0]) || undefined,
   };
   state.bot = "freein-bot";
@@ -273,6 +291,6 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
   }
   state.updated_at = new Date().toISOString();
   writeJson(p.state, state);
-  writeJson(botPaths(root, bot.id).memory, bot.memory);
+  writeJson(bot.memoryFile, bot.memory);
   return run;
 }
