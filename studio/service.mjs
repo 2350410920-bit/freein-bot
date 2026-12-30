@@ -5,7 +5,7 @@
 // files back to the repo so they stay inspectable there.
 import fs from "node:fs";
 import path from "node:path";
-import { runTurn, paths, readJson, writeJson } from "../bot/agent.mjs";
+import { runTurn, paths, readJson, writeJson } from "./bot/agent.mjs";
 
 const ROOT = process.env.BOT_ROOT || "/teamspace/freein-bot";
 const CFG = readJson(path.join(ROOT, "config.json"), {});
