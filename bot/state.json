@@ -2,74 +2,18 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-myaarnxf038",
-      "at": "2026-12-30T15:35:58.342Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "error",
+      "id": "r-myaau15v6bx",
+      "at": "2026-12-30T15:37:50.854Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ตอบสั้นๆ: ยังอยู่ไหม",
+      "status": "ok",
       "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "answer": "ยังอยู่ครับ",
       "model": "unlimited",
-      "person": "owner",
-      "ms": 163
-    },
-    {
-      "id": "r-myaa8dyils3",
-      "at": "2026-12-30T15:20:58.972Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 178
-    },
-    {
-      "id": "r-mya9vijrkof",
-      "at": "2026-12-30T15:10:58.415Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 200
-    },
-    {
-      "id": "r-mya9in87xqm",
-      "at": "2026-12-30T15:00:57.980Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 229
-    },
-    {
-      "id": "r-mya8zerei9k",
-      "at": "2026-12-30T14:46:00.537Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 223
+      "person": "anon",
+      "ms": 2211
     },
     {
       "id": "r-mya8x5113e9",
@@ -668,10 +612,66 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 6492
+    },
+    {
+      "id": "r-mya19v1y5n2",
+      "at": "2026-12-30T11:10:14.298Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 15",
+      "status": "ok",
+      "steps": [],
+      "answer": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 3236
+    },
+    {
+      "id": "r-mya19omirl6",
+      "at": "2026-12-30T11:10:10.923Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 14",
+      "status": "ok",
+      "steps": [],
+      "answer": "1 2 3 4 5 6 7 8 9 10 11 12 13 14",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 8193
+    },
+    {
+      "id": "r-mya19n1efdz",
+      "at": "2026-12-30T11:10:02.611Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 13",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 1937
+    },
+    {
+      "id": "r-mya19l8ajwz",
+      "at": "2026-12-30T11:10:00.533Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 12",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 2203
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T15:35:58.342Z",
+  "updated_at": "2026-12-30T15:37:50.854Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -685,10 +685,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T15:35:58.342Z",
-      "last_status": "error",
-      "last_run_id": "r-myaarnxf038",
-      "count": 9
+      "last_run": "2026-12-30T05:06:18.421Z",
+      "last_status": "ok",
+      "last_run_id": "r-my9o9sfb06h",
+      "count": 4
     },
     "handoff": {
       "name": "handoff",
@@ -703,10 +703,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:44:15.836Z",
+      "last_run": "2026-12-30T15:37:50.854Z",
       "last_status": "ok",
-      "last_run_id": "r-mya8x5113e9",
-      "count": 144
+      "last_run_id": "r-myaau15v6bx",
+      "count": 145
     }
   }
 }
