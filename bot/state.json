@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myamwuyuw0c",
+      "at": "2026-12-30T21:15:56.212Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "error",
+      "steps": [],
+      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 238
+    },
+    {
       "id": "r-myamdm8mfsj",
       "at": "2026-12-30T21:00:58.444Z",
       "bot": "ops",
@@ -856,24 +870,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 225
-    },
-    {
-      "id": "r-mya8om1cyu1",
-      "at": "2026-12-30T14:37:36.717Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "gateway test: say OK",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 189
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T21:00:58.444Z",
+  "updated_at": "2026-12-30T21:15:56.212Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -887,10 +887,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T21:00:58.444Z",
+      "last_run": "2026-12-30T21:15:56.212Z",
       "last_status": "error",
-      "last_run_id": "r-myamdm8mfsj",
-      "count": 24
+      "last_run_id": "r-myamwuyuw0c",
+      "count": 25
     },
     "handoff": {
       "name": "handoff",
