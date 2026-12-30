@@ -2,6 +2,25 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9nz167xoc",
+      "at": "2026-12-30T04:58:09.585Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "message": "มี",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la bot/work 2>/dev/null | head -30",
+          "result": "(ไม่มี output)",
+          "ok": true
+        }
+      ],
+      "answer": "มีอะไรให้ช่วยครับพี่แอช พิมพ์มาไม่ครบประโยคเลย",
+      "model": "deepseek-v4.1-flash",
+      "ms": 18818
+    },
+    {
       "id": "r-my9nvh694f7",
       "at": "2026-12-30T04:55:09.405Z",
       "bot": "main",
@@ -356,7 +375,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T04:55:09.405Z",
+  "updated_at": "2026-12-30T04:58:09.585Z",
   "routines": {
     "issue": {
       "name": "issue",
