@@ -202,6 +202,11 @@
     .empty{justify-content:flex-start;gap:var(--s2);padding:var(--s2) 0}
     .starts{grid-template-columns:1fr 1fr}
   }
+  .pick{display:flex;align-items:center;gap:var(--s2);max-width:720px;margin:0 auto;
+    padding:0 var(--s4) var(--s2);font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
+  .pick .locknote{font-size:var(--f-label);line-height:var(--l-label);color:var(--ink-2)}
+  .pick select{height:var(--h2);border:1px solid var(--line);border-radius:var(--rpill);
+    background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-small);padding:0 var(--s3)}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -268,6 +273,15 @@
   </div>
 </div>
 
+<div class="pick" id="pick" hidden>
+  <label for="model">Model</label>
+  <select id="model" aria-label="Model">
+    <option value="unlimited" selected>unlimited (no quota)</option>
+    <option value="auto" data-keyonly>auto (pick a free model)</option>
+    <option value="deepseek-v4.1-flash" data-keyonly>deepseek-v4.1-flash</option>
+  </select>
+  <span class="locknote" id="locknote">A key unlocks the other models.</span>
+</div>
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
   <button class="send" id="send" type="submit" aria-label="Send">
@@ -284,6 +298,7 @@
   var seen = localStorage.getItem("bot-seen") || "";
   var photoSeen = null;
   var waiting = false;
+  var PICK = localStorage.getItem("freein-model") || "unlimited";
   var waitNote = "";
   var $ = function (s) { return document.querySelector(s); };
   var scroll = $("#scroll"), thread = $("#thread"), empty = $("#empty"), dot = $("#dot"), sttext = $("#statetext");
@@ -440,7 +455,7 @@
     fetch("/api/app/say", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: text, key: KEY })
+      body: JSON.stringify({ text: text, key: KEY, model: PICK })
     })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -519,6 +534,8 @@
     if (!v) return;
     KEY = v;
     try { localStorage.setItem("freein-key", v); } catch (e) {}
+    var sel2 = $("#model"); if (sel2) { Array.prototype.forEach.call(sel2.querySelectorAll("[data-keyonly]"), function (o) { o.disabled = false; }); }
+    var n2 = $("#locknote"); if (n2) n2.hidden = true;
     $("#keybox").hidden = true;
     $("#key").value = "";
     $("#msg").focus();
@@ -551,6 +568,28 @@
     }
   });
   refreshMe();
+  (function () {
+    var sel = $("#model");
+    if (!sel) return;
+    // No key: unlimited is the only one that will be served, so the rest are visibly locked.
+    function lock() {
+      var hasKey = !!KEY;
+      Array.prototype.forEach.call(sel.querySelectorAll("[data-keyonly]"), function (o) {
+        o.disabled = !hasKey;
+      });
+      if (!hasKey && PICK !== "unlimited") { PICK = "unlimited"; try { localStorage.setItem("freein-model", PICK); } catch (e) {} }
+      sel.value = PICK;
+      var n = $("#locknote");
+      if (n) n.hidden = hasKey;
+    }
+    lock();
+    sel.value = PICK;
+    $("#pick").hidden = false;
+    sel.addEventListener("change", function () {
+      PICK = sel.value;
+      try { localStorage.setItem("freein-model", PICK); } catch (e) {}
+    });
+  })();
 
   render();
   poll();
