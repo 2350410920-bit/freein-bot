@@ -2,6 +2,32 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9umv6bwbv",
+      "at": "2026-12-30T08:04:23.003Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count check 3",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la bot/work 2>/dev/null || ls -la .",
+          "result": "total 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la; cat bot/work/*.md 2>/dev/null | head -50",
+          "result": "total 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n",
+          "ok": true
+        }
+      ],
+      "answer": "รับครับ count check 3\n\nสิ่งที่เห็นตอนนี้ใน bot/work: 4 ไฟล์ screenshot ของ phone (เวลาล่าสุด 07:21) กับ ops-report.txt รวมเป็น 5 ไฟล์\n\nจะให้ผมนับอะไรครับ — นับไฟล์, นับนาทีโควต้าโทรศัพท์, หรือแค่นับเลขรอบทดสอบ?",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2568
+    },
+    {
       "id": "r-my9umhu75rd",
       "at": "2026-12-30T08:04:15.947Z",
       "bot": "main",
@@ -1278,36 +1304,10 @@
       "answer": "(จบโดยไม่มีคำตอบ)",
       "model": "deepseek-v4.1-flash",
       "ms": 13857
-    },
-    {
-      "id": "r-my9rjvwse93",
-      "at": "2026-12-30T06:38:09.124Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Freecash.com",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sS -m 20 -A \"Mozilla/5.0\" https://freecash.com/ -o /tmp/fc.html -w \"%{http_code} %{size_download}\\n\"; head -c 600 /tmp/fc.html; echo; grep -oiE \"<title>[^<]*</title>|<meta name=\\\"description\\\" content=\\\"[^\\\"]*\\\"\" /tmp/fc.html | head -5",
-          "result": "302 0\n\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sSI -m 20 -A \"Mozilla/5.0\" https://freecash.com/ | head -20; echo \"---\"; curl -sSL -m 25 -A \"Mozilla/5.0\" https://freecash.com/ -o /tmp/fc2.html -w \"%{http_code} %{url_effective} %{size_download}\\n\"; grep -oiE \"<title>[^<]*</title>\" /tmp/fc2.html | head -3",
-          "result": "HTTP/2 302 \r\ndate: Wed, 30 Dec 2026 06:38:07 GMT\r\nx-fc-release: 1.1886.2\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\nlocation: /en\r\nx-envoy-upstream-service-time: 132\r\nx-fc-proxy: off\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\nset-cookie: fc_access_token=eyJhbGciOiJFUzI1NiIsImtpZCI6ImR5VjczS3BlUmY4dTdaUFU2Wm1YK3c9PSJ9.eyJ0b2tlblVzZSI6ImFjY2VzcyIsImlhdCI6MTc5ODYxMjY4NywiZXhwIjoxNzk4NjE2Mjg3LCJhdWQiOiJub25lIiwianRpIjoiYzFmMDEzYjUtZTUwMS00NDQ4LTgxZTMtYjVhZTJjNzE2NGY5In0.9DS54sxsA4KCEGpN9MmHnimSBU4fg5n6XgZjZ2Y1I68I8g7neASAV3h5sur_6TAXfS7ENigH0jb9bn5dJInSoA; Max-Age=3599; Path=/; Expires=Wed, 30 Dec 2026 07:38:07 GMT; HttpOnly; Secure; SameSite=Lax\r\nset-cookie: fc_refresh_token=eyJhbGciOiJFUzI1NiIsImtpZCI6ImR5VjczS3BlUmY4dTdaUFU2Wm1YK3c9PSJ9.eyJ0b2tlblVzZSI6InJlZnJlc2giLCJpYXQiOjE3OTg2MTI2ODcsImV4cCI6MTgzMDE0ODY4NywiYXVkIjoibm9uZSIsImp0aSI6ImMxZjAxM2I1LWU1MDEtNDQ0OC04MWUzLWI1YWUyYzcxNjRmOSJ9.j16vrzyhf2XOvLTIZVIWwOc-1Xi6laZESrLf0hcokGJQhm-KUCYIdX2XjgqpApoHALn8lyDDT5W-cwj2iQ4pqQ; Max-Age=31535999; Path=/; Expires=Thu, 30 Dec 2027 06:38:07 GMT; HttpOnly; Secure; SameSite=Lax\r\nset-cookie: fc_device_id=c1f013b5-e501-4448-81e3-b5ae2c7164f9; Max-Age=34560000; Path=/; Expires=Thu, 03 Feb 2028 06:38:07 GMT; HttpOnly; Secure; SameSite=Lax\r\nset-cookie: site_visited=1; Path=/; Max-Age=3600; HttpOnly\r\nset-cookie: __cflb=0H28uvkgyopw4X2BqEj2wVu7ifpaXxRsvmcDbkcwUKo; HttpOnly; SameSite=None; Secure; Path=/; Expires=Wed, 30 Dec 2026 07:08:07 GMT\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=IIzMzrT36shWFkhSEeZPYYKfgw1xGBdqToK3J%2BJmC6NIcA6sAFRpr6zW%2FiGJ5YBpRXFPlAdM0HRxzK6a4VVQZ9IoJDA15Fgmky3YhgvYDEnA7JgzBcjlxIEcwnVCaA%3D%3D\"}]}\r\ncf-ray: a71f0a2dbaf2549d-ORD\r\nalt-svc: h3=\":443\"; ma=86400\r\n\r\n---\n200 https://freecash.com/en 396754\n<title>Freecash: Get Paid for Games &amp; Surveys | Earn Real Cash</title>\n",
-          "ok": true
-        }
-      ],
-      "answer": "เช็คให้แล้วครับนาย freecash.com ตอนนี้เข้าได้ปกติ\n\n- https://freecash.com/ ตอบ 302 ไปที่ /en\n- หน้า /en โหลด 200 (~397 KB)\n- title: \"Freecash: Get Paid for Games & Surveys | Earn Real Cash\"\n- ใช้ Cloudflare + envoy, header x-fc-release: 1.1886.2\n- ฝั่งเว็บเซ็ตคุกกี้ fc_access_token / fc_refresh_token / fc_device_id ให้ตั้งแต่ยังไม่ล็อกอิน\n\nอยากให้ผมทำอะไรต่อกับเว็บนี้ครับ เช่น ดูหน้าไหนเฉพาะ ตรวจ API หรือแค่เช็คว่าล่มหรือไม่",
-      "model": "deepseek-v4.1-flash",
-      "ms": 6552
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:04:15.947Z",
+  "updated_at": "2026-12-30T08:04:23.003Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1339,10 +1339,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:04:15.947Z",
+      "last_run": "2026-12-30T08:04:23.003Z",
       "last_status": "ok",
-      "last_run_id": "r-my9umhu75rd",
-      "count": 67
+      "last_run_id": "r-my9umv6bwbv",
+      "count": 68
     }
   }
 }
