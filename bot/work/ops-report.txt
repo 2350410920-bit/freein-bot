@@ -1,1 +1,1 @@
-health check 2025: ok, HTTP 200, model deepseek-v4.1-flash (default). service freein, sponsor_mode slot, models_source gateway.
+2026-12-30 11:51 UTC: ok, HTTP 200, main model deepseek-v4.1-flash, 0.05s
