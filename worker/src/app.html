@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>freein bot</title>
+<meta name="description" content="บอทที่มีคอมของตัวเอง: shell, ไฟล์, ความจำ.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="freein bot">
+<style>
+  :root{
+    --bg:#f6f4ee; --panel:#fffdf8; --ink:#17150f; --ink2:#6b6558; --line:#e4dfd2;
+    --ok:#0f7b57; --warn:#a4690a; --err:#b3352c;
+    --sans:"Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#111110;--panel:#191917;--ink:#f3f0e7;--ink2:#a09a8c;--line:#2c2a26;--ok:#4ec99a;--warn:#e0a44a;--err:#ef7b70}
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;
+    display:flex;flex-direction:column;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em;font-size:16px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--ink2);transition:background .3s}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
+  .dot.off{background:var(--err)}
+  .pill{font-size:11.5px;letter-spacing:.03em;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink2);white-space:nowrap}
+  .pill.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+  .pill.off{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
+  main{flex:1 1 auto;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+  .msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
+  .bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bot.err{border-color:color-mix(in srgb,var(--err) 45%,var(--line))}
+  .meta{align-self:flex-start;font-size:11.5px;color:var(--ink2);margin:-4px 0 2px 4px}
+  .empty{margin:auto;text-align:center;color:var(--ink2);font-size:14px;max-width:280px}
+  .empty b{color:var(--ink)}
+  .banner{margin:0 14px 8px;padding:9px 12px;border-radius:10px;font-size:13px;
+    background:color-mix(in srgb,var(--err) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--err) 35%,var(--line));color:var(--err)}
+  .ad{margin:0 14px 8px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:10px;background:var(--panel);font-size:12.5px;color:var(--ink2);text-decoration:none}
+  .ad .label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);
+    border-radius:999px;padding:2px 7px;color:var(--ink2);flex:0 0 auto}
+  .ad .txt{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ad .x{flex:0 0 auto;color:var(--ink2);background:none;border:0;font-size:15px;padding:2px 4px;cursor:pointer}
+  form{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:var(--bg)}
+  textarea{flex:1 1 auto;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;max-height:120px;min-height:44px}
+  textarea:focus{outline:2px solid color-mix(in srgb,var(--ok) 35%,transparent);outline-offset:1px}
+  button.send{font:inherit;font-weight:650;border:1px solid var(--ink);background:var(--ink);color:var(--bg);
+    border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer}
+  button.send:disabled{opacity:.45}
+  .keybox{padding:12px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--ink2)}
+  .keybox input{width:100%;margin-top:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+  .keybox button{margin-top:8px;font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);
+    color:var(--bg);border-radius:8px;padding:8px 14px;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot" id="dot"></span> freein bot</div>
+  <span id="status" class="pill">…</span>
+</header>
+<main id="log"><div class="empty" id="hello">พิมพ์สั่งงานได้เลย<br><b>บอทมีคอมของตัวเอง</b> — shell, ไฟล์, ความจำ</div></main>
+<div id="offline" class="banner" hidden>บอทออฟไลน์อยู่ — ข้อความที่ส่งจะรอจนกว่าจะกลับมา</div>
+<a id="ad" class="ad" hidden target="_blank" rel="noopener"><span class="label" id="adlabel">สปอนเซอร์</span><span class="txt" id="adtxt"></span><button class="x" id="adx" aria-label="ปิด">×</button></a>
+<form id="composer" autocomplete="off">
+  <textarea id="msg" rows="1" placeholder="พิมพ์สั่งงาน…" enterkeyhint="send"></textarea>
+  <button class="send" id="send" type="submit">ส่ง</button>
+</form>
+<div class="keybox" id="keybox" hidden>
+  ใส่ key ของ freein ครั้งเดียว (เก็บไว้ในเครื่องนี้เท่านั้น)
+  <input id="key" type="password" inputmode="text" placeholder="freein key">
+  <button id="keysave" type="button">บันทึก</button>
+</div>
+<script>
+(function(){
+  var KEY = localStorage.getItem("freein-key") || "";
+  var THREAD = [];
+  try { THREAD = JSON.parse(localStorage.getItem("bot-thread") || "[]"); } catch(e){ THREAD = []; }
+  var seen = localStorage.getItem("bot-seen") || "";
+  var $ = function(s){ return document.querySelector(s); };
+  var log = $("#log"), dot = $("#dot"), st = $("#status");
+
+  function save(){ localStorage.setItem("bot-thread", JSON.stringify(THREAD.slice(-60))); }
+  function bubble(role, text, at){
+    var el = document.createElement("div");
+    el.className = "msg " + (role === "me" ? "me" : "bot");
+    if (role === "bot" && /^(เกิดข้อผิดพลาด|ออฟไลน์|ส่งไม่สำเร็จ)/.test(text)) el.className = "msg bot err";
+    el.textContent = text;
+    log.appendChild(el);
+    if (at){
+      var m = document.createElement("div"); m.className = "meta";
+      m.textContent = new Date(at).toLocaleTimeString("th-TH", {hour:"2-digit", minute:"2-digit"});
+      log.appendChild(m);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  function render(){
+    log.innerHTML = "";
+    if (!THREAD.length){ log.innerHTML = '<div class="empty" id="hello">พิมพ์สั่งงานได้เลย<br><b>บอทมีคอมของตัวเอง</b> — shell, ไฟล์, ความจำ</div>'; return; }
+    THREAD.forEach(function(m){ bubble(m.role, m.text, m.at); });
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function setOnline(on){
+    dot.className = "dot " + (on ? "on" : "off");
+    st.className = "pill " + (on ? "on" : "off");
+    st.textContent = on ? "ออนไลน์" : "ออฟไลน์";
+    $("#offline").hidden = on;
+  }
+
+  function poll(){
+    fetch("/api/app/last?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
+      setOnline(!!j.alive);
+      var last = j.last;
+      if (last && last.at && last.at !== seen){
+        seen = last.at; localStorage.setItem("bot-seen", seen);
+        THREAD.push({role:"bot", text:last.text, at:last.at}); save(); render();
+      }
+    }).catch(function(){ setOnline(false); });
+  }
+
+  $("#composer").addEventListener("submit", function(e){
+    e.preventDefault();
+    var text = $("#msg").value.trim();
+    if (!text) return;
+    if (!KEY){ $("#keybox").hidden = false; $("#key").focus(); return; }
+    $("#send").disabled = true;
+    THREAD.push({role:"me", text:text, at:new Date().toISOString()}); save(); render();
+    $("#msg").value = "";
+    fetch("/api/app/say", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({text:text, key:KEY})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        $("#send").disabled = false;
+        if (!j.ok){
+          THREAD.push({role:"bot", text:"ส่งไม่สำเร็จ: " + (j.error || "?"), at:new Date().toISOString()}); save(); render();
+          if (j.error && /key/i.test(j.error)){ $("#keybox").hidden = false; }
+        }
+      })
+      .catch(function(){
+        $("#send").disabled = false;
+        THREAD.push({role:"bot", text:"ออฟไลน์ — ข้อความยังไม่ถึงบอท ลองอีกครั้งเมื่อมีสัญญาณ", at:new Date().toISOString()}); save(); render();
+        setOnline(false);
+      });
+  });
+
+  $("#msg").addEventListener("input", function(){ this.style.height = "auto"; this.style.height = Math.min(120, this.scrollHeight) + "px"; });
+  $("#keysave").onclick = function(){
+    var v = $("#key").value.trim(); if (!v) return;
+    KEY = v; localStorage.setItem("freein-key", v); $("#keybox").hidden = true; loadAd();
+  };
+  if (!KEY) $("#keybox").hidden = false;
+
+  // ---- the sponsor slot: the server picks the ad, the app only draws it ----
+  var AD_API = "https://freein-api.zhypixa1.workers.dev";
+  var adShown = 0, adToken = null, adSurface = null, adMin = 1000;
+
+  function adSession(){
+    var inst = localStorage.getItem("freein-install");
+    if (!inst){
+      var b = new Uint8Array(16); crypto.getRandomValues(b);
+      inst = Array.prototype.map.call(b, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
+      localStorage.setItem("freein-install", inst);
+    }
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem("freein-session") || "null"); } catch(e){}
+    if (cached && cached.t && cached.exp > Date.now() + 60000) return Promise.resolve(cached.t);
+    return fetch(AD_API + "/v1/session", {method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify({install: inst, ttl: 2592000})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j.token) throw new Error("no token");
+        localStorage.setItem("freein-session", JSON.stringify({t: j.token, exp: new Date(j.expires_at).getTime()}));
+        return j.token;
+      });
+  }
+
+  function loadAd(){
+    if (localStorage.getItem("ad-hidden") === "1") return;
+    adSession().then(function(t){
+      return fetch(AD_API + "/v1/ad?surface=cc.statusline&lang=th&t=" + Date.now(), {headers: {authorization: "Bearer " + t}})
+        .then(function(r){ return r.json(); });
+    }).then(function(j){
+      var ad = j && j.ad; if (!ad || !ad.headline) return;
+      adToken = ad.impression_token; adSurface = ad.surface; adMin = ad.min_visible_ms || 1000;
+      $("#adlabel").textContent = ad.label || "สปอนเซอร์";
+      $("#adtxt").textContent = ad.headline;
+      var box = $("#ad");
+      box.hidden = false;
+      box.href = ad.click_url || ad.link || "#";
+      adShown = Date.now();
+      setTimeout(function(){
+        if (box.hidden || !adToken) return;
+        fetch(AD_API + "/v1/ad/impression", {method:"POST", headers:{"content-type":"application/json"},
+          body: JSON.stringify({token: adToken, surface: adSurface,
+            box: {w: box.offsetWidth, h: box.offsetHeight, dpr: {w: devicePixelRatio, h: devicePixelRatio}},
+            fit: "text", visible_ms: Date.now() - adShown})}).catch(function(){});
+      }, adMin + 200);
+    }).catch(function(){});
+  }
+  $("#adx").onclick = function(e){ e.preventDefault(); e.stopPropagation(); $("#ad").hidden = true; localStorage.setItem("ad-hidden","1"); };
+
+  render(); poll(); setInterval(poll, 3000); loadAd();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
