@@ -2,6 +2,32 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya01c6aha8",
+      "at": "2026-12-30T10:35:38.759Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "cookie host test",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48262 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 5029
+    },
+    {
+      "id": "r-mya018luozx",
+      "at": "2026-12-30T10:35:29.401Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "via the new host",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48277 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 295
+    },
+    {
       "id": "r-mya0145ef1b",
       "at": "2026-12-30T10:35:27.878Z",
       "bot": "main",
@@ -1020,50 +1046,10 @@
       "answer": "ผลดิบ:\n\npgrep เจอ 1 process:\n40810 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n(เจอ shell ของคำสั่งนี้เองด้วย 42767 ไม่นับ)\n\ntail -6 /tmp/freein-bot.log:\n2026-12-30T06:58:42.696Z phone key loaded from worker\n2026-12-30T06:58:42.942Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T07:09:07.835Z update app-1798614546775 from app : ตรวจอย่างเดียว ...\n\nหมายเหตุ: log เป็นแบบ app-level (ไม่มี timestamp ต่อท้ายบรรทัดที่ถูกตัด) และไม่มี error ใน 6 บรรทัดท้าย",
       "model": "deepseek-v4.1-flash",
       "ms": 5737
-    },
-    {
-      "id": "r-my9sa0n76l4",
-      "at": "2026-12-30T06:58:28.845Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว ไม่ต้องแก้อะไร):\nprintf '%s\\n' '#!/bin/sh' 'sleep 12' \"pkill -f 'service.mjs'\" 'sleep 2' 'while true; do /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs >>/tmp/freein-bot.log 2>&1; sleep 3; done' > /tmp/sup.sh; chmod +x /tmp/sup.sh; setsid nohup /tmp/sup.sh >/dev/null 2>&1 & echo SUP-STARTED\nแล้วตอบแค่ SUP-STARTED จบ turn ทันที ห้ามเรียกเครื่องมืออีก (sup.sh จะรอ 12 วิ ให้คำตอบนี้ออกก่อน แล้วค่อยฆ่า service เก่า PID 18834 แล้วรันตัวใหม่วนซ้ำ)",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ printf '%s\\n' '#!/bin/sh' 'sleep 12' \"pkill -f 'service.mjs'\" 'sleep 2' 'while true; do /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs >>/tmp/freein-bot.log 2>&1; sleep 3; done' > /tmp/sup.sh; chmod +x /tmp/sup.sh; setsid nohup /tmp/sup.sh >/dev/null 2>&1 & echo SUP-STARTED",
-          "result": "SUP-STARTED\n",
-          "ok": true
-        }
-      ],
-      "answer": "SUP-STARTED",
-      "model": "deepseek-v4.1-flash",
-      "ms": 7082
-    },
-    {
-      "id": "r-my9s95ock6g",
-      "at": "2026-12-30T06:57:44.351Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตรวจอย่างเดียว ห้ามแก้อะไร: run_shell คำสั่งนี้แล้วรายงานผลดิบทั้งหมด: pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh",
-          "result": "18834 node /teamspace/studios/this_studio/freein-bot/service.mjs\n40597 /bin/sh -c pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh\n---LOG---\n---SUP---\n-rwxr-xr-x 1 nli421013 nli421013 135 Dec 30 06:55 /tmp/sup.sh\n",
-          "ok": true
-        }
-      ],
-      "answer": "รันแล้ว ไม่ได้แก้อะไร ผลดิบ:\n\npgrep -fa 'service.mjs' | head -8\n18834 node /teamspace/studios/this_studio/freein-bot/service.mjs\n40597 /bin/sh -c pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh\n\n(บรรทัดที่ 2 คือตัวคำสั่งเอง ไม่ใช่ service)\n\n---LOG---\nว่างเปล่า ไม่มี output เลยสักบรรทัด\n\n---SUP---\n-rwxr-xr-x 1 nli421013 nli421013 135 Dec 30 06:55 /tmp/sup.sh\n\nสรุป: service รันอยู่ PID 18834 /tmp/freein-bot.log ไม่มีอะไรให้ tail (ไฟล์ว่างหรือไม่มี log เขียนลงไป) /tmp/sup.sh มีอยู่ ขนาด 135 ไบต์ สิทธิ์รันได้",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2723
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T10:35:27.878Z",
+  "updated_at": "2026-12-30T10:35:38.760Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1095,10 +1081,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T10:35:27.878Z",
+      "last_run": "2026-12-30T10:35:38.759Z",
       "last_status": "error",
-      "last_run_id": "r-mya0145ef1b",
-      "count": 77
+      "last_run_id": "r-mya01c6aha8",
+      "count": 79
     }
   }
 }
