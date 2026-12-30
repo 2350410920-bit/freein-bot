@@ -34,6 +34,20 @@ async function limited(env, key, seconds) {
   return false;
 }
 
+async function dispatch(env, eventType, payload) {
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/dispatches`, {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + env.GH_TOKEN,
+      accept: "application/vnd.github+json",
+      "content-type": "application/json",
+      "user-agent": "freein-bot-api",
+    },
+    body: JSON.stringify({ event_type: eventType, client_payload: payload || {} }),
+  });
+  return res.status;
+}
+
 async function say(req, env) {
   let body = {};
   try { body = await req.json(); } catch {}
@@ -50,21 +64,18 @@ async function say(req, env) {
   const payload = { text, key, allow: body.allow ? "1" : "0" };
   if (approve) payload.approve = approve;
 
-  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/dispatches`, {
-    method: "POST",
-    headers: {
-      authorization: "Bearer " + env.GH_TOKEN,
-      accept: "application/vnd.github+json",
-      "content-type": "application/json",
-      "user-agent": "freein-bot-api",
-    },
-    body: JSON.stringify({ event_type: "bot", client_payload: payload }),
-  });
-  if (res.status !== 204) return json({ ok: false, error: "GitHub ตอบ " + res.status + ": " + (await res.text()).slice(0, 200) }, 502);
+  const status = await dispatch(env, "bot", payload);
+  if (status !== 204) return json({ ok: false, error: "GitHub ตอบ " + status }, 502);
   return json({ ok: true, queued: true });
 }
 
 export default {
+  // The clock for routines. GitHub's own cron is a 5 minute floor with a long, unpredictable
+  // delay (a 10 minute cron went 27 minutes without a single fire here), so Cloudflare's
+  // scheduler owns the time and GitHub only provides the computer.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatch(env, "tick", { at: new Date().toISOString() }));
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/api/state" || url.pathname === "/api/state/") {
