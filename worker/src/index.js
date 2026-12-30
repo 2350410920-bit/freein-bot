@@ -2,6 +2,12 @@ import PAGE from "./page.html";
 import APP from "./app.html";
 import SW from "./sw.mjs";
 import { ICON192, ICON512 } from "./icons.mjs";
+import { MALI_THAI_400, MALI_THAI_600, MALI_THAI_700 } from "./fonts.mjs";
+
+const MALI_THAI = { "400": MALI_THAI_400, "600": MALI_THAI_600, "700": MALI_THAI_700 };
+const woff = (b64) => new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), {
+  headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable" },
+});
 
 const OWNER = "2350410920-bit";
 const REPO = "freein-bot";
@@ -10,9 +16,9 @@ const BRANCH = "main";
 // The installed app: a phone-shaped shell that talks to the same worker. It opens from the
 // service worker's cache with no network and says the bot is offline instead of showing nothing.
 const MANIFEST = {
-  name: "freein bot", short_name: "bot", description: "\u0e1a\u0e2d\u0e17\u0e17\u0e35\u0e48\u0e21\u0e35\u0e04\u0e2d\u0e21\u0e02\u0e2d\u0e07\u0e15\u0e31\u0e27\u0e40\u0e2d\u0e07",
+  name: "freein bot", short_name: "bot", description: "A bot with its own computer: shell, files, memory.",
   start_url: "/app", scope: "/", display: "standalone", orientation: "portrait",
-  background_color: "#f6f4ee", theme_color: "#f6f4ee", lang: "th", dir: "ltr",
+  background_color: "#ffffff", theme_color: "#ffffff", lang: "en", dir: "ltr",
   icons: [
     { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
     { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
@@ -152,10 +158,10 @@ async function appSay(req, env) {
   try { b = await req.json(); } catch {}
   const text = String(b.text || "").trim();
   const key = String(b.key || "").trim();
-  if (!text) return json({ ok: false, error: "\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21" }, 400);
-  if (!env.DEMO_KEY || key !== env.DEMO_KEY) return json({ ok: false, error: "key \u0e44\u0e21\u0e48\u0e16\u0e39\u0e01" }, 401);
+  if (!text) return json({ ok: false, code: "empty", error: "\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21" }, 400);
+  if (!env.DEMO_KEY || key !== env.DEMO_KEY) return json({ ok: false, code: "key", error: "key \u0e44\u0e21\u0e48\u0e16\u0e39\u0e01" }, 401);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
-  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
+  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
   const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app", who: "app", at: new Date().toISOString() };
   if (await studioAlive(env)) {
     await Promise.all([
@@ -207,7 +213,13 @@ async function sponsorLine(env, surface, lang, capMs) {
   // an answer must never sit waiting on this fetch.
   try {
     const c = await (await queue(env).fetch("https://q/ad?surface=" + encodeURIComponent(surface) + "&lang=" + lang)).json();
-    if (c && c.ad && c.ad.line) return Object.assign({ cached: true }, c.ad);
+    // A cached ad from before the split has a line but no headline; treat it as a miss so the
+    // page always gets the pieces it draws.
+    if (c && c.ad && c.ad.line && c.ad.headline) {
+      const hit = Object.assign({ cached: true }, c.ad);
+      hit.headline = String(hit.headline).replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
+      return hit;
+    }
   } catch {}
   const cap = capMs || 700;
   try {
@@ -220,11 +232,20 @@ async function sponsorLine(env, surface, lang, capMs) {
     const j = await r.json();
     const ad = j && j.ad;
     if (!ad || !ad.headline) return null;
-    let line = (ad.label || "Sponsored") + " \u00b7 " + ad.headline;
+    // The catalog's headline often opens with its own label ("sponsored: Firecrawl ..."), so
+    // prefixing it printed "Sponsored · sponsored: Firecrawl". One label, once.
+    const lab = ad.label || "Sponsored";
+    // The label is ours, so a headline that opens with its own "sponsored:" drops it: the page
+    // draws one label and the headline, never the word twice.
+    const head = String(ad.headline || "").trim().replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
+    let line = head.toLowerCase().startsWith(lab.toLowerCase()) ? head : lab + " \u00b7 " + head;
     const link = ad.click_url || ad.link || "";
     const norm = (x) => String(x).toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]/g, "");
     if (link && !norm(ad.headline).includes(norm(link).slice(0, 20))) line += " \u2192 " + link;
-    const out = { line, token: ad.impression_token, surface: ad.surface, min: ad.min_visible_ms || 0 };
+    // The app draws the sponsor as its own line under the answer, so the pieces travel as
+    // fields and the answer text never carries them.
+    const out = { line, token: ad.impression_token, surface: ad.surface, min: ad.min_visible_ms || 0,
+      label: lab, headline: head, link: link || null };
     try { await queue(env).fetch("https://q/ad", { method: "POST", body: JSON.stringify({ key: surface + "|" + lang, ad: out, at: Date.now() }) }); } catch {}
     return out;
   } catch { return null; }
@@ -254,9 +275,16 @@ async function studioReply(req, env) {
   const surface = String(b.surface || (isApp ? "cc.statusline" : "opencode.tui.line"));
   const ad = b.noad ? null : await sponsorLine(env, surface, b.lang === "en" ? "en" : "th");
   if (!b.noad) await adStat(env, ad ? (ad.cached ? "hit" : "fetched") : "none");
-  const text = (ad ? String(b.text) + "\n\n" + ad.line : String(b.text)).slice(0, 4000);
+  const answer = String(b.text).slice(0, 4000);
+  const text = (ad ? answer + "\n\n" + ad.line : answer);
   if (isApp) {
-    const item = { at: new Date().toISOString(), text };
+    // The sponsor is its own field, never appended to the answer: one labelled line under it,
+    // and a reader can tell which sentence is the model's and which is paid for.
+    const item = {
+      at: new Date().toISOString(),
+      text: answer,
+      ad: ad ? { label: ad.label || "Sponsored", headline: ad.headline, link: ad.link || null } : null,
+    };
     await queue(env).fetch("https://q/last", { method: "POST", body: JSON.stringify(item) });
     await env.BOTKV.put("app_last", JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
     await sponsorImpression(env, ad);
@@ -455,6 +483,8 @@ export default {
     if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/icon-192.png") return png(ICON192);
     if (url.pathname === "/icon-512.png") return png(ICON512);
+    const thai = /^\/fonts\/mali-thai-(400|600|700)\.woff2$/.exec(url.pathname);
+    if (thai) return woff(MALI_THAI[thai[1]]);
     if (url.pathname === "/api/studio/photo") {
       // A screenshot the bot took on the phone. Telegram gets it as a photo; the app gets it from
       // /api/app/photo.png so the same picture is visible on both surfaces.

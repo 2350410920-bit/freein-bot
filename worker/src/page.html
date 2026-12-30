@@ -1,106 +1,143 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>freein bot</title>
-<meta name="description" content="บอทที่มีคอมของตัวเอง: shell, ไฟล์, ความจำ. ฟรี ไม่มีค่าเครื่อง.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<title>freein bot - console</title>
+<meta name="description" content="A bot with its own computer: shell, files, memory. The console: runs, routines, approvals, memory.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://freein-ai.pages.dev" crossorigin>
 <style>
+  /* Same type and the same tokens as the site and the app: Mali, Allura for the wordmark,
+     and no hue at all - a state is a word and a mark, not a colour. */
+  @font-face{font-family:'Mali';font-style:normal;font-weight:400;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/mali-latin-400.woff2) format('woff2')}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:600;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/mali-latin-600.woff2) format('woff2')}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:700;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/mali-latin-700.woff2) format('woff2')}
+  /* Thai, from the same family and served by this worker: the bot's own answers are Thai even
+     when the page speaks English, and a fallback face would change how they read. */
+  @font-face{font-family:'Mali';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/mali-thai-400.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/mali-thai-600.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/mali-thai-700.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+
+  @font-face{font-family:'Allura';font-style:normal;font-weight:400;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/allura-latin.woff2) format('woff2')}
+
   :root{
-    --bg:#f6f4ee; --panel:#fffdf8; --ink:#17150f; --ink2:#6b6558; --line:#e4dfd2;
-    --ok:#0f7b57; --warn:#a4690a; --err:#b3352c; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --sans:"Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    color-scheme:light dark;
+    --bg:#ffffff; --bg-2:#f4f4f4; --ink:#0a0a0a; --ink-2:#4a4a4a;
+    --line:#e3e3e3; --line-2:#c7c7c7;
+    --font:"Mali","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+    --r:6px;
   }
   @media (prefers-color-scheme:dark){
-    :root{--bg:#111110;--panel:#191917;--ink:#f3f0e7;--ink2:#a09a8c;--line:#2c2a26;--ok:#4ec99a;--warn:#e0a44a;--err:#ef7b70}
+    :root{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b}
   }
+  [data-theme="light"]{--bg:#ffffff;--bg-2:#f4f4f4;--ink:#0a0a0a;--ink-2:#4a4a4a;--line:#e3e3e3;--line-2:#c7c7c7}
+  [data-theme="dark"]{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b}
+
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;font-size:17px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
-  .meta{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink2)}
-  .meta a{color:var(--ink2)}
-  .pill{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink2)}
-  .pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
-  .pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
-  .pill.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
-  main{max-width:920px;margin:0 auto;padding:26px 22px 60px;display:flex;flex-direction:column;gap:18px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-  h1{font-size:15px;margin:0 0 10px;letter-spacing:.01em}
-  h2{font-size:13px;margin:0 0 8px;color:var(--ink2);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
-  textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;resize:vertical;min-height:76px}
-  textarea:focus,input:focus{outline:2px solid color-mix(in srgb,var(--ok) 35%,transparent);outline-offset:1px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  @media (max-width:560px){header{gap:8px;padding:12px 16px}.brand{width:100%}.meta{width:100%;justify-content:flex-start}}
+  .brand{display:flex;align-items:baseline;gap:1px;flex:1 0 auto;font-size:18px;font-weight:700;letter-spacing:-.01em;text-decoration:none}
+  .brand .script{font-family:'Allura',cursive;font-weight:400;font-size:29px;line-height:.9}
+  .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;margin-left:7px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2)}
+  .meta{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink-2)}
+  .meta a{color:var(--ink-2);text-decoration:none}
+  .meta a:hover{color:var(--ink)}
+  .theme-btn{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:12px;color:var(--ink-2)}
+  .theme-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+  .pill{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:999px;padding:2px 8px;color:var(--ink-2);white-space:nowrap}
+  .pill.ok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .pill.warn{border-style:dashed;border-color:var(--ink);color:var(--ink)}
+  .pill.err{border-color:var(--ink);color:var(--ink);font-weight:600}
+
+  main{max-width:940px;margin:0 auto;padding:24px 22px 40px;display:flex;flex-direction:column;gap:14px}
+  .card{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  h1{font-size:16px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+  h2{font-family:var(--mono);font-size:11px;margin:0 0 10px;color:var(--ink-2);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+  textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;resize:vertical;min-height:80px}
+  textarea::placeholder{color:var(--ink-2)}
+  textarea:focus,input:focus{outline:none;border-color:var(--ink)}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  input[type=password]{flex:1 1 240px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
-  .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);white-space:nowrap}
-  button{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 18px;cursor:pointer}
-  button:disabled{opacity:.45;cursor:default}
+  input[type=password]{flex:1 1 220px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+  button{font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:var(--r);padding:9px 18px}
+  button:disabled{opacity:.4;cursor:default}
   button.quiet{background:transparent;color:var(--ink)}
-  .hint{margin:10px 0 0;font-size:12.5px;color:var(--ink2)}
-  .hint.err{color:var(--err)}
+  .hint{margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .hint.err{color:var(--ink);border-left:2px solid var(--ink);padding-left:10px}
   .run{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
   .run:first-of-type{border-top:0;padding-top:0;margin-top:0}
-  .run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);font-family:var(--mono)}
+  .run-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);font-family:var(--mono)}
   .run-msg{font-size:15px;margin:6px 0 10px}
-  .step{border-left:2px solid var(--line);padding:2px 0 2px 12px;margin:10px 0}
-  .step .tool{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+  .step{border-left:2px solid var(--line-2);padding:2px 0 2px 12px;margin:10px 0}
+  .step .tool{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
   .step .arg{font-family:var(--mono);font-size:12.5px;color:var(--ink);word-break:break-word}
-  code{font-family:var(--mono);font-size:.9em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
-  pre{margin:7px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:12.5px;line-height:1.5;overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
-  .answer{border-left:2px solid var(--ok);padding:2px 0 2px 12px;margin-top:12px;white-space:pre-wrap}
-  .answer.err{border-color:var(--err)}
+  code{font-family:var(--mono);font-size:.9em;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  pre{margin:7px 0 0;padding:10px 12px;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);font-family:var(--mono);font-size:12.5px;line-height:1.5;overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
+  .answer{border-left:2px solid var(--ink);padding:2px 0 2px 12px;margin-top:12px;white-space:pre-wrap}
+  .answer.err{border-left-style:dashed;border-left-color:var(--line-2);color:var(--ink-2)}
   ul{margin:0;padding-left:20px}
   li{margin:4px 0;font-size:14px}
-  footer{max-width:920px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--ink2)}
-  .empty{color:var(--ink2);font-size:13.5px}
-  .pending{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+  footer{max-width:940px;margin:0 auto;padding:0 22px 48px;font-size:12px;color:var(--ink-2)}
+  footer a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .empty{color:var(--ink-2);font-size:13.5px;margin:0}
+  .pending{border-style:dashed;border-color:var(--ink-2)}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="dot"></span> freein bot</div>
-  <div class="meta"><span id="status" class="pill">…</span><a href="https://github.com/2350410920-bit/freein-bot" target="_blank" rel="noopener">repo</a></div>
+  <a class="brand" href="/"><span>free</span><span class="script">in</span><span class="tag">bot</span></a>
+  <div class="meta">
+    <span id="status" class="pill">&hellip;</span>
+    <a href="/app">App</a>
+    <a href="https://github.com/2350410920-bit/freein-bot" target="_blank" rel="noopener">Repo</a>
+    <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark</button>
+  </div>
 </header>
 <main>
   <section class="card">
-    <h1>สั่งงาน</h1>
-    <textarea id="msg" placeholder="เช่น uname -a แล้วบอกว่าเครื่องเป็นอะไร / จำไว้ว่าโปรเจกต์นี้ชื่อ freein bot"></textarea>
+    <h1>Give it a job</h1>
+    <textarea id="msg" placeholder="uname -a, and tell me what this machine is · Remember that this project is called freein bot"></textarea>
     <div class="row">
-      <input id="key" type="password" placeholder="freein key (เว้นว่างได้)" autocomplete="off">
-      <label class="chk"><input id="allow" type="checkbox" checked> อนุญาตคำสั่ง</label>
-      <button id="send">ส่ง</button>
+      <input id="key" type="password" placeholder="freein key (optional)" autocomplete="off" aria-label="freein key">
+      <label class="chk"><input id="allow" type="checkbox" checked> Allow commands</label>
+      <button id="send">Send</button>
     </div>
-    <p class="hint" id="hint">บอทมีคอมของตัวเอง (Ubuntu runner): shell, ไฟล์, เน็ต. ข้อความจะเข้าคิวแล้วรันใน ~1 นาที.</p>
+    <p class="hint" id="hint">The bot's computer is an Ubuntu runner: shell, files, internet. A message queues and runs in about a minute.</p>
   </section>
   <section id="pending"></section>
   <section class="card">
-    <h2>บอทในระบบ</h2>
-    <div id="bots"><p class="empty">ยังไม่มีบอท</p></div>
+    <h2>Bots</h2>
+    <div id="bots"><p class="empty">No bots yet</p></div>
   </section>
   <section class="card">
-    <h2>Routine (ตั้งเวลา)</h2>
-    <div id="routines"><p class="empty">ยังไม่มี routine</p></div>
+    <h2>Routines</h2>
+    <div id="routines"><p class="empty">No routines yet</p></div>
   </section>
   <section class="card">
-    <h2>งานที่รันแล้ว</h2>
-    <div id="runs"><p class="empty">ยังไม่มีงาน</p></div>
+    <h2>Runs</h2>
+    <div id="runs"><p class="empty">No runs yet</p></div>
   </section>
   <section class="card">
-    <h2>ความจำของแต่ละบอท (แยกกัน)</h2>
-    <div id="memory"><p class="empty">ยังไม่มีอะไร</p></div>
+    <h2>Memory, per bot</h2>
+    <div id="memory"><p class="empty">Nothing remembered yet</p></div>
   </section>
 </main>
-<footer>คอมของบอทคือ GitHub Actions runner · state อยู่ใน <a href="https://github.com/2350410920-bit/freein-bot/blob/main/bot/state.json" target="_blank" rel="noopener">bot/state.json</a> · โมเดลจาก freein</footer>
+<footer>The bot's computer is a GitHub Actions runner. State lives in <a href="https://github.com/2350410920-bit/freein-bot/blob/main/bot/state.json" target="_blank" rel="noopener">bot/state.json</a>. Models come from freein.</footer>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/^(\s*)[-*]\s+/gm, "$1• ");
-const when = (iso) => { try { return new Intl.DateTimeFormat("th-TH", { timeZone: "Asia/Bangkok", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(iso)); } catch { return iso || ""; } };
-const label = { ok: "เสร็จ", waiting_approval: "รออนุมัติ", error: "ผิดพลาด" };
+const when = (iso) => { try { return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(iso)); } catch { return iso || ""; } };
+const label = { ok: "done", waiting_approval: "waiting for you", error: "failed" };
 let last = null;
 
 function hint(text, isErr) { const h = $("#hint"); h.textContent = text; h.className = "hint" + (isErr ? " err" : ""); }
@@ -110,9 +147,9 @@ function renderPending(state) {
   const p = state.pending;
   if (!p) { box.innerHTML = ""; return; }
   const what = p.call.name === "run_shell" ? "$ " + (p.call.args.cmd || "") : p.call.name + " " + (p.call.args.path || "");
-  box.innerHTML = '<section class="card pending"><h2>รออนุมัติ</h2><p style="margin:0 0 10px">บอทขออนุญาตก่อนทำขั้นนี้:</p>' +
+  box.innerHTML = '<section class="card pending"><h2>Waiting for you</h2><p style="margin:0 0 10px">The bot stops and asks before it does this:</p>' +
     '<pre>' + esc(what) + '</pre>' +
-    '<div class="row"><button id="approve">อนุมัติและทำต่อ</button><span class="hint" style="margin:0">run ' + esc(p.runId) + '</span></div></section>';
+    '<div class="row"><button id="approve">Allow and continue</button><span class="hint" style="margin:0">run ' + esc(p.runId) + '</span></div></section>';
   $("#approve").onclick = () => approve(p.runId);
 }
 
@@ -120,15 +157,15 @@ function renderBots(state) {
   const box = $("#bots");
   const runs = state.runs || [];
   const ids = [...new Set(runs.map((r) => r.bot || "main"))];
-  if (!ids.length) { box.innerHTML = '<p class="empty">ยังไม่มีบอท</p>'; return; }
+  if (!ids.length) { box.innerHTML = '<p class="empty">No bots yet</p>'; return; }
   box.innerHTML = ids.map((id) => {
     const mine = runs.filter((r) => (r.bot || "main") === id);
     const last = mine[0];
     const handoffs = mine.filter((r) => r.handoff_from).length;
     return '<div class="run" style="border-top:0;padding-top:0;margin-top:0"><div class="run-head"><span>' + esc(id) + '</span>' +
-      '<span class="pill">' + esc(mine.length) + ' run</span>' +
-      (handoffs ? '<span class="pill warn">รับงานต่อ ' + esc(handoffs) + '</span>' : '') +
-      '<span>ล่าสุด ' + esc(when(last.at)) + '</span></div></div>';
+      '<span class="pill">' + esc(mine.length) + (mine.length === 1 ? ' run' : ' runs') + '</span>' +
+      (handoffs ? '<span class="pill warn">' + esc(handoffs) + ' handed off</span>' : '') +
+      '<span>last ' + esc(when(last.at)) + '</span></div></div>';
   }).join("");
 }
 
@@ -136,27 +173,27 @@ function renderRoutines(state) {
   const r = state.routines || {};
   const ids = Object.keys(r);
   const box = $("#routines");
-  if (!ids.length) { box.innerHTML = '<p class="empty">ยังไม่มี routine</p>'; return; }
+  if (!ids.length) { box.innerHTML = '<p class="empty">No routines yet</p>'; return; }
   box.innerHTML = ids.map((id) => {
     const x = r[id];
     const cls = x.last_status === "ok" ? "ok" : x.last_status === "waiting_approval" ? "warn" : "err";
     return '<div class="run" style="border-top:0;padding-top:0;margin-top:0"><div class="run-head"><span>' + esc(x.name || id) + '</span>' +
-      '<span class="pill">' + (x.every_minutes ? "ทุก " + esc(x.every_minutes) + " นาที" : "เมื่อมีเหตุการณ์") + '</span>' +
+      '<span class="pill">' + (x.every_minutes ? "every " + esc(x.every_minutes) + " min" : "on an event") + '</span>' +
       '<span class="pill ' + cls + '">' + esc(label[x.last_status] || x.last_status || "-") + '</span>' +
-      '<span>ล่าสุด ' + esc(when(x.last_run)) + '</span><span>รัน ' + esc(x.count || 0) + ' ครั้ง</span></div></div>';
+      '<span>last ' + esc(when(x.last_run)) + '</span><span>' + esc(x.count || 0) + ((x.count || 0) === 1 ? ' run' : ' runs') + '</span></div></div>';
   }).join("");
 }
 
 function renderRuns(state) {
   const runs = (state.runs || []);
   const box = $("#runs");
-  if (!runs.length) { box.innerHTML = '<p class="empty">ยังไม่มีงาน</p>'; return; }
+  if (!runs.length) { box.innerHTML = '<p class="empty">No runs yet</p>'; return; }
   box.innerHTML = runs.map((r) => {
     const steps = (r.steps || []).map((s) =>
       '<div class="step"><div class="tool">' + esc(s.tool) + '</div><div class="arg">' + esc(s.arg) + '</div><pre>' + esc(s.result) + '</pre></div>').join("");
     const cls = r.status === "ok" ? "ok" : r.status === "waiting_approval" ? "warn" : "err";
-    const trig = r.trigger && r.trigger !== "manual" ? '<span class="pill warn">' + esc(r.trigger === "schedule" ? "ตั้งเวลาเอง" : r.trigger === "telegram" ? "Telegram" : r.trigger === "handoff" ? "รับงานต่อ" : "เหตุการณ์") + '</span>' : '<span class="pill">สั่งเอง</span>';
-    const who = '<span class="pill">' + esc(r.bot || "main") + (r.handoff_from ? ' ← ' + esc(r.handoff_from) : '') + '</span>';
+    const trig = r.trigger && r.trigger !== "manual" ? '<span class="pill warn">' + esc(r.trigger === "schedule" ? "schedule" : r.trigger === "telegram" ? "Telegram" : r.trigger === "handoff" ? "handoff" : "event") + '</span>' : '<span class="pill">manual</span>';
+    const who = '<span class="pill">' + esc(r.bot || "main") + (r.handoff_from ? ' &larr; ' + esc(r.handoff_from) : '') + '</span>';
     return '<div class="run"><div class="run-head"><span>' + esc(when(r.at)) + '</span>' + who + trig + '<span class="pill ' + cls + '">' + esc(label[r.status] || r.status) + '</span><span>' + esc(r.id) + '</span><span>' + (r.ms ? (r.ms / 1000).toFixed(1) + "s" : "") + '</span></div>' +
       '<div class="run-msg">' + esc(r.message) + '</div>' + steps +
       '<div class="answer' + (r.status === "ok" ? "" : " err") + '">' + md(r.answer) + '</div></div>';
@@ -166,11 +203,11 @@ function renderRuns(state) {
 function renderMemory(bots) {
   const box = $("#memory");
   const ids = Object.keys(bots || {});
-  if (!ids.length) { box.innerHTML = '<p class="empty">ยังไม่มีอะไร</p>'; return; }
+  if (!ids.length) { box.innerHTML = '<p class="empty">Nothing remembered yet</p>'; return; }
   box.innerHTML = ids.map((id) => {
     const rows = bots[id] || [];
-    return '<div style="margin:0 0 10px"><div class="run-head" style="margin-bottom:4px"><span class="pill">' + esc(id) + '</span><span>' + esc(rows.length) + ' ข้อ</span></div>' +
-      (rows.length ? '<ul>' + rows.map((m) => '<li>' + esc(m.fact) + '</li>').join("") + '</ul>' : '<p class="empty" style="margin:0">ว่าง</p>') + '</div>';
+    return '<div style="margin:0 0 10px"><div class="run-head" style="margin-bottom:4px"><span class="pill">' + esc(id) + '</span><span>' + esc(rows.length) + (rows.length === 1 ? ' fact' : ' facts') + '</span></div>' +
+      (rows.length ? '<ul>' + rows.map((m) => '<li>' + esc(m.fact) + '</li>').join("") + '</ul>' : '<p class="empty" style="margin:0">empty</p>') + '</div>';
   }).join("");
 }
 
@@ -187,14 +224,14 @@ async function load() {
     if (j.state.updated_at !== window.__memFor) { window.__memFor = j.state.updated_at; loadMemory(); }
     const runs = j.state.runs || [];
     const st = $("#status");
-    if (j.state.pending) { st.textContent = "รออนุมัติ"; st.className = "pill warn"; }
-    else if (!runs.length) { st.textContent = "ว่าง"; st.className = "pill"; }
+    if (j.state.pending) { st.textContent = "waiting for you"; st.className = "pill warn"; }
+    else if (!runs.length) { st.textContent = "idle"; st.className = "pill"; }
     else {
       const top = runs[0];
       st.textContent = (label[top.status] || top.status) + " · " + when(top.at);
       st.className = "pill " + (top.status === "ok" ? "ok" : "err");
     }
-  } catch (e) { $("#status").textContent = "ต่อไม่ได้"; $("#status").className = "pill err"; }
+  } catch (e) { $("#status").textContent = "cannot reach it"; $("#status").className = "pill err"; }
 }
 
 async function post(body) {
@@ -208,13 +245,13 @@ async function send() {
   $("#send").disabled = true;
   const j = await post({ text, allow: $("#allow").checked, key: $("#key").value.trim() });
   $("#send").disabled = false;
-  if (j.ok) { $("#msg").value = ""; hint("เข้าคิวแล้ว บอทจะเริ่มใน ~1 นาที (หน้านี้อัปเดตเอง)"); setTimeout(load, 3000); }
-  else hint(j.error || "ส่งไม่สำเร็จ", true);
+  if (j.ok) { $("#msg").value = ""; hint("Queued. The bot starts in about a minute; this page updates itself."); setTimeout(load, 3000); }
+  else hint(j.error || "Could not send it", true);
 }
 
 async function approve(runId) {
   const j = await post({ approve: runId, allow: true, key: $("#key").value.trim() });
-  if (j.ok) { hint("อนุมัติแล้ว กำลังทำต่อ"); setTimeout(load, 3000); } else hint(j.error || "อนุมัติไม่สำเร็จ", true);
+  if (j.ok) { hint("Allowed. It continues."); setTimeout(load, 3000); } else hint(j.error || "Could not approve it", true);
 }
 
 $("#send").onclick = send;
@@ -222,6 +259,25 @@ $("#msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaK
 $("#key").value = localStorage.getItem("freein-key") || "";
 $("#key").addEventListener("input", () => localStorage.setItem("freein-key", $("#key").value));
 load(); setInterval(load, 4000);
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = Array.prototype.slice.call(document.querySelectorAll("[data-theme-toggle]"));
+  function systemDark() { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+  function dark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : systemDark(); }
+  function show() { btns.forEach(function (b) { b.setAttribute("aria-pressed", String(dark())); b.textContent = dark() ? "Light" : "Dark"; }); }
+  show();
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = dark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("freein-theme", next); } catch (e) {}
+      show();
+    });
+  });
+  try { if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show); } catch (e) {}
+})();
 </script>
 </body>
 </html>

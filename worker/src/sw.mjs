@@ -2,7 +2,7 @@
 // network and says the bot is offline instead of showing a broken page. API calls are never
 // cached: a stale answer would be worse than none.
 export default [
-  'const CACHE = "freein-bot-v1";',
+  'const CACHE = "freein-bot-v2";',
   'const SHELL = ["/app", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];',
   'self.addEventListener("install", (e) => {',
   '  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => {}));',

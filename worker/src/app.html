@@ -1,192 +1,449 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>freein bot</title>
-<meta name="description" content="บอทที่มีคอมของตัวเอง: shell, ไฟล์, ความจำ.">
+<meta name="description" content="A bot with its own computer: shell, files, memory.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#111110" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="freein bot">
+<link rel="preconnect" href="https://freein-ai.pages.dev" crossorigin>
 <style>
+  /* The type and the palette are freein's own, read off freein-ai.pages.dev/style.css: Mali for
+     everything, Allura for the one word that is a signature, and the same light/dark tokens.
+     No hue anywhere - a state is a filled or an empty mark plus a word, not a colour. */
+  @font-face{font-family:'Mali';font-style:normal;font-weight:400;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/mali-latin-400.woff2) format('woff2')}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:600;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/mali-latin-600.woff2) format('woff2')}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:700;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/mali-latin-700.woff2) format('woff2')}
+  /* Thai, from the same family and served by this worker: the bot's own answers are Thai even
+     when the page speaks English, and a fallback face would change how they read. */
+  @font-face{font-family:'Mali';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/mali-thai-400.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/mali-thai-600.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Mali';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/mali-thai-700.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+
+  @font-face{font-family:'Allura';font-style:normal;font-weight:400;font-display:swap;src:url(https://freein-ai.pages.dev/assets/fonts/allura-latin.woff2) format('woff2')}
+
   :root{
-    --bg:#f6f4ee; --panel:#fffdf8; --ink:#17150f; --ink2:#6b6558; --line:#e4dfd2;
-    --ok:#0f7b57; --warn:#a4690a; --err:#b3352c;
-    --sans:"Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    color-scheme:light dark;
+    --bg:#ffffff; --bg-2:#f4f4f4; --ink:#0a0a0a; --ink-2:#4a4a4a;
+    --line:#e3e3e3; --line-2:#c7c7c7; --on-accent:#ffffff;
+    --font:"Mali","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+    --r:6px;
   }
   @media (prefers-color-scheme:dark){
-    :root{--bg:#111110;--panel:#191917;--ink:#f3f0e7;--ink2:#a09a8c;--line:#2c2a26;--ok:#4ec99a;--warn:#e0a44a;--err:#ef7b70}
+    :root{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b;--on-accent:#0b0b0b}
   }
+  [data-theme="light"]{--bg:#ffffff;--bg-2:#f4f4f4;--ink:#0a0a0a;--ink-2:#4a4a4a;--line:#e3e3e3;--line-2:#c7c7c7;--on-accent:#ffffff}
+  [data-theme="dark"]{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b;--on-accent:#0b0b0b}
+
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.62;
     display:flex;flex-direction:column;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
-  .brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em;font-size:16px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--ink2);transition:background .3s}
-  .dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
-  .dot.off{background:var(--err)}
-  .pill{font-size:11.5px;letter-spacing:.03em;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink2);white-space:nowrap}
-  .pill.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
-  .pill.off{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
-  main{flex:1 1 auto;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-  .msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
-  .me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
-  .bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
-  .bot.err{border-color:color-mix(in srgb,var(--err) 45%,var(--line))}
-  .lnk{color:inherit;text-decoration:underline;text-underline-offset:2px}
-  .meta{align-self:flex-start;font-size:11.5px;color:var(--ink2);margin:-4px 0 2px 4px}
-  .empty{margin:auto;text-align:center;color:var(--ink2);font-size:14px;max-width:280px}
-  .empty b{color:var(--ink)}
-  .banner{margin:0 14px 8px;padding:9px 12px;border-radius:10px;font-size:13px;
-    background:color-mix(in srgb,var(--err) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--err) 35%,var(--line));color:var(--err)}
-  .ad{margin:0 14px 8px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);
-    border-radius:10px;background:var(--panel);font-size:12.5px;color:var(--ink2);text-decoration:none}
-  .ad .label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);
-    border-radius:999px;padding:2px 7px;color:var(--ink2);flex:0 0 auto}
-  .ad .txt{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ad .x{flex:0 0 auto;color:var(--ink2);background:none;border:0;font-size:15px;padding:2px 4px;cursor:pointer}
-  form{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
-    border-top:1px solid var(--line);background:var(--bg)}
-  textarea{flex:1 1 auto;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);
-    border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;max-height:120px;min-height:44px}
-  textarea:focus{outline:2px solid color-mix(in srgb,var(--ok) 35%,transparent);outline-offset:1px}
-  button.send{font:inherit;font-weight:650;border:1px solid var(--ink);background:var(--ink);color:var(--bg);
-    border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer}
-  button.send:disabled{opacity:.45}
-  .keybox{padding:12px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--ink2)}
-  .keybox input{width:100%;margin-top:6px;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);
-    border:1px solid var(--line);border-radius:8px;padding:9px 11px}
-  .keybox button{margin-top:8px;font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);
-    color:var(--bg);border-radius:8px;padding:8px 14px;cursor:pointer}
+  a{color:inherit}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---- top bar: wordmark, the bot's state, and the two things you can change ---- */
+  header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    border-bottom:1px solid var(--line);background:var(--bg)}
+  .brand{display:flex;align-items:baseline;gap:1px;flex:1;min-width:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .brand .script{font-family:'Allura',cursive;font-weight:400;font-size:27px;line-height:.9}
+  .tag{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;margin-left:7px;
+    padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2)}
+  .state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink-2);background:transparent}
+  .dot.on{background:var(--ink);border-color:var(--ink)}
+  .icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;flex:none;
+    border:1px solid var(--line);border-radius:999px;background:transparent;padding:0}
+  .icon-btn:hover{border-color:var(--ink)}
+  .icon-btn .lbl{display:none}
+  @media (min-width:520px){
+    .icon-btn{width:auto;height:30px;padding:0 12px;gap:6px}
+    .icon-btn .lbl{display:inline;font-size:12px}
+  }
+
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+  .wrap{flex:1 1 auto;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;padding:14px 14px 4px}
+
+  /* ---- the empty screen: the mascot, its line, and two jobs you can start from ---- */
+  .empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    padding:18px 0;text-align:center;
+    background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;background-position:center}
+  .bubble{max-width:300px;padding:7px 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg);
+    font-size:13.5px;color:var(--ink-2)}
+  .mascot{padding:0;border:0;background:transparent;display:block}
+  .mascot svg{display:block;width:156px;height:156px}
+  .float{animation:float 4s ease-in-out infinite}
+  .hop{transform-box:fill-box;transform-origin:center;animation:hop 2.4s ease-in-out infinite}
+  .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+  .popA{animation:popA .45s}.popB{animation:popB .45s}
+  @keyframes float{50%{transform:translateY(-10px)}}
+  @keyframes hop{0%,100%{transform:none}45%{transform:translate(-4px,-8px) scale(1.15)}65%{transform:translate(0,1px) scale(.9)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @keyframes popA{35%{transform:scale(1.14,.86)}65%{transform:scale(.94,1.08)}}
+  @keyframes popB{35%{transform:scale(1.14,.86)}65%{transform:scale(.94,1.08)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  h1{margin:0;font-size:23px;line-height:1.35;font-weight:700;letter-spacing:-.01em;max-width:340px}
+  .starts{width:100%;display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+  @media (min-width:560px){.starts{grid-template-columns:1fr 1fr}}
+  .start{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;min-height:56px;
+    border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:border-color .15s,transform .15s}
+  .start:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .start .mark{display:flex;align-items:center;flex:none;width:24px;color:var(--ink-2)}
+  .start .mark .mk{width:17px;height:17px;display:block}
+  .start b{display:block;font-size:14px;font-weight:600}
+  .start span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+
+  /* ---- the thread ---- */
+  .thread{display:flex;flex-direction:column;gap:10px;padding:6px 0 10px;margin-top:auto}
+  .row{display:flex;flex-direction:column;gap:6px;max-width:100%}
+  .row.me{align-items:flex-end}
+  .row.bot{align-items:flex-start}
+  .msg{padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word;max-width:88%}
+  .me .msg{background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+  .bot .msg{background:var(--bg-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .bot .msg.err{border-color:var(--line-2)}
+  .msg a{text-decoration:underline;text-underline-offset:2px}
+  .meta{font-size:11px;color:var(--ink-2)}
+  .shot{max-width:100%;border:1px solid var(--line);border-radius:var(--r)}
+
+  /* the sponsor: one labelled line under the answer, never inside it */
+  .sponsor{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:2px;padding:7px 12px;
+    border:1px dashed var(--line-2);border-radius:var(--r);font-size:12.5px;color:var(--ink-2);max-width:88%}
+  .sponsor .lab{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .sponsor a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+
+  /* ---- waiting for a run ---- */
+  .waiting{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);padding:2px 0 6px}
+  .waiting i{width:6px;height:6px;border-radius:50%;background:var(--ink-2);animation:bounce .9s infinite}
+  .waiting i:nth-child(2){animation-delay:.15s}.waiting i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{40%{transform:translateY(-5px)}}
+
+  /* ---- the composer ---- */
+  form{display:flex;gap:8px;align-items:flex-end;width:100%;max-width:720px;margin:0 auto;
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+  textarea{flex:1;min-width:0;min-height:48px;max-height:132px;resize:none;padding:13px 16px;border:1px solid var(--line);
+    border-radius:24px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.4}
+  textarea::placeholder{color:var(--ink-2)}
+  textarea:focus{outline:none;border-color:var(--ink)}
+  .send{flex:none;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--bg);padding:0}
+  .send:disabled{opacity:.4}
+  .send svg{width:19px;height:19px}
+  .foot{width:100%;max-width:720px;margin:0 auto;padding:0 14px 12px;text-align:center;font-size:11.5px;color:var(--ink-2)}
+
+  /* ---- the two notices that sit above the composer ---- */
+  .banner{padding:8px 14px;border-top:1px solid var(--line);background:var(--bg-2);font-size:12.5px;color:var(--ink-2);text-align:center}
+  .keybox{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg-2)}
+  .keybox p{margin:0 0 8px;font-size:12.5px;color:var(--ink-2);max-width:520px}
+  .keybox .line{display:flex;gap:8px;max-width:520px}
+  .keybox input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+  .keybox button{height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:14px}
+  .keybox a{font-size:12.5px;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
   [hidden]{display:none!important}
-  img.shot{display:block;max-width:86%;margin:8px 0 4px;border-radius:14px;border:1px solid #e6e6e6}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="dot" id="dot"></span> freein bot</div>
-  <span id="status" class="pill">…</span>
+  <div class="brand"><span>free</span><span class="script">in</span><span class="tag">bot</span></div>
+  <span class="state" id="state"><span class="dot" id="dot"></span><span id="statetext">&hellip;</span></span>
+  <a class="icon-btn" href="/bot" aria-label="Console: runs, routines, memory" title="Console">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="2.5"></circle><circle cx="8" cy="16" r="2.5"></circle></svg>
+    <span class="lbl">Console</span>
+  </a>
+  <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" title="Switch theme">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path></svg>
+    <span class="lbl">Dark</span>
+  </button>
 </header>
-<main id="log"><div class="empty" id="hello">พิมพ์สั่งงานได้เลย<br><b>บอทมีคอมของตัวเอง</b> — shell, ไฟล์, ความจำ</div></main>
-<div id="offline" class="banner" hidden>บอทออฟไลน์อยู่ — ข้อความที่ส่งจะรอจนกว่าจะกลับมา</div>
+
+<main id="scroll">
+  <div class="wrap" id="wrap">
+    <div class="empty" id="empty">
+      <div class="bubble" id="bubble" aria-live="polite">One bot. One computer.</div>
+      <button class="mascot" id="poke" type="button" aria-label="Tap for another line">
+        <div class="float"><div id="pop">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="hop" cx="89" cy="13" r="7" fill="currentColor"></circle>
+            <path d="M60 34C54 20 66 8 78 16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"></path>
+            <path d="M60 31C91 31 106 50 106 73C106 98 87 111 60 111C33 111 14 98 14 73C14 50 29 31 60 31Z" fill="currentColor"></path>
+            <g class="blink" style="fill:var(--bg)"><ellipse cx="45" cy="67" rx="6" ry="9"></ellipse><ellipse cx="75" cy="67" rx="6" ry="9"></ellipse></g>
+            <path d="M51 85Q60 93 69 85" fill="none" stroke-width="4.5" stroke-linecap="round" style="stroke:var(--bg)"></path>
+          </svg>
+        </div></div>
+      </button>
+      <h1>A bot with its own computer.</h1>
+      <div class="starts">
+        <button class="start" type="button" data-seed="uname -a, and tell me what this machine is">
+          <span class="mark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7l4 5-4 5M12 17h7"></path></svg></span><span><b>Run a command</b><span>uname -a, and tell me what this machine is</span></span>
+        </button>
+        <button class="start" type="button" data-seed="Remember that this project is called freein bot">
+          <span class="mark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3c-2.2 0-2.5 1.8-2.5 4S6 12 4 12c2 0 2.5 1.8 2.5 5S7.8 21 9 21M15 3c2.2 0 2.5 1.8 2.5 4S18 12 20 12c-2 0-2.5 1.8-2.5 5S16.2 21 15 21"></path></svg></span><span><b>Remember something</b><span>It keeps it for the next run</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="thread" id="thread" hidden></div>
+  </div>
+</main>
+
+<div class="banner" id="offline" hidden>Offline. A message you send now waits until the bot is back.</div>
+
+<div class="keybox" id="keybox" hidden>
+  <p>Paste your freein key once. It stays in this browser and nowhere else. <a href="https://freein-ai.pages.dev/#key" target="_blank" rel="noopener">Get a key &rarr;</a></p>
+  <div class="line">
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="fi_..." aria-label="Your freein key">
+    <button id="keysave" type="button">Save</button>
+  </div>
+</div>
 
 <form id="composer" autocomplete="off">
-  <textarea id="msg" rows="1" placeholder="พิมพ์สั่งงาน…" enterkeyhint="send"></textarea>
-  <button class="send" id="send" type="submit">ส่ง</button>
+  <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
+  <button class="send" id="send" type="submit" aria-label="Send">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+  </button>
 </form>
-<div class="keybox" id="keybox" hidden>
-  ใส่ key ของ freein ครั้งเดียว (เก็บไว้ในเครื่องนี้เท่านั้น)
-  <input id="key" type="password" inputmode="text" placeholder="freein key">
-  <button id="keysave" type="button">บันทึก</button>
-</div>
+<p class="foot">Free because a sponsor pays for one line. No account, no email, no card.</p>
+
 <script>
-(function(){
+(function () {
   var KEY = localStorage.getItem("freein-key") || "";
   var THREAD = [];
-  try { THREAD = JSON.parse(localStorage.getItem("bot-thread") || "[]"); } catch(e){ THREAD = []; }
+  try { THREAD = JSON.parse(localStorage.getItem("bot-thread") || "[]"); } catch (e) { THREAD = []; }
   var seen = localStorage.getItem("bot-seen") || "";
-  var $ = function(s){ return document.querySelector(s); };
-  var log = $("#log"), dot = $("#dot"), st = $("#status");
+  var photoSeen = null;
+  var waiting = false;
+  var $ = function (s) { return document.querySelector(s); };
+  var scroll = $("#scroll"), thread = $("#thread"), empty = $("#empty"), dot = $("#dot"), sttext = $("#statetext");
 
-  function save(){ localStorage.setItem("bot-thread", JSON.stringify(THREAD.slice(-60))); }
-  function bubble(role, text, at){
-    var el = document.createElement("div");
-    el.className = "msg " + (role === "me" ? "me" : "bot");
-    if (role === "bot" && /^(เกิดข้อผิดพลาด|ออฟไลน์|ส่งไม่สำเร็จ)/.test(text)) el.className = "msg bot err";
-    var re = /(https?:\/\/[^\s]+)/g;
-    String(text).split(re).forEach(function(part, i){
+  function save() { try { localStorage.setItem("bot-thread", JSON.stringify(THREAD.slice(-60))); } catch (e) {} }
+  function atBottom() { return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80; }
+  function toBottom() { scroll.scrollTop = scroll.scrollHeight; }
+
+  // Every answer is text; a link in it is the only markup that survives.
+  function fill(el, text) {
+    String(text).split(/(https?:\/\/[^\s]+)/g).forEach(function (part, i) {
       if (!part) return;
       if (i % 2 === 1) {
         var a = document.createElement("a");
-        a.href = part; a.target = "_blank"; a.rel = "noopener"; a.className = "lnk"; a.textContent = part;
+        a.href = part; a.target = "_blank"; a.rel = "noopener"; a.textContent = part;
         el.appendChild(a);
       } else {
         el.appendChild(document.createTextNode(part));
       }
     });
-    log.appendChild(el);
-    if (at){
-      var m = document.createElement("div"); m.className = "meta";
-      m.textContent = new Date(at).toLocaleTimeString("th-TH", {hour:"2-digit", minute:"2-digit"});
-      log.appendChild(m);
-    }
-    log.scrollTop = log.scrollHeight;
-  }
-  function render(){
-    log.innerHTML = "";
-    if (!THREAD.length){ log.innerHTML = '<div class="empty" id="hello">พิมพ์สั่งงานได้เลย<br><b>บอทมีคอมของตัวเอง</b> — shell, ไฟล์, ความจำ</div>'; return; }
-    THREAD.forEach(function(m){ bubble(m.role, m.text, m.at); });
-    log.scrollTop = log.scrollHeight;
   }
 
-  function setOnline(on){
-    dot.className = "dot " + (on ? "on" : "off");
-    st.className = "pill " + (on ? "on" : "off");
-    st.textContent = on ? "ออนไลน์" : "ออฟไลน์";
+  function bubble(m) {
+    var row = document.createElement("div");
+    row.className = "row " + (m.role === "me" ? "me" : "bot");
+    var b = document.createElement("div");
+    b.className = "msg" + (m.err ? " err" : "");
+    fill(b, m.text);
+    row.appendChild(b);
+    // The sponsor is its own line under the answer. It is never part of the answer text.
+    if (m.ad && m.ad.headline) {
+      var sp = document.createElement("div");
+      sp.className = "sponsor";
+      var lab = document.createElement("span");
+      lab.className = "lab";
+      lab.textContent = m.ad.label || "Sponsored";
+      sp.appendChild(lab);
+      if (m.ad.link) {
+        var a = document.createElement("a");
+        a.href = m.ad.link; a.target = "_blank"; a.rel = "noopener nofollow sponsored";
+        a.textContent = m.ad.headline;
+        sp.appendChild(a);
+      } else {
+        sp.appendChild(document.createTextNode(m.ad.headline));
+      }
+      row.appendChild(sp);
+    }
+    if (m.at) {
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var d = new Date(m.at);
+      meta.textContent = isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      row.appendChild(meta);
+    }
+    thread.appendChild(row);
+  }
+
+  function render() {
+    var keep = atBottom();
+    thread.innerHTML = "";
+    var has = THREAD.length > 0;
+    empty.hidden = has;
+    thread.hidden = !has;
+    THREAD.forEach(bubble);
+    if (waiting) {
+      var w = document.createElement("div");
+      w.className = "waiting";
+      w.innerHTML = "<i></i><i></i><i></i><span>Queued. A run takes about a minute.</span>";
+      thread.appendChild(w);
+    }
+    if (keep || has) toBottom();
+  }
+
+  function setOnline(on) {
+    dot.className = "dot" + (on ? " on" : "");
+    sttext.textContent = on ? "Online" : "Offline";
     $("#offline").hidden = on;
   }
 
-  var photoSeen = null;
-  function poll(){
-    fetch("/api/app/last?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
-      setOnline(!!j.alive);
-      var last = j.last;
-      if (last && last.at && last.at !== seen){
-        seen = last.at; localStorage.setItem("bot-seen", seen);
-        THREAD.push({role:"bot", text:last.text, at:last.at}); save(); render();
-      }
-      // A screenshot the bot took on its phone: shown under the answer, once per new picture.
-      if (j.photo_at && j.photo_at !== photoSeen){
-        photoSeen = j.photo_at;
-        var im = document.createElement("img");
-        im.className = "shot"; im.alt = "หน้าจอมือถือ";
-        im.src = "/api/app/photo.png?t=" + encodeURIComponent(j.photo_at);
-        log.appendChild(im);
-        log.scrollTop = log.scrollHeight;
-      }
-    }).catch(function(){ setOnline(false); });
-  }
+  function add(m) { THREAD.push(m); save(); render(); }
 
-  $("#composer").addEventListener("submit", function(e){
-    e.preventDefault();
-    var text = $("#msg").value.trim();
-    if (!text) return;
-    if (!KEY){ $("#keybox").hidden = false; $("#key").focus(); return; }
-    $("#send").disabled = true;
-    THREAD.push({role:"me", text:text, at:new Date().toISOString()}); save(); render();
-    $("#msg").value = "";
-    fetch("/api/app/say", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({text:text, key:KEY})})
-      .then(function(r){ return r.json(); })
-      .then(function(j){
-        $("#send").disabled = false;
-        if (!j.ok){
-          THREAD.push({role:"bot", text:"ส่งไม่สำเร็จ: " + (j.error || "?"), at:new Date().toISOString()}); save(); render();
-          if (j.error && /key/i.test(j.error)){ $("#keybox").hidden = false; }
+  function poll() {
+    fetch("/api/app/last?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        setOnline(!!j.alive);
+        var last = j.last;
+        if (last && last.at && last.at !== seen) {
+          seen = last.at;
+          try { localStorage.setItem("bot-seen", seen); } catch (e) {}
+          waiting = false;
+          add({ role: "bot", text: last.text, at: last.at, ad: last.ad || null });
+        }
+        if (j.photo_at && j.photo_at !== photoSeen) {
+          photoSeen = j.photo_at;
+          var im = document.createElement("img");
+          im.className = "shot";
+          im.alt = "A screenshot the bot took on its phone";
+          im.src = "/api/app/photo.png?t=" + encodeURIComponent(j.photo_at);
+          thread.appendChild(im);
+          toBottom();
         }
       })
-      .catch(function(){
+      .catch(function () { setOnline(false); });
+  }
+
+  function sendText(text) {
+    text = String(text || "").trim();
+    if (!text) return;
+    if (!KEY) { $("#keybox").hidden = false; $("#key").focus(); return; }
+    $("#send").disabled = true;
+    add({ role: "me", text: text, at: new Date().toISOString() });
+    waiting = true;
+    render();
+    fetch("/api/app/say", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: text, key: KEY })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
         $("#send").disabled = false;
-        THREAD.push({role:"bot", text:"ออฟไลน์ — ข้อความยังไม่ถึงบอท ลองอีกครั้งเมื่อมีสัญญาณ", at:new Date().toISOString()}); save(); render();
+        if (j.ok) { toBottom(); return; }
+        waiting = false;
+        var why = j.code === "key" ? "That key was not accepted. Paste it again."
+          : j.code === "slow" ? "Too fast. Wait a moment and send it again."
+          : j.code === "empty" ? "Write something first."
+          : (j.error || "The bot did not take the message.");
+        add({ role: "bot", text: why, at: new Date().toISOString(), err: true });
+        if (j.code === "key") { $("#keybox").hidden = false; $("#key").focus(); }
+      })
+      .catch(function () {
+        $("#send").disabled = false;
+        waiting = false;
+        add({ role: "bot", text: "Offline. The message did not reach the bot. Send it again when it is back.", at: new Date().toISOString(), err: true });
         setOnline(false);
       });
+  }
+
+  $("#composer").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = $("#msg").value;
+    $("#msg").value = "";
+    $("#msg").style.height = "auto";
+    sendText(t);
+  });
+  $("#msg").addEventListener("input", function () {
+    this.style.height = "auto";
+    this.style.height = Math.min(132, this.scrollHeight) + "px";
+  });
+  // Enter is a newline, as it was before this change: a pasted log is a normal thing to send,
+  // and losing half of one to a stray key is worse than one extra tap on the arrow.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-seed]"), function (b) {
+    b.addEventListener("click", function () {
+      var m = $("#msg");
+      m.value = b.getAttribute("data-seed");
+      m.focus();
+      m.dispatchEvent(new Event("input"));
+    });
   });
 
-  $("#msg").addEventListener("input", function(){ this.style.height = "auto"; this.style.height = Math.min(120, this.scrollHeight) + "px"; });
-  $("#keysave").onclick = function(){
-    var v = $("#key").value.trim(); if (!v) return;
-    KEY = v; localStorage.setItem("freein-key", v); $("#keybox").hidden = true; loadAd();
-  };
+  // The mascot says one true thing at a time, and nothing it says is a promise the bot does not keep.
+  var LINES = [
+    "One bot. One computer.",
+    "Shell, files, internet.",
+    "A message queues, then runs.",
+    "It asks before it runs a command.",
+    "No account. One key, in this browser."
+  ];
+  var n = 0;
+  $("#poke").addEventListener("click", function () {
+    n = (n + 1) % LINES.length;
+    $("#bubble").textContent = LINES[n];
+    var pop = $("#pop");
+    pop.className = "";
+    void pop.offsetWidth;
+    pop.className = n % 2 ? "popA" : "popB";
+  });
+
+  $("#keysave").addEventListener("click", function () {
+    var v = $("#key").value.trim();
+    if (!v) return;
+    KEY = v;
+    try { localStorage.setItem("freein-key", v); } catch (e) {}
+    $("#keybox").hidden = true;
+    $("#key").value = "";
+    $("#msg").focus();
+  });
   if (!KEY) $("#keybox").hidden = false;
 
-  render(); poll(); setInterval(poll, 3000);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){});
+  render();
+  poll();
+  setInterval(poll, 3000);
+  // The first scroll happens before Mali is in; a fallback face is narrower, so the thread is
+  // taller by the time the font lands and the last line would sit under the composer.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { toBottom(); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+})();
+</script>
+<script>
+// theme: the system's own, with a manual override remembered under the same key the site uses
+(function () {
+  var root = document.documentElement;
+  var btns = Array.prototype.slice.call(document.querySelectorAll("[data-theme-toggle]"));
+  function systemDark() { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+  function dark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : systemDark(); }
+  function show() {
+    btns.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(dark()));
+      var l = b.querySelector(".lbl");
+      if (l) l.textContent = dark() ? "Light" : "Dark";
+    });
+  }
+  show();
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = dark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("freein-theme", next); } catch (e) {}
+      show();
+    });
+  });
+  try { if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show); } catch (e) {}
 })();
 </script>
 </body>
