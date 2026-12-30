@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya19omirl6",
+      "at": "2026-12-30T11:10:10.923Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 14",
+      "status": "ok",
+      "steps": [],
+      "answer": "1 2 3 4 5 6 7 8 9 10 11 12 13 14",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 8193
+    },
+    {
       "id": "r-mya19n1efdz",
       "at": "2026-12-30T11:10:02.611Z",
       "bot": "main",
@@ -608,36 +622,10 @@
       "answer": "เช็คให้แล้วครับนาย — ledger เครื่อง phone (bot/phone.json) เดือน 2026-12:\n\nนาทีที่ใช้ 4 จากโควต้า 60 (เหลือ 56)\nจำนวน session 4 ครั้ง\nครั้งล่าสุด: id f1d414af-0b14-4071-8091-0b7fbe248801, เริ่ม 07:20:54Z หยุด 07:21:42Z, ใช้ 1 นาที\n(ไฟล์อื่นใน bot/work มี screenshot 4 รูป phone-*.png ตรงกับจำนวน session)\n\nถ้าหมายถึง count อย่างอื่น (เช่น token, request) บอกได้เลยครับ เดี๋ยวเช็คให้",
       "model": "deepseek-v4.1-flash",
       "ms": 17914
-    },
-    {
-      "id": "r-my9umv6bwbv",
-      "at": "2026-12-30T08:04:23.003Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count check 3",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null || ls -la .",
-          "result": "total 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la; cat bot/work/*.md 2>/dev/null | head -50",
-          "result": "total 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n",
-          "ok": true
-        }
-      ],
-      "answer": "รับครับ count check 3\n\nสิ่งที่เห็นตอนนี้ใน bot/work: 4 ไฟล์ screenshot ของ phone (เวลาล่าสุด 07:21) กับ ops-report.txt รวมเป็น 5 ไฟล์\n\nจะให้ผมนับอะไรครับ — นับไฟล์, นับนาทีโควต้าโทรศัพท์, หรือแค่นับเลขรอบทดสอบ?",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2568
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:10:02.611Z",
+  "updated_at": "2026-12-30T11:10:10.923Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -669,10 +657,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:10:02.611Z",
+      "last_run": "2026-12-30T11:10:10.923Z",
       "last_status": "ok",
-      "last_run_id": "r-mya19n1efdz",
-      "count": 107
+      "last_run_id": "r-mya19omirl6",
+      "count": 108
     }
   }
 }
