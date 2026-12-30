@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya187jd75t",
+      "at": "2026-12-30T11:08:59.264Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 3",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 5335
+    },
+    {
       "id": "r-mya1832ml8c",
       "at": "2026-12-30T11:08:53.781Z",
       "bot": "main",
@@ -773,30 +787,10 @@
       "answer": "รับทราบครับ ทดสอบสองผ่าน\n\nเครื่องยังปกติ: อยู่ที่ /teamspace/studios/this_studio/freein-bot/bot/work, เวลา UTC 30 ธ.ค. 2026 08:00, โฟลเดอร์ work ยังว่าง\n\nต้องการให้ผมทำอะไรต่อครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 2207
-    },
-    {
-      "id": "r-my9uh3mrry5",
-      "at": "2026-12-30T07:59:57.515Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "test one: what machine is this",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ hostname; uname -a; cat /etc/os-release | head -3; whoami; pwd; nproc; free -h | head -2; df -h / | tail -1",
-          "result": "cs-01mb2qfv0n7fms3y9qprkws2zj\nLinux cs-01mb2qfv0n7fms3y9qprkws2zj 6.8.0-1071-gcp #79-Ubuntu SMP Wed Sep 30 13:21:49 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nPRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nnli421013\n/teamspace/studios/this_studio/freein-bot/bot/work\n4\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       5.0Gi       175Mi       5.1Mi        10Gi        10Gi\noverlay         369G   57G  293G  17% /\n",
-          "ok": true
-        }
-      ],
-      "answer": "เครื่องนี้:\n\nhostname cs-01mb2qfv0n7fms3y9qprkws2zj\nUbuntu 24.04.5 LTS, kernel 6.8.0-1071-gcp, x86_64\nuser nli421013\npwd /teamspace/studios/this_studio/freein-bot/bot/work\nCPU 4 cores, RAM 15Gi (เหลือ ~10Gi), ดิสก์ / 369G ใช้ 57G (17%)\n\nเป็น Lightning Studio ตามที่จำไว้ ไม่ใช่ GitHub Actions runner",
-      "model": "deepseek-v4.1-flash",
-      "ms": 6056
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:08:53.781Z",
+  "updated_at": "2026-12-30T11:08:59.264Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -828,10 +822,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:08:53.781Z",
+      "last_run": "2026-12-30T11:08:59.264Z",
       "last_status": "ok",
-      "last_run_id": "r-mya1832ml8c",
-      "count": 96
+      "last_run_id": "r-mya187jd75t",
+      "count": 97
     }
   }
 }
