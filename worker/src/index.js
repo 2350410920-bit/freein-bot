@@ -1,6 +1,27 @@
 import PAGE from "./page.html";
 import CODES_HTML from "./codes.html";
 import CODES_LOCK_HTML from "./codes-lock.html";
+
+// One field, one button: the vault fills it and the browser posts it to our own worker.
+const GW_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>freein bot · gateway key</title><style>
+:root{--bg:#0b0b0c;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--dim:#9a9aa2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{width:100%;max-width:420px}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 18px;color:var(--dim);font-size:13px}
+form{display:flex;gap:8px}input,button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
+input{flex:1;min-width:0;padding:0 12px}button{padding:0 18px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#m{margin:12px 0 0;font-size:13px;color:var(--dim);min-height:18px}</style></head><body>
+<div class="box"><h1>Gateway key</h1><p>Paste the key once. It goes straight to the worker and is never shown again.</p>
+<form id="f"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="gateway key" aria-label="Gateway key"><button type="submit">Save</button></form>
+<p id="m"></p></div><script>
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var v=document.getElementById("key").value.trim();
+if(!v){document.getElementById("m").textContent="Empty.";return;}
+var KQ=(new URLSearchParams(location.search)).get("k")||"";
+fetch("/api/admin/gw"+(KQ?"?k="+encodeURIComponent(KQ):""),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:v})})
+.then(function(r){return r.json()}).then(function(j){document.getElementById("key").value="";
+document.getElementById("m").textContent=j.ok?("Saved. "+j.len+" characters."):"Not saved: "+(j.error||"refused");})
+.catch(function(){document.getElementById("m").textContent="Could not reach the worker.";});};
+</script></body></html>`;
 import APP from "./app.html";
 import SW from "./sw.mjs";
 import { ICON192, ICON512 } from "./icons.mjs";
@@ -278,7 +299,8 @@ async function appSay(req, env) {
         return withCookie(json({ ok: false, code: "code", need_code: true, left: 0,
           error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 20 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
       }
-      rec = await sessPut(env, sid, { n: used + 1 }, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
+      // No code, no key: the count goes up, the words are not kept. Nothing to recall later.
+      rec = await sessPut(env, sid, { n: used + 1 }, []);
       left = Math.max(0, 20 - ((rec && rec.n) || used + 1));
     } else {
       await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
@@ -300,7 +322,19 @@ async function appSay(req, env) {
       error: "\u0e42\u0e21\u0e40\u0e14\u0e25\u0e19\u0e35\u0e49\u0e15\u0e49\u0e2d\u0e07\u0e43\u0e0a\u0e49 key \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e2d\u0e07 \u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e43\u0e0a\u0e49\u0e44\u0e14\u0e49\u0e41\u0e04\u0e48 unlimited" }, 403), null);
   }
   const convKey = sid ? sid.slice(0, 12) : "";
-  const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app" + (convKey ? ":" + convKey : ""), who: "app",
+  // No code, no key: the conversation is marked anonymous, and an anonymous answer is held in
+  // this instance's memory for a couple of minutes instead of being written down anywhere.
+  const anonChat = !byok && !(rec && (rec.gate || rec.uid));
+  const anonTok = anonChat ? (b64u(crypto.getRandomValues(new Uint8Array(16)))) : "";
+  const chatId = anonChat ? ("app:tok-" + anonTok) : ("app" + (convKey ? ":" + convKey : ""));
+  // Who this memory belongs to. One code owns one store, so the same code on another device or
+  // after a reload reads what it wrote before. The owner's own code maps to "owner", so his
+  // memory file is untouched, and a stranger with no code is "anon", which writes nothing at all.
+  const codeOn = rec && rec.gate ? String(rec.gate.code || "").toUpperCase() : "";
+  const person = anonChat ? "anon"
+    : codeOn ? (codeOn === OWNER_CODE(env) ? "owner" : "code:" + codeOn)
+    : ("web:" + (convKey || "unknown"));
+  const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: chatId, who: "app", person,
     model: MODELS_OK.includes(want) ? want : "unlimited", at: new Date().toISOString() };
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
@@ -308,7 +342,9 @@ async function appSay(req, env) {
   const alive = await studioAlive(env);
   await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
   if (alive) sponsorLine(env, "cc.statusline", "th", 2500).catch(() => {});
-  return withCookie(json({ ok: true, route: alive ? "studio" : "queued", pending: !alive, left }), ck);
+  // The token goes back to the page that asked, and to nobody else: it is the only way to read
+  // this one answer, and reading it deletes it.
+  return withCookie(json({ ok: true, route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || undefined }), ck);
 }
 
 // What the page asks on load: am I in, how many free messages are left, and what has been said.
@@ -346,7 +382,7 @@ async function keyCached(env, key) {
 
 // The first line a visitor sees, written once and kept: a greeting must not cost a model call
 // every time someone opens the page.
-const HELLO_FALLBACK = "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35\u0e04\u0e23\u0e31\u0e1a \u0e1c\u0e21\u0e04\u0e37\u0e2d\u0e1a\u0e2d\u0e17\u0e17\u0e35\u0e48\u0e21\u0e35\u0e04\u0e2d\u0e21\u0e1e\u0e34\u0e27\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e02\u0e2d\u0e07\u0e15\u0e31\u0e27\u0e40\u0e2d\u0e07 \u0e2d\u0e22\u0e32\u0e01\u0e43\u0e2b\u0e49\u0e0a\u0e48\u0e27\u0e22\u0e2d\u0e30\u0e44\u0e23\u0e1a\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22";
+const HELLO_FALLBACK = "Hi, I'm In, freein's bot. What can I help you with?";
 async function appHello(req, env) {
   try {
     const j = await (await queue(env).fetch("https://q/hello")).json();
@@ -358,8 +394,8 @@ async function appHello(req, env) {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + (env.DEMO_KEY || "") },
       body: JSON.stringify({ model: "unlimited", max_tokens: 120, messages: [
-        { role: "system", content: "You are a small bot that lives on its own cloud computer. Greet a visitor in Thai, one or two short sentences, plain text, no sales pitch, no emoji, no markdown. Say what you are and that you can run commands and remember things." },
-        { role: "user", content: "\u0e17\u0e31\u0e01\u0e17\u0e32\u0e22\u0e14\u0e49\u0e27\u0e22\u0e1b\u0e23\u0e30\u0e42\u0e22\u0e04\u0e40\u0e14\u0e35\u0e22\u0e27" }] }),
+        { role: "system", content: "You are In, freein's bot. Greet a visitor in English in one short line, the way you would actually say it to someone. Plain text, no sales pitch, no emoji, no markdown. Introduce yourself as freein's bot and ask what you can help with. Never mention a computer, a machine, a workspace, servers, or what you can run." },
+        { role: "user", content: "hi" }] }),
     });
     const jj = await r.json();
     text = String((jj.choices && jj.choices[0] && jj.choices[0].message && jj.choices[0].message.content) || "").trim().slice(0, 300);
@@ -378,7 +414,8 @@ async function appMe(req, env) {
     code: rec && rec.gate ? rec.gate.code : null,
     email: rec && rec.uid ? rec.email : null,
     used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, 20 - ((rec && rec.n) || 0)),
-    history: ((rec && rec.msgs) || []).slice(-12),
+    // History is only ever a code's or a key's. A free trial starts every page with nothing.
+    history: inside ? ((rec && rec.msgs) || []).slice(-12) : [],
   });
 }
 
@@ -412,11 +449,82 @@ async function appOut(req, env) {
   return res;
 }
 
+// One lock page for the private surfaces. Nothing behind it is in the response until the key is right.
+function lockPage(k, head, next, o) {
+  const opts = o || {};
+  return CODES_LOCK_HTML
+    .replace("__K__", encodeURIComponent(k))
+    .replace("__TITLE__", "freein bot \u00b7 " + head.toLowerCase())
+    .replace("__HEAD__", head)
+    .replace("__NEXT__", next)
+    .replace("__ACTION__", opts.action || "/api/codes/key")
+    .replace("__PH__", opts.placeholder || "admin key")
+    .replace("__SUB__", opts.sub || "Type the admin key once. This browser remembers it.");
+}
+
+// ---- the console is the code's own room ----
+// A code is what opens it, the same code the chat takes. What the console shows is scoped to that
+// code on the server, so a request without one, or with another code, returns nothing.
+const OWNER_CODE = (env) => String(env.OWNER_CODE || "EZTZ72").toUpperCase();
+async function codeCookie(env, code) {
+  return `bcode=${encodeURIComponent(code)}.${await signVal(env, "code:" + code)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}`;
+}
+async function codeOf(req, env) {
+  const c = req.headers.get("cookie") || "";
+  const m = /(?:^|;\s*)bcode=([^;]+)/.exec(c);
+  if (!m) return "";
+  const raw = decodeURIComponent(m[1]);
+  const i = raw.indexOf(".");
+  if (i < 0) return "";
+  const code = raw.slice(0, i).toUpperCase();
+  if (raw.slice(i + 1) !== (await signVal(env, "code:" + code))) return "";
+  return code;
+}
+// Who is asking, and what may they see: everything (admin), their own code, or nothing.
+async function viewer(req, env) {
+  if (await adminOk(req, env)) return { admin: true, code: "" };
+  const code = await codeOf(req, env);
+  return { admin: false, code };
+}
+async function botEnter(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const code = normCode(b.code);
+  if (!code) return json({ ok: false, error: "Type your code first." }, 400);
+  let rec = null;
+  try { rec = (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec; } catch {}
+  if (!rec || rec.revoked) return json({ ok: false, error: "That code is not one of ours." }, 403);
+  const res = json({ ok: true, code });
+  res.headers.append("set-cookie", await codeCookie(env, code));
+  return res;
+}
+// A run belongs to the code that owns the session that asked for it. Runs with no owner code are
+// the owner's own (his routines, his Telegram), so they bind to his code rather than going unowned.
+function runOwner(run, env) {
+  const c = String((run && run.code) || "").toUpperCase();
+  return c || OWNER_CODE(env);
+}
+
+// The operator console: every run, every routine and the text of the user's own messages.
+// It is Ash's alone. The page and its data are behind the admin key, checked on the server.
+async function consolePage(req, env) {
+  const k = new URL(req.url).searchParams.get("k") || "";
+  const headers = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
+  const who = await viewer(req, env);
+  if (!who.admin && !who.code) {
+    return new Response(lockPage(k, "Bot console", "/bot", {
+      action: "/api/codes/enter", placeholder: "invite code",
+      sub: "Type your invite code once. This browser remembers it, and you see only your own."
+    }), { status: 200, headers });
+  }
+  return new Response(PAGE, { headers });
+}
+
 // The small private page where codes are made and switched off. Not linked from the site.
 async function codesPage(req, env) {
   const k = new URL(req.url).searchParams.get("k") || "";
   if (!(await adminOk(req, env))) {
-    return new Response(CODES_LOCK_HTML.replace("__K__", encodeURIComponent(k)), {
+    return new Response(lockPage(k, "Invite codes", "/codes"), {
       status: 200,
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     });
@@ -526,6 +634,21 @@ async function sponsorImpression(env, ad) {
   } catch {}
 }
 
+// An answer for someone with no code lives here and nowhere else: a short TTL in the instance that
+// happened to receive it. If the page's poll lands elsewhere, the answer is gone rather than stored.
+// An answer for someone with no code lives under a random token for that one request: 60 seconds,
+// readable once, deleted on read, and never keyed by a session. No token, no answer.
+async function anonPut(env, tok, item) {
+  try { await queue(env).fetch("https://q/ans", { method: "POST", body: JSON.stringify({ tok, item }) }); } catch {}
+}
+async function anonGet(env, tok) {
+  if (!tok) return null;
+  try {
+    const j = await (await queue(env).fetch("https://q/ans-get?tok=" + encodeURIComponent(tok))).json();
+    return j && j.item ? j.item : null;
+  } catch { return null; }
+}
+
 async function studioReply(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
   let b = {};
@@ -547,8 +670,13 @@ async function studioReply(req, env) {
       text: answer,
       ad: ad ? { label: ad.label || "Sponsored", headline: ad.headline, link: ad.link || null } : null,
     };
-    await queue(env).fetch("https://q/last?k=" + encodeURIComponent(convKey), { method: "POST", body: JSON.stringify(item) });
-    await env.BOTKV.put("app_last:" + convKey, JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
+    if (convKey.startsWith("tok-")) {
+      // Nothing is written against a person: only this token, for a minute, once.
+      await anonPut(env, convKey.slice(4), item);
+    } else {
+      await queue(env).fetch("https://q/last?k=" + encodeURIComponent(convKey), { method: "POST", body: JSON.stringify(item) });
+      await env.BOTKV.put("app_last:" + convKey, JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
+    }
     await sponsorImpression(env, ad);
     return json({ ok: true, app: true, ad: !!ad });
   }
@@ -604,6 +732,42 @@ export class Queue {
       list.push(item);
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
+    }
+    if (url.pathname === "/gw") {
+      if (req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const k = String(b.key || "");
+        if (!k) return json({ ok: false }, 400);
+        await this.state.storage.put("gw_key", k);
+        return json({ ok: true });
+      }
+      return json({ ok: true, key: (await this.state.storage.get("gw_key")) || "" });
+    }
+    if (url.pathname === "/note") {
+      if (req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const list = (await this.state.storage.get("notes")) || [];
+        list.push({ at: new Date().toISOString(), text: String(b.text || "").slice(0, 500) });
+        await this.state.storage.put("notes", list.slice(-10));
+        return json({ ok: true });
+      }
+      return json({ ok: true, notes: (await this.state.storage.get("notes")) || [] });
+    }
+    if (url.pathname === "/ans") {
+      const b = await req.json().catch(() => ({}));
+      const tok = String(b.tok || "");
+      if (!tok) return json({ ok: false }, 400);
+      await this.state.storage.put("ans:" + tok, { item: b.item || null, exp: Date.now() + 60 * 1000 });
+      return json({ ok: true });
+    }
+    if (url.pathname === "/ans-get") {
+      const tok = url.searchParams.get("tok") || "";
+      const k = "ans:" + tok;
+      const v = await this.state.storage.get(k);
+      // Read once: the row is gone whether it was still fresh or not.
+      if (v) await this.state.storage.delete(k);
+      if (!v || (v.exp || 0) < Date.now()) return json({ ok: true, item: null });
+      return json({ ok: true, item: v.item });
     }
     if (url.pathname === "/photo-meta") {
       const k = url.searchParams.get("k") || "";
@@ -790,7 +954,12 @@ export default {
         if (!(await studioAlive(env))) {
           const r = await (await queue(env).fetch("https://q/pull")).json();
           for (const u of (r.updates || [])) {
-            if (String(u.chat) === "app") { await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(u) }); continue; }
+            // Only the Studio can answer a message typed into the page, and a slept Studio drains
+            // its queue when it wakes. Every app message is held back here: the old check matched
+            // only the literal chat "app", but a real page message is "app:<session>" or
+            // "app:tok-<token>", so it was shipped to GitHub, which never answered it, and the
+            // page sat on "queued" forever.
+            if (String(u.who) === "app" || String(u.chat || "").startsWith("app")) { await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(u) }); continue; }
             await dispatch(env, "bot", { text: String(u.text || "").slice(0, 800), key: env.DEMO_KEY || "", allow: "1", kind: "telegram", tg_chat: String(u.chat || ""), tg_msg: String(u.message_id || "") });
             drained++;
           }
@@ -802,20 +971,41 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/api/state" || url.pathname === "/api/state/") {
+      const who = await viewer(req, env);
+      if (!who.admin && !who.code) return json({ ok: false }, 404);
       const [state, memory] = await Promise.all([getJson(env, "bot/state.json"), getJson(env, "bot/memory.json")]);
       const bad = [state && state.__err, memory && memory.__err].filter(Boolean);
       if (bad.length && url.searchParams.get("debug")) return json({ ok: false, errors: bad }, 500);
-      return json({ state: state && !state.__err ? state : { runs: [], pending: null }, memory: memory && !memory.__err ? memory : [] });
+      let st = state && !state.__err ? state : { runs: [], pending: null };
+      let mem = memory && !memory.__err ? memory : [];
+      if (!who.admin) {
+        const runs = (st.runs || []).filter((r) => runOwner(r, env) === who.code);
+        const pending = st.pending && runOwner(st.pending, env) === who.code ? st.pending : null;
+        st = Object.assign({}, st, { runs, pending });
+        // Bot memory is the owner's own log. Another code's room starts with nothing of it.
+        if (who.code !== OWNER_CODE(env)) mem = [];
+      }
+      return json({ state: st, memory: mem });
     }
     if (url.pathname === "/api/memory") {
+      const who = await viewer(req, env);
+      if (!who.admin && !who.code) return json({ ok: false }, 404);
+      if (!who.admin && who.code !== OWNER_CODE(env)) return json({ ok: true, bots: {} });
       const bots = (await getJson(env, "bot/bots.json")) || [];
       const out = {};
       await Promise.all(bots.map(async (b) => { out[b.id] = (await getJson(env, `bot/bots/${b.id}/memory.json`)) || []; }));
       return json({ ok: true, bots: out });
     }
-    if (url.pathname === "/api/say" && req.method === "POST") return say(req, env);
+    if (url.pathname === "/api/say" && req.method === "POST") {
+      const who = await viewer(req, env);
+      if (!who.admin && !who.code) return json({ ok: false }, 404);
+      return say(req, env);
+    }
     if (url.pathname === "/telegram/webhook" && req.method === "POST") return telegram(req, env);
-    if (url.pathname === "/api/tg-reply" && req.method === "POST") return tgReply(req, env);
+    if (url.pathname === "/api/tg-reply" && req.method === "POST") {
+      if (!(await adminOk(req, env)) && (req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 404);
+      return tgReply(req, env);
+    }
     if (url.pathname === "/api/studio/beat" && req.method === "POST") return studioBeat(req, env);
     if (url.pathname === "/api/studio/pull") return studioPull(req, env);
     if (url.pathname === "/api/studio/reply" && req.method === "POST") return studioReply(req, env);
@@ -837,9 +1027,10 @@ export default {
     // The page now lives on the public host. Old links keep working: a browser is sent there,
     // while the Pages Function's own fetch (marked with the proxy header) still gets the HTML so
     // the two hosts cannot bounce a request between them.
-    if (url.pathname === "/app" || url.pathname === "/bot") {
+    if (url.pathname === "/bot") return consolePage(req, env);
+    if (url.pathname === "/app") {
       if (req.headers.get("x-freein-proxy")) {
-        const body = url.pathname === "/app" ? APP : PAGE;
+        const body = APP;
         return new Response(body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
       }
       return Response.redirect("https://freein-ai.pages.dev" + url.pathname + url.search, 302);
@@ -881,6 +1072,25 @@ export default {
       const buf = await r.arrayBuffer();
       return new Response(buf, { headers: { "content-type": "image/png", "cache-control": "no-store" } });
     }
+    if (url.pathname === "/api/studio/note") {
+      // A line the Studio cannot say out loud: its terminal is a canvas, so results come back here.
+      const a = req.headers.get("authorization") || "";
+      if (!env.STUDIO_SECRET || a !== "Bearer " + env.STUDIO_SECRET) return json({ ok: false }, 401);
+      if (req.method === "POST") {
+        let b = {}; try { b = await req.json(); } catch {}
+        await queue(env).fetch("https://q/note", { method: "POST", body: JSON.stringify({ text: String(b.text || "").slice(0, 500) }) });
+        return json({ ok: true });
+      }
+      const j = await (await queue(env).fetch("https://q/note")).json();
+      return json(j);
+    }
+    if (url.pathname === "/api/studio/gw-key") {
+      const a = req.headers.get("authorization") || "";
+      if (!env.STUDIO_SECRET || a !== "Bearer " + env.STUDIO_SECRET) return json({ ok: false }, 401);
+      let k = "";
+      try { k = (await (await queue(env).fetch("https://q/gw")).json()).key || ""; } catch {}
+      return json({ ok: !!k, key: k, base: "https://ai-gateway-mu-three.vercel.app/v1" });
+    }
     if (url.pathname === "/api/studio/phone-key") {
       // The phone key never sits in the repo or in a chat message: the Studio pulls it here over
       // the same bearer secret it uses for work, and keeps it in memory only.
@@ -895,6 +1105,14 @@ export default {
     }
     if (url.pathname === "/api/app/last") {
       const conv = await convKeyOf(req, env);
+      const tok = url.searchParams.get("tok") || "";
+      const sid0 = await readSid(req, env);
+      let rec0 = null;
+      try { rec0 = sid0 ? await sessGet(env, sid0) : null; } catch {}
+      if (!(rec0 && (rec0.gate || rec0.uid))) {
+        // No code: the answer for the token this page was given, and nothing else. No photo.
+        return json({ ok: true, alive: await studioAlive(env), last: await anonGet(env, tok), photo_at: null });
+      }
       let last = null;
       try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
       if (!last) { try { last = JSON.parse((await env.BOTKV.get("app_last:" + conv)) || "null"); } catch {} }
@@ -911,21 +1129,52 @@ export default {
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);
     if (url.pathname === "/api/app/hello") return appHello(req, env);
+    if (url.pathname === "/api/app/hello/set" && req.method === "POST") {
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
+      let b = {}; try { b = await req.json(); } catch {}
+      const text = String(b.text || HELLO_FALLBACK).trim().slice(0, 300);
+      await queue(env).fetch("https://q/hello", { method: "POST", body: JSON.stringify({ text }) });
+      const back = await (await queue(env).fetch("https://q/hello")).json();
+      return json({ ok: true, set: text, cached: back && back.text });
+    }
     // The ad network's unit, when one is configured. Nothing here means the slot stays hidden.
     // The Adsterra unit is switched off: what it served under an answer was gambling and
     // soft-porn creative. Nothing is configured here, so the slot never appears; the code path
     // stays for a network whose fill we can stand behind.
+    // The small strip: the site's own 320x50 unit, the same approved domain the site already
+    // serves. One per page, below the composer, and it never touches the answer.
     if (url.pathname === "/api/app/adunit") return json({ ok: true,
-      key: env.ADSTERRA_KEY || null, src: env.ADSTERRA_SRC || null,
-      id: env.ADSTERRA_KEY ? "container-" + env.ADSTERRA_KEY : null });
+      key: env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890",
+      src: env.ADSTERRA_SRC || ("https://bauval.org/22/" + (env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890")),
+      w: 320, h: 50 });
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
     if (url.pathname === "/codes") return codesPage(req, env);
+    if ((url.pathname === "/api/bot/enter" || url.pathname === "/api/codes/enter") && req.method === "POST") return botEnter(req, env);
     if (url.pathname === "/api/app/clear" && req.method === "POST") {
       if (!(await adminOk(req, env))) return json({ ok: false }, 404);
       const r = await queue(env).fetch("https://q/last-clear");
       return json(await r.json());
     }
     if (url.pathname === "/api/codes/key" && req.method === "POST") return codesKey(req, env);
+    if (url.pathname === "/api/admin/gw" && req.method === "POST") {
+      // The key arrives from the vault straight into the worker. Nothing returns it, ever.
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
+      let b = {}; try { b = await req.json(); } catch {}
+      const k = String(b.key || "").trim();
+      if (!k) return json({ ok: false, error: "empty" }, 400);
+      const r = await queue(env).fetch("https://q/gw", { method: "POST", body: JSON.stringify({ key: k }) });
+      const j = await r.json();
+      return json({ ok: !!j.ok, len: k.length });
+    }
+    if (url.pathname === "/notes") {
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
+      return json(await (await queue(env).fetch("https://q/note")).json());
+    }
+    if (url.pathname === "/gw") {
+      const k = new URL(req.url).searchParams.get("k") || "";
+      if (!(await adminOk(req, env))) return new Response(lockPage(k, "Gateway key", "/gw"), { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      return new Response(GW_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
     if (url.pathname === "/api/codes") {
       if (!(await adminOk(req, env))) return json({ ok: false }, 404);
       const all = await queue(env).fetch("https://q/codes");
@@ -944,9 +1193,7 @@ export default {
       const r = await queue(env).fetch("https://q/code?c=" + encodeURIComponent(normCode(b.code)), { method: "DELETE" });
       return json(await r.json());
     }
-    if (url.pathname === "/") {
-      return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-    }
+    if (url.pathname === "/") return consolePage(req, env);
     return new Response("not found", { status: 404 });
   },
 };
