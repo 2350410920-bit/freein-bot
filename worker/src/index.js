@@ -95,6 +95,7 @@ async function say(req, env) {
   if (await limited(env, "ip:" + ip, 20)) return json({ ok: false, error: "ช้าไปนิด รอ 20 วินาที" }, 429);
 
   const payload = { text, key, allow: body.allow ? "1" : "0" };
+  if (body.model) payload.model = String(body.model).slice(0, 40);
   if (approve) payload.approve = approve;
 
   const status = await dispatch(env, "bot", payload);
@@ -201,6 +202,12 @@ async function readSid(req, env) {
 const sidCookie = (v, max) => `fbs=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${max}`;
 const SID_MAX = 60 * 60 * 24 * 180;
 
+// The conversation key that ties a page's answers to that page alone. It is derived from the
+// session id and never authorises anything: it only names which record to read and write.
+async function convKeyOf(req, env) {
+  const sid = await readSid(req, env);
+  return sid ? sid.slice(0, 12) : "anon";
+}
 const sessUrl = (env) => queue(env);
 async function sessGet(env, sid) {
   try { return (await (await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(sid))).json()).rec || null; } catch { return null; }
@@ -278,7 +285,17 @@ async function appSay(req, env) {
     }
   }
 
-  const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app", who: "app", at: new Date().toISOString() };
+  // Without a key only the unlimited model is served. This is checked here, on the server, so a
+  // picker that lies or a hand-made request cannot get around it.
+  const MODELS_OK = ["unlimited", "auto", "deepseek-v4.1-flash"];
+  const want = String(b.model || "").trim();
+  if (!key && want && want !== "unlimited") {
+    return withCookie(json({ ok: false, code: "locked",
+      error: "\u0e42\u0e21\u0e40\u0e14\u0e25\u0e19\u0e35\u0e49\u0e15\u0e49\u0e2d\u0e07\u0e43\u0e0a\u0e49 key \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e2d\u0e07 \u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e43\u0e0a\u0e49\u0e44\u0e14\u0e49\u0e41\u0e04\u0e48 unlimited" }, 403), null);
+  }
+  const convKey = sid ? sid.slice(0, 12) : "";
+  const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app" + (convKey ? ":" + convKey : ""), who: "app",
+    model: MODELS_OK.includes(want) ? want : "unlimited", at: new Date().toISOString() };
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
   // answered when it wakes instead of being handed to GitHub, which never answered one.
@@ -451,7 +468,9 @@ async function studioReply(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   if (!b.chat_id || !b.text) return json({ ok: false, error: "chat_id and text required" }, 400);
-  const isApp = String(b.chat_id) === "app";
+  const chatId = String(b.chat_id);
+  const isApp = chatId === "app" || chatId.startsWith("app:");
+  const convKey = chatId.startsWith("app:") ? chatId.slice(4) : "";
   const surface = String(b.surface || (isApp ? "cc.statusline" : "opencode.tui.line"));
   const ad = b.noad ? null : await sponsorLine(env, surface, b.lang === "en" ? "en" : "th");
   if (!b.noad) await adStat(env, ad ? (ad.cached ? "hit" : "fetched") : "none");
@@ -465,8 +484,8 @@ async function studioReply(req, env) {
       text: answer,
       ad: ad ? { label: ad.label || "Sponsored", headline: ad.headline, link: ad.link || null } : null,
     };
-    await queue(env).fetch("https://q/last", { method: "POST", body: JSON.stringify(item) });
-    await env.BOTKV.put("app_last", JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
+    await queue(env).fetch("https://q/last?k=" + encodeURIComponent(convKey), { method: "POST", body: JSON.stringify(item) });
+    await env.BOTKV.put("app_last:" + convKey, JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
     await sponsorImpression(env, ad);
     return json({ ok: true, app: true, ad: !!ad });
   }
@@ -524,16 +543,18 @@ export class Queue {
       return json({ ok: true, n: list.length });
     }
     if (url.pathname === "/photo-meta") {
-      const c = (await this.state.storage.get("photo")) || null;
+      const k = url.searchParams.get("k") || "";
+      const c = (await this.state.storage.get("photo:" + k)) || null;
       return json({ ok: !!c, at: c ? c.at : null });
     }
     if (url.pathname === "/photo") {
+      const k = url.searchParams.get("k") || "";
       if (req.method === "POST") {
         const b = await req.json();
-        await this.state.storage.put("photo", b);
+        await this.state.storage.put("photo:" + k, b);
         return json({ ok: true });
       }
-      const c = (await this.state.storage.get("photo")) || null;
+      const c = (await this.state.storage.get("photo:" + k)) || null;
       if (!c || !c.b64) return json({ ok: false }, 404);
       const bytes = Uint8Array.from(atob(c.b64), (x) => x.charCodeAt(0));
       return new Response(bytes, { headers: { "content-type": "image/png", "cache-control": "no-store" } });
@@ -573,12 +594,24 @@ export class Queue {
       return json({ ok: true, at: (await this.state.storage.get("beat")) || 0 });
     }
     if (url.pathname === "/last") {
+      // One answer per conversation. A single global record meant every visitor saw the last
+      // message of whoever spoke before them, photo included.
+      const k = url.searchParams.get("k") || "";
       if (req.method === "POST") {
         const item = await req.json();
-        await this.state.storage.put("app_last", item);
+        await this.state.storage.put("app_last:" + k, item);
         return json({ ok: true });
       }
-      return json({ ok: true, last: (await this.state.storage.get("app_last")) || null });
+      return json({ ok: true, last: (await this.state.storage.get("app_last:" + k)) || null });
+    }
+    if (url.pathname === "/last-clear") {
+      const all = await this.state.storage.list({ prefix: "app_last:" });
+      for (const [k] of all) await this.state.storage.delete(k);
+      const photos = await this.state.storage.list({ prefix: "photo:" });
+      for (const [k] of photos) await this.state.storage.delete(k);
+      await this.state.storage.delete("app_last");
+      await this.state.storage.delete("photo");
+      return json({ ok: true, cleared: all.size + photos.size });
     }
     if (url.pathname === "/sess") {
       const sid = url.searchParams.get("sid");
@@ -742,7 +775,9 @@ export default {
       if (!b64) return json({ ok: false, error: "no image" }, 400);
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const chat = String(b.chat_id || "");
-      await queue(env).fetch("https://q/photo", { method: "POST", body: JSON.stringify({ b64, at: new Date().toISOString() }) }).catch(() => {});
+      // The picture belongs to the conversation that asked for it, not to every visitor.
+      const pk = chat.startsWith("app:") ? chat.slice(4) : "";
+      await queue(env).fetch("https://q/photo?k=" + encodeURIComponent(pk), { method: "POST", body: JSON.stringify({ b64, at: new Date().toISOString() }) }).catch(() => {});
       if (chat && chat !== "app" && env.TG_TOKEN) {
         const fd = new FormData();
         fd.append("chat_id", chat);
@@ -755,7 +790,8 @@ export default {
       return json({ ok: true, app: true });
     }
     if (url.pathname === "/api/app/photo.png") {
-      const r = await queue(env).fetch("https://q/photo");
+      const conv = await convKeyOf(req, env);
+      const r = await queue(env).fetch("https://q/photo?k=" + encodeURIComponent(conv));
       if (!r.ok) return new Response("no photo", { status: 404 });
       const buf = await r.arrayBuffer();
       return new Response(buf, { headers: { "content-type": "image/png", "cache-control": "no-store" } });
@@ -773,11 +809,12 @@ export default {
       return json({ ok: true, stats: j.stats, age_seconds: Math.round((Date.now() - (j.stats.since || Date.now())) / 1000) });
     }
     if (url.pathname === "/api/app/last") {
+      const conv = await convKeyOf(req, env);
       let last = null;
-      try { last = (await (await queue(env).fetch("https://q/last")).json()).last; } catch {}
-      if (!last) { try { last = JSON.parse((await env.BOTKV.get("app_last")) || "null"); } catch {} }
+      try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
+      if (!last) { try { last = JSON.parse((await env.BOTKV.get("app_last:" + conv)) || "null"); } catch {} }
       let photo_at = null;
-      try { photo_at = (await (await queue(env).fetch("https://q/photo-meta")).json()).at || null; } catch {}
+      try { photo_at = (await (await queue(env).fetch("https://q/photo-meta?k=" + encodeURIComponent(conv))).json()).at || null; } catch {}
       return json({ ok: true, alive: await studioAlive(env), last, photo_at });
     }
     if (url.pathname === "/api/app/say" && req.method === "POST") {
@@ -789,6 +826,11 @@ export default {
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
     if (url.pathname === "/codes") return codesPage(req, env);
+    if (url.pathname === "/api/app/clear" && req.method === "POST") {
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
+      const r = await queue(env).fetch("https://q/last-clear");
+      return json(await r.json());
+    }
     if (url.pathname === "/api/codes/key" && req.method === "POST") return codesKey(req, env);
     if (url.pathname === "/api/codes") {
       if (!(await adminOk(req, env))) return json({ ok: false }, 404);
