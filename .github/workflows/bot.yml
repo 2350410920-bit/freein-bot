@@ -35,6 +35,7 @@ jobs:
           BOT_MESSAGE: ${{ github.event.client_payload.text || github.event.inputs.message }}
           BOT_ALLOW: ${{ github.event.client_payload.allow || github.event.inputs.allow }}
           BOT_APPROVE: ${{ github.event.client_payload.approve }}
+          BOT_TRIGGER_KIND: ${{ github.event.client_payload.kind }}
         run: node bot/run.mjs
 
       - name: scheduled tick
