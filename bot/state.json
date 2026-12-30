@@ -2,6 +2,34 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya18q2aasz",
+      "at": "2026-12-30T11:09:29.083Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 7",
+      "status": "ok",
+      "steps": [],
+      "answer": "1 2 3 4 5 6 7",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 11145
+    },
+    {
+      "id": "r-mya18obpq8o",
+      "at": "2026-12-30T11:09:17.813Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 6",
+      "status": "ok",
+      "steps": [],
+      "answer": "1 2 3 4 5 6",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 2128
+    },
+    {
       "id": "r-mya18jtyj6f",
       "at": "2026-12-30T11:09:15.522Z",
       "bot": "main",
@@ -657,122 +685,10 @@
       "answer": "สวัสดีครับนาย ได้รับข้อความ \"hello from the trial 1\" แล้ว ระบบ main ทำงานปกติ\n\nมีอะไรให้ช่วยต่อไหมครับ เช่นเช็คสถานะ freein หรือสั่งงาน ops",
       "model": "deepseek-v4.1-flash",
       "ms": 889
-    },
-    {
-      "id": "r-my9uj07f6av",
-      "at": "2026-12-30T08:01:41.521Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "test six: after the code",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null || ls -la ~/bot/work 2>/dev/null; pwd",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls /teamspace/studios/this_studio/freein-bot 2>/dev/null | head -50",
-          "result": "bot\nconfig.json\nloadtest.mjs\nservice.log\nservice.mjs\nstudio\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work; echo ---; ls -la bot",
-          "result": "---\n\nls: cannot access 'bot/work': No such file or directory\nls: cannot access 'bot': No such file or directory",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls -la; echo \"---\"; ls /teamspace/studios/this_studio/freein-bot/bot | head",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\ntotal 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n---\nagent.mjs\nbots\nbots.json\nhandoff.mjs\nmemory.json\nphone.json\nphone.mjs\nroutines.json\nrun.mjs\nstate.json\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cat bot/work/ops-report.txt; echo ===; ls -la bot/work/*.txt bot/work/*.md 2>/dev/null",
-          "result": "===\n\ncat: bot/work/ops-report.txt: No such file or directory",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cat bot/state.json 2>/dev/null | head -60; echo ===; cat bot/phone.json 2>/dev/null | head -30",
-          "result": "===\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && cat bot/work/ops-report.txt; echo ===; cat bot/state.json | head -40",
-          "result": "freein health check\n===================\n\nchecked_at_utc: (this run) $(date -u) -- see shell\ncommand:        curl -s -o body -w \"HTTP:%{http_code} TIME:%{time_total}\" https://freein-ai.pages.dev/health\nhttp_status:    200\ntime_total:     0.10s\n\nbody:\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n\nsummary:\n- health: normal. status=\"ok\", HTTP 200, 0.10s.\n- default model: deepseek-v4.1-flash (default:true, label \"DeepSeek V4.1 Flash\") -- from live response.\n- model ids: auto, unlimited, deepseek-v4.1-flash (models_source: gateway).\n- rate limits: 1200 req / 3600s per IP (dsh), 1200 req / 3600s per API key; daily_token_cap null.\n- sessions: /v1/session, ttl default 3600s, max 2592000s.\n- previous run (Wed Dec 30 04:53:52 UTC 2026) also 200/ok, same model -- no change.\n===\n{\n  \"bot\": \"freein-bot\",\n  \"runs\": [\n    {\n      \"id\": \"r-my9ui69mafj\",\n      \"at\": \"2026-12-30T08:00:43.587Z\",\n      \"bot\": \"main\",\n      \"trigger\": \"telegram\",\n      \"routine\": \"telegram\",\n      \"message\": \"test four\",\n      \"status\": \"ok\",\n      \"steps\": [\n        {\n          \"tool\": \"run_shell\",\n          \"arg\": \"$ date -u; hostname; ls bot/work 2>/dev/null | head\",\n          \"result\": \"Wed Dec 30 08:00:42 UTC 2026\\ncs-01mb2qfv0n7fms3y9qprkws2zj\\n\",\n          \"ok\": true\n        }\n      ],\n      \"answer\": \"รับทราบครับนาย \\\"test four\\\" ผ่าน — main ทำงานปกติ\\n\\nเครื่อง: cs-01mb2qfv0n7fms3y9qprkws2zj เวลา 2026-12-30 08:00 UTC\\nโฟลเดอร์ bot/work ว่างอยู่ ยังไม่มีไฟล์จากบอทตัวไหน\\n\\nถ้าอยากให้ทดสอบอะไรเฉพาะ (เช่น freein health หรือสั่งงาน ops) บอกได้เลยครับ\",\n      \"model\": \"deepseek-v4.1-flash\",\n      \"ms\": 2057\n    },\n    {\n      \"id\": \"r-my9uhsx2nes\",\n      \"at\": \"2026-12-30T08:00:26.675Z\",\n      \"bot\": \"main\",\n      \"trigger\": \"telegram\",\n      \"routine\": \"telegram\",\n      \"message\": \"test three\",\n      \"status\": \"ok\",\n      \"steps\": [\n        {\n          \"tool\": \"run_shell\",\n          \"arg\": \"$ ls -la bot/work 2>/dev/null || ls -la .; echo \\\"---\\\"; cat bot/work/*.md 2>/dev/null | head -50\",\n          \"result\": \"total 756\\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 .\\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 ..\\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\\n-rw-r--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\\n-rw-r--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\\n-rw-r--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\\n-rw-r--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\\n---\\n\",\n          \"ok\": true\n        },\n        {\n          \"tool\": \"run_shell\",\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && python3 -c \"\nimport json\nd=json.load(open('bot/state.json'))\nfor r in d['runs'][:8]:\n    print(r['at'], r['bot'], repr(r.get('message'))[:80], r['status'])\n    print('   ans:', r['answer'][:200].replace(chr(10),' | '))\n\"",
-          "result": "2026-12-30T08:00:43.587Z main 'test four' ok\n   ans: รับทราบครับนาย \"test four\" ผ่าน — main ทำงานปกติ |  | เครื่อง: cs-01mb2qfv0n7fms3y9qprkws2zj เวลา 2026-12-30 08:00 UTC | โฟลเดอร์ bot/work ว่างอยู่ ยังไม่มีไฟล์จากบอทตัวไหน |  | ถ้าอยากให้ทดสอบอะไรเฉพาะ (เช่น f\n2026-12-30T08:00:26.675Z main 'test three' ok\n   ans: ได้รับ test three ครับ — บอทตอบได้ปกติ |  | ที่เช็คเครื่องนี้: | - bot/work มีไฟล์อยู่ (ops-report.txt + screenshot มือถือ 4 รูป ล่าสุด 07:21) | - service.log ของ freein-bot ล่าสุด 06:58 ตอบ ok {\"ok\":true,\"ap\n2026-12-30T08:00:10.475Z main 'test two' ok\n   ans: รับทราบครับ ทดสอบสองผ่าน |  | เครื่องยังปกติ: อยู่ที่ /teamspace/studios/this_studio/freein-bot/bot/work, เวลา UTC 30 ธ.ค. 2026 08:00, โฟลเดอร์ work ยังว่าง |  | ต้องการให้ผมทำอะไรต่อครับ\n2026-12-30T07:59:57.515Z main 'test one: what machine is this' ok\n   ans: เครื่องนี้: |  | hostname cs-01mb2qfv0n7fms3y9qprkws2zj | Ubuntu 24.04.5 LTS, kernel 6.8.0-1071-gcp, x86_64 | user nli421013 | pwd /teamspace/studios/this_studio/freein-bot/bot/work | CPU 4 cores, RAM 15Gi (เหลือ\n2026-12-30T07:27:59.102Z main 'เช็คอีกที: ตอบว่า ok' ok\n   ans: ok\n2026-12-30T07:27:31.444Z main 'เช็ครอบสุดท้าย: ตอบสั้นๆ ว่า ok' ok\n   ans: ok\n2026-12-30T07:26:58.535Z main 'อีกรอบ: ตอบสั้นๆ ว่าโอเค' ok\n   ans: โอเค\n2026-12-30T07:26:31.159Z main 'ทดสอบหน้าตาใหม่: ตอบสั้นๆ ว่าเห็นบรรทัดสปอนเซอร์แยกออกมาอยู่ใต้คำตอบไหม' ok\n   ans: ไม่เห็นครับ — ผมเห็นแค่ข้อความที่พิมพ์เข้ามา ไม่เห็นหน้าจอที่คุณเห็น เลยบอกไม่ได้ว่าบรรทัดสปอนเซอร์แยกออกมาใต้คำตอบหรือยัง |  | ถ้าอยากให้เช็คจริง บอกได้ว่าให้ดูตรงไหน (หรือส่งภาพหน้าจอมา) เดี๋ยวดูให้\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && ls -la . bot; echo ===; git log --oneline -5 2>/dev/null; git status --short 2>/dev/null | head -20",
-          "result": ".:\ntotal 56\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 30 06:50 .\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 30 05:48 ..\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 30 07:09 bot\n-rwxr--r-- 1 nli421013 nli421013   168 Dec 30 05:08 config.json\n-rwxr--r-- 1 nli421013 nli421013  4030 Dec 30 05:15 loadtest.mjs\n-rwxr--r-- 1 nli421013 nli421013 11324 Dec 30 06:58 service.log\n-rwxr--r-- 1 nli421013 nli421013  4288 Dec 30 07:19 service.mjs\ndrwxr-xr-x 2 nli421013 nli421013  4096 Dec 30 06:50 studio\n\nbot:\ntotal 244\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:09 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 ..\n-rwxr--r-- 1 nli421013 nli421013  15974 Dec 30 07:11 agent.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  1  2000 bots\n-rwxr--r-- 1 nli421013 nli421013    214 Dec 30 05:09 bots.json\n-rwxr--r-- 1 nli421013 nli421013   1587 Dec 30 05:09 handoff.mjs\n-rwxr--r-- 1 nli421013 nli421013    554 Dec 30 05:09 memory.json\n-rw-r--r-- 1 nli421013 nli421013    252 Dec 30 07:21 phone.json\n-rw-r--r-- 1 nli421013 nli421013  12516 Dec 30 07:11 phone.mjs\n-rwxr--r-- 1 nli421013 nli421013    612 Dec 30 05:09 routines.json\n-rwxr--r-- 1 nli421013 nli421013   1011 Dec 30 05:09 run.mjs\n-rwxr--r-- 1 nli421013 nli421013 155976 Dec 30 08:00 state.json\n-rwxr--r-- 1 nli421013 nli421013   1348 Dec 30 05:09 tick.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 07:21 work\n===\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && cat config.json; echo ===; tail -5 service.log; echo ===; pgrep -af \"node service.mjs\" || echo \"service.mjs not running\"",
-          "result": "{\"worker\":\"https://freein-bot-api.zhypixa1.workers.dev\",\"secret\":\"68e59b15338331acb8074bad3b446f24f5ccf421\",\"key\":\"fi_96ebc8f51c250bb64ba29a22a3b62b88\",\"poll_ms\":1000}\n===\n2026-12-30T06:57:44.581Z reply {\"ok\":true,\"app\":true,\"ad\":true} 2962ms total\n2026-12-30T06:58:21.762Z update app-1798613901257 from app : รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว ไม่ต้องแก้อะไร):\nprintf '%s\\n' '#!/bi\n2026-12-30T06:58:28.847Z run r-my9sa0n76l4 ok 7085ms\n2026-12-30T06:58:29.110Z reply {\"ok\":true,\"app\":true,\"ad\":true} 7348ms total\n===\n52819 /bin/sh -c cd /teamspace/studios/this_studio/freein-bot && cat config.json; echo ===; tail -5 service.log; echo ===; pgrep -af \"node service.mjs\" || echo \"service.mjs not running\"\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s -o /dev/null -w \"HTTP:%{http_code} TIME:%{time_total}\\n\" https://freein-ai.pages.dev/health",
-          "result": "HTTP:200 TIME:3.029321\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ date -u; curl -s -o /dev/null -w \"HTTP:%{http_code} TIME:%{time_total}\\n\" https://freein-ai.pages.dev/health",
-          "result": "Wed Dec 30 08:01:36 UTC 2026\nHTTP:200 TIME:2.094172\n",
-          "ok": true
-        },
-        {
-          "tool": "hand_off",
-          "arg": "→ ops: หลังมีการแก้โค้ด (service.mjs อัปเดต 07:19 UTC, bot/agent.mjs 07:11 UTC) ช่วยตรวจ freein service ให้หน่อยครับ สิ่งที่ main เห็นตอนนี้ (2026-12-30 08:01 UTC, เครื่อง /teamspace/studios/this_studio/freein-bot):\n1) curl https://freein-ai.pages.dev/health = HTTP 200 แต่ช้าผิดปกติ 2.0-3.0s (baseline เดิม 0.10s) ยิง 2 ครั้งได้ 3.03s และ 2.09s\n2) ในเครื่องไม่มี process `node service.mjs` รันอยู่ (pgrep ไม่เจอ) แต่ service.log ยังหยุดที่ 2026-12-30T06:58:29Z และบอทยังตอบข้อความได้ปกติผ่าน worker https://freein-bot-api.zhypixa1.workers.dev\nช่วยหาให้ว่า: (ก) service ยังรันอยู่ที่ไหน/ถ้าตายต้องสตาร์ทใหม่ไหม (ข) ทำไม health ช้าขึ้น ทั้งที่เดิม 0.1s (ค) สรุปสั้นๆ ว่าปกติหรือต้องแก้อะไร รายงานเป็นภาษาไทยสั้นๆ",
-          "result": "ส่งงานให้ ops แล้ว (1798617700067-from-main.json)",
-          "ok": true
-        }
-      ],
-      "answer": "รับ test six ครับ main ตอบได้ปกติ (2026-12-30 08:01 UTC)\n\nที่เช็คเพิ่มหลังโค้ดใหม่:\n- freein /health = HTTP 200 แต่ช้าขึ้น 2.1-3.0s (เดิม 0.10s)\n- ในเครื่องไม่มี process `node service.mjs` รันอยู่ และ service.log หยุดที่ 06:58 UTC\n\nส่งให้ ops ตรวจ service ต่อแล้วครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 21190
-    },
-    {
-      "id": "r-my9ui69mafj",
-      "at": "2026-12-30T08:00:43.587Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "test four",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ date -u; hostname; ls bot/work 2>/dev/null | head",
-          "result": "Wed Dec 30 08:00:42 UTC 2026\ncs-01mb2qfv0n7fms3y9qprkws2zj\n",
-          "ok": true
-        }
-      ],
-      "answer": "รับทราบครับนาย \"test four\" ผ่าน — main ทำงานปกติ\n\nเครื่อง: cs-01mb2qfv0n7fms3y9qprkws2zj เวลา 2026-12-30 08:00 UTC\nโฟลเดอร์ bot/work ว่างอยู่ ยังไม่มีไฟล์จากบอทตัวไหน\n\nถ้าอยากให้ทดสอบอะไรเฉพาะ (เช่น freein health หรือสั่งงาน ops) บอกได้เลยครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2057
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:09:15.522Z",
+  "updated_at": "2026-12-30T11:09:29.083Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -804,10 +720,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:09:15.522Z",
+      "last_run": "2026-12-30T11:09:29.083Z",
       "last_status": "ok",
-      "last_run_id": "r-mya18jtyj6f",
-      "count": 99
+      "last_run_id": "r-mya18q2aasz",
+      "count": 101
     }
   }
 }
