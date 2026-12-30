@@ -315,6 +315,21 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
     }
+    if (url.pathname === "/photo-meta") {
+      const c = (await this.state.storage.get("photo")) || null;
+      return json({ ok: !!c, at: c ? c.at : null });
+    }
+    if (url.pathname === "/photo") {
+      if (req.method === "POST") {
+        const b = await req.json();
+        await this.state.storage.put("photo", b);
+        return json({ ok: true });
+      }
+      const c = (await this.state.storage.get("photo")) || null;
+      if (!c || !c.b64) return json({ ok: false }, 404);
+      const bytes = Uint8Array.from(atob(c.b64), (x) => x.charCodeAt(0));
+      return new Response(bytes, { headers: { "content-type": "image/png", "cache-control": "no-store" } });
+    }
     if (url.pathname === "/adstat") {
       const cur = (await this.state.storage.get("ad_stats")) || { hit: 0, fetched: 0, none: 0, since: Date.now() };
       if (req.method === "POST") {
@@ -440,6 +455,34 @@ export default {
     if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/icon-192.png") return png(ICON192);
     if (url.pathname === "/icon-512.png") return png(ICON512);
+    if (url.pathname === "/api/studio/photo") {
+      // A screenshot the bot took on the phone. Telegram gets it as a photo; the app gets it from
+      // /api/app/photo.png so the same picture is visible on both surfaces.
+      const a = req.headers.get("authorization") || "";
+      if (!env.STUDIO_SECRET || a !== "Bearer " + env.STUDIO_SECRET) return json({ ok: false }, 401);
+      const b = await req.json().catch(() => ({}));
+      const b64 = String(b.b64 || "");
+      if (!b64) return json({ ok: false, error: "no image" }, 400);
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const chat = String(b.chat_id || "");
+      await queue(env).fetch("https://q/photo", { method: "POST", body: JSON.stringify({ b64, at: new Date().toISOString() }) }).catch(() => {});
+      if (chat && chat !== "app" && env.TG_TOKEN) {
+        const fd = new FormData();
+        fd.append("chat_id", chat);
+        fd.append("caption", String(b.caption || "หน้าจอมือถือ").slice(0, 200));
+        fd.append("photo", new Blob([bytes], { type: "image/png" }), "phone.png");
+        const r = await fetch("https://api.telegram.org/bot" + env.TG_TOKEN + "/sendPhoto", { method: "POST", body: fd });
+        const j = await r.json().catch(() => ({}));
+        return json({ ok: !!j.ok, telegram: !!j.ok, app: true });
+      }
+      return json({ ok: true, app: true });
+    }
+    if (url.pathname === "/api/app/photo.png") {
+      const r = await queue(env).fetch("https://q/photo");
+      if (!r.ok) return new Response("no photo", { status: 404 });
+      const buf = await r.arrayBuffer();
+      return new Response(buf, { headers: { "content-type": "image/png", "cache-control": "no-store" } });
+    }
     if (url.pathname === "/api/studio/phone-key") {
       // The phone key never sits in the repo or in a chat message: the Studio pulls it here over
       // the same bearer secret it uses for work, and keeps it in memory only.
@@ -456,7 +499,9 @@ export default {
       let last = null;
       try { last = (await (await queue(env).fetch("https://q/last")).json()).last; } catch {}
       if (!last) { try { last = JSON.parse((await env.BOTKV.get("app_last")) || "null"); } catch {} }
-      return json({ ok: true, alive: await studioAlive(env), last });
+      let photo_at = null;
+      try { photo_at = (await (await queue(env).fetch("https://q/photo-meta")).json()).at || null; } catch {}
+      return json({ ok: true, alive: await studioAlive(env), last, photo_at });
     }
     if (url.pathname === "/api/app/say" && req.method === "POST") return appSay(req, env);
     if (url.pathname === "/" || url.pathname === "/bot") {

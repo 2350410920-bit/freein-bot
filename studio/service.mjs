@@ -73,6 +73,13 @@ async function handle(u) {
     log("run failed", e.message);
   }
   const sent = await reply(u.chat, answer);
+  if (run && run.photo) {
+    try {
+      const b64 = fs.readFileSync(run.photo).toString("base64");
+      const r = await fetch(WORKER + "/api/studio/photo", { method: "POST", headers: auth, body: JSON.stringify({ chat_id: u.chat, b64, caption: "หน้าจอมือถือ" }) });
+      log("photo", r.status, path.basename(run.photo));
+    } catch (e) { log("photo failed", e.message); }
+  }
   log("reply", JSON.stringify(sent), (Date.now() - started) + "ms total");
   sync();
 }

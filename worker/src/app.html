@@ -66,6 +66,7 @@
   .keybox button{margin-top:8px;font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);
     color:var(--bg);border-radius:8px;padding:8px 14px;cursor:pointer}
   [hidden]{display:none!important}
+  img.shot{display:block;max-width:86%;margin:8px 0 4px;border-radius:14px;border:1px solid #e6e6e6}
 </style>
 </head>
 <body>
@@ -132,6 +133,7 @@
     $("#offline").hidden = on;
   }
 
+  var photoSeen = null;
   function poll(){
     fetch("/api/app/last?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
       setOnline(!!j.alive);
@@ -139,6 +141,15 @@
       if (last && last.at && last.at !== seen){
         seen = last.at; localStorage.setItem("bot-seen", seen);
         THREAD.push({role:"bot", text:last.text, at:last.at}); save(); render();
+      }
+      // A screenshot the bot took on its phone: shown under the answer, once per new picture.
+      if (j.photo_at && j.photo_at !== photoSeen){
+        photoSeen = j.photo_at;
+        var im = document.createElement("img");
+        im.className = "shot"; im.alt = "หน้าจอมือถือ";
+        im.src = "/api/app/photo.png?t=" + encodeURIComponent(j.photo_at);
+        log.appendChild(im);
+        log.scrollTop = log.scrollHeight;
       }
     }).catch(function(){ setOnline(false); });
   }
