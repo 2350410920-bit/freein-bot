@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9ojvdxdnt",
+      "at": "2026-12-30T05:14:04.231Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "◌่",
+      "status": "ok",
+      "steps": [],
+      "answer": "เห็นเป็นสัญลักษณ์ว่าง ๆ มา ไม่มีข้อความครับ ต้องการให้ผมเช็คหรือทำอะไรTell me what you need.",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1186
+    },
+    {
       "id": "r-my9oiffo2jj",
       "at": "2026-12-30T05:12:58.389Z",
       "bot": "main",
@@ -472,7 +485,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T05:12:58.389Z",
+  "updated_at": "2026-12-30T05:14:04.231Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -504,10 +517,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T05:12:58.389Z",
+      "last_run": "2026-12-30T05:14:04.231Z",
       "last_status": "ok",
-      "last_run_id": "r-my9oiffo2jj",
-      "count": 2
+      "last_run_id": "r-my9ojvdxdnt",
+      "count": 3
     }
   }
 }
