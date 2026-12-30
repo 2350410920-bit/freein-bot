@@ -1,5 +1,6 @@
 import PAGE from "./page.html";
 import CODES_HTML from "./codes.html";
+import CODES_LOCK_HTML from "./codes-lock.html";
 import APP from "./app.html";
 import SW from "./sw.mjs";
 import { ICON192, ICON512 } from "./icons.mjs";
@@ -213,12 +214,30 @@ function newCode(len = 6) {
   return Array.from(b, (x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join("");
 }
 const normCode = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 24);
-function adminOk(req, env) {
+function adminToken(env) { return env.ADMIN_SECRET || env.BOT_SHARED || ""; }
+async function adminOk(req, env) {
   const u = new URL(req.url);
   const t = u.searchParams.get("k") || req.headers.get("x-admin") || "";
-  const want = env.ADMIN_SECRET || env.BOT_SHARED || "";
-  return !!want && t === want;
+  const want = adminToken(env);
+  if (want && t === want) return true;
+  // The page sets this once the key is typed, so nobody has to build ?k= by hand.
+  const c = req.headers.get("cookie") || "";
+  const m = /(?:^|;\s*)fck=([^;]+)/.exec(c);
+  if (!m || !want) return false;
+  const raw = decodeURIComponent(m[1]);
+  const i = raw.indexOf(".");
+  if (i < 0) return false;
+  return raw.slice(0, i) === "admin" && raw.slice(i + 1) === (await adminSigAsync(env));
 }
+let _adminSig = null;
+async function adminSigAsync(env) {
+  // Cached per isolate; the signature is over a constant, so one value per secret is enough.
+  if (_adminSig && _adminSig.secret === adminToken(env)) return _adminSig.sig;
+  const sig = await signVal(env, "freein-admin");
+  _adminSig = { secret: adminToken(env), sig };
+  return sig;
+}
+async function adminCookie(env) { return `fck=admin.${await adminSigAsync(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}`; }
 async function codeGet(env, code) {
   try { return (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec || null; } catch { return null; }
 }
@@ -310,12 +329,28 @@ async function appOut(req, env) {
 }
 
 // The small private page where codes are made and switched off. Not linked from the site.
-function codesPage(req, env) {
-  if (!adminOk(req, env)) return new Response("not found", { status: 404 });
+async function codesPage(req, env) {
   const k = new URL(req.url).searchParams.get("k") || "";
+  if (!(await adminOk(req, env))) {
+    return new Response(CODES_LOCK_HTML.replace("__K__", encodeURIComponent(k)), {
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
   return new Response(CODES_HTML.replace("__K__", encodeURIComponent(k)), {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
+}
+
+// Typing the key once sets the cookie; ?k= keeps working for anything already using it.
+async function codesKey(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const want = adminToken(env);
+  if (!want || String(b.k || "") !== want) return json({ ok: false, error: "That key is not right." }, 403);
+  const res = json({ ok: true });
+  res.headers.append("set-cookie", await adminCookie(env));
+  return res;
 }
 
 // ---- the Studio service: heartbeat, work queue, replies, repo sync ----
@@ -737,20 +772,21 @@ export default {
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
     if (url.pathname === "/codes") return codesPage(req, env);
+    if (url.pathname === "/api/codes/key" && req.method === "POST") return codesKey(req, env);
     if (url.pathname === "/api/codes") {
-      if (!adminOk(req, env)) return json({ ok: false }, 404);
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
       const all = await queue(env).fetch("https://q/codes");
       return json(await all.json());
     }
     if (url.pathname === "/api/codes/new" && req.method === "POST") {
-      if (!adminOk(req, env)) return json({ ok: false }, 404);
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
       let b = {}; try { b = await req.json(); } catch {}
       const code = normCode(b.code) || newCode(6);
       const r = await queue(env).fetch("https://q/code", { method: "POST", body: JSON.stringify({ code, max: Math.max(1, Number(b.max) || 1), note: String(b.note || "").slice(0, 60) }) });
       return json(await r.json());
     }
     if (url.pathname === "/api/codes/revoke" && req.method === "POST") {
-      if (!adminOk(req, env)) return json({ ok: false }, 404);
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
       let b = {}; try { b = await req.json(); } catch {}
       const r = await queue(env).fetch("https://q/code?c=" + encodeURIComponent(normCode(b.code)), { method: "DELETE" });
       return json(await r.json());
