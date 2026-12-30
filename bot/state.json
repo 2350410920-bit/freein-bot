@@ -2,6 +2,58 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9soo36dpx",
+      "at": "2026-12-30T07:10:21.378Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ทดสอบมือถือจริง ทำตามนี้: 1) phone_start 2) phone_state ดูหน้าจอ 3) แตะไอคอน Settings ตามพิกัดที่เห็น 4) phone_state อีกครั้งเพื่อดูว่าหน้าจอเปลี่ยนเป็นอะไร 5) phone_screenshot 6) phone_stop แล้วรายงานสั้นๆ: id เครื่อง, หน้าจอก่อน/หลังแตะ, นาทีที่ใช้ และโควต้าคงเหลือ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "phone_start",
+          "arg": "",
+          "result": "เปิดมือถือแล้ว (3ee5d467-bf3b-4acb-9ae3-35f3751625e2) ใช้เวลา 11 วิ\nโควต้าเดือน 2026-12: ใช้ไป 0 นาที เหลือ 60 นาที",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2424 · com.android.mxLauncher3\n1. \"Apps list\" @540,2024 [แตะได้]\n2. \"Folder: System Tools\" @162,258 [แตะได้]\n3. \"System Tools\" @162,366\n4. \"Chrome\" @414,258 [แตะได้]\n5. \"Settings\" @162,2194 [แตะได้]\n6. \"Play Store\" @414,2194 [แตะได้]\n7. \"Files\" @666,2194 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_tap",
+          "arg": "tap 162,2194",
+          "result": "แตะที่ 162,2194 แล้ว",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2424 · com.android.settings\n1. (android.widget.LinearLayout) @540,195 [แตะได้]\n2. \"Search Settings\" @384,195\n3. (android.widget.LinearLayout) @540,455 [แตะได้]\n4. \"Google services\" @398,409\n5. \"Sign in to your Google Account\" @462,470\n6. (android.widget.LinearLayout) @540,682 [แตะได้]\n7. \"Network & internet\" @428,657\n8. \"Mobile, Wi‑Fi, hotspot\" @386,718\n9. (android.widget.LinearLayout) @540,909 [แตะได้]\n10. \"Connected devices\" @434,863\n11. \"Bluetooth, pairing\" @354,924\n12. (android.widget.LinearLayout) @540,1136 [แตะได้]\n13. \"Apps\" @271,1111\n14. \"Recent apps, default apps\" @423,1172\n15. (android.widget.LinearLayout) @540,1342 [แตะได้]\n16. \"Notifications\" @360,1317\n17. \"Notification history, conversations\" @488,1378\n18. (android.widget.LinearLayout) @540,1548 [แตะได้]\n19. \"Sound & vibration\" @416,1523\n20. \"Volume, vibration, Do Not Disturb\" @480,1584\n21. (android.widget.LinearLayout) @540,1754 [แตะได้]\n22. \"Display\" @296,1729\n23. \"Dark theme, font size, brightness\" @478,1790\n24. (android.widget.LinearLayout) @540,1981 [แตะได้]\n25. \"Wallpaper\" @329,1935\n26. \"Home, lock screen\" @362,1996\n27. (android.widget.LinearLayout) @540,2208 [แตะได้]\n28. \"Storage\" @301,2183\n29. \"94% used - 7.75 GB free\" @406,2244\n30. (android.widget.LinearLayout) @540,2368 [แตะได้]\n31. \"Battery\" @294,2389\n32. \"63% - 2 min left until full\" @405,2424\n33. (android.widget.LinearLayout) @540,2471 [แตะได้]\n34. \"System\" @297,2492\n35. \"Languages, gestures, time, backup\" @493,2527\n36. (android.widget.LinearLayout) @540,2574 [แตะได้]\n37. \"About phone\" @360,2595\n38. \"Pixel 9\" @265,2630\n39. (android.widget.LinearLayout) @540,2698 [แตะได้]\n40. \"Security & privacy\" @419,2719\n41. \"App security, device lock, permissions\" @521,2754\n42. (android.widget.LinearLayout) @540,2801 [แตะได้]\n43. \"Location\" @313,2822\n44. \"On / 2 apps have access to location\" @502,2857\n45. (android.widget.LinearLayout) @540,2904 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_screenshot",
+          "arg": "",
+          "result": "จับภาพหน้าจอแล้ว (184 KB) ส่งเข้าแชทให้ดู",
+          "ok": true,
+          "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614608074.png"
+        },
+        {
+          "tool": "phone_stop",
+          "arg": "",
+          "result": "ปิดมือถือแล้ว ใช้รอบนี้ 1 นาที · เดือน 2026-12 ใช้ไป 1 เหลือ 59 นาที",
+          "ok": true
+        }
+      ],
+      "answer": "(จบโดยไม่มีคำตอบ)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 36048,
+      "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614608074.png"
+    },
+    {
       "id": "r-my9snv5qa9h",
       "at": "2026-12-30T07:09:13.575Z",
       "bot": "main",
@@ -955,30 +1007,10 @@
       "answer": "เครื่อง: cs-01mb2bm90tzca0eh1qfvay0dz7\nuptime: 2 ชม. 58 นาที, load 7.33 / 6.99 / 4.78",
       "model": "deepseek-v4.1-flash",
       "ms": 2673
-    },
-    {
-      "id": "r-my9ohryy1fy",
-      "at": "2026-12-30T05:12:27.671Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ทดสอบความเร็ว: บอกชื่อเครื่องกับ uptime สั้น ๆ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ hostname; uptime -p; uptime -s",
-          "result": "cs-01mb2bm90tzca0eh1qfvay0dz7\nup 2 hours, 57 minutes\n2026-12-30 02:14:34\n",
-          "ok": true
-        }
-      ],
-      "answer": "เครื่อง: cs-01mb2bm90tzca0eh1qfvay0dz7\nuptime: 2 ชม. 57 นาที (เริ่ม 2026-12-30 02:14:34)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2365
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T07:09:13.575Z",
+  "updated_at": "2026-12-30T07:10:21.378Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1010,10 +1042,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T07:09:13.575Z",
+      "last_run": "2026-12-30T07:10:21.378Z",
       "last_status": "ok",
-      "last_run_id": "r-my9snv5qa9h",
-      "count": 40
+      "last_run_id": "r-my9soo36dpx",
+      "count": 41
     }
   }
 }
