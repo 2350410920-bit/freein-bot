@@ -2,6 +2,68 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9s08wbm3g",
+      "at": "2026-12-30T06:50:59.159Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "งานติดตั้งโค้ดใหม่ path ที่ถูกคือ /teamspace/studios/this_studio/freein-bot ทำตามนี้ด้วย run_shell ทีละขั้น รายงานผลดิบ:\n1) cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o bot/phone.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs && curl -fsS -o bot/agent.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs && curl -fsS -o studio/service.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs && ls -l bot/phone.mjs bot/agent.mjs studio/service.mjs\n2) cd /teamspace/studios/this_studio/freein-bot && node --check bot/phone.mjs && node --check bot/agent.mjs && node --check studio/service.mjs && echo CHECK-OK\n3) ถ้าขึ้น CHECK-OK ให้รันคำสั่งนี้เป็นคำสั่งสุดท้าย (sleep 12; pkill -f 'node",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -ld /teamspace/studios/this_studio/freein-bot 2>&1; echo \"---\"; pwd; echo \"---\"; ls -a",
+          "result": "drwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 05:48 /teamspace/studios/this_studio/freein-bot\n---\n/teamspace/studios/this_studio/freein-bot/bot/work\n---\n.\n..\n.gitkeep\nops-report.txt\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -ld /teamspace 2>&1; echo \"---\"; ls -ld /teamspace/studios 2>&1",
+          "result": "drwxr-xr-x 7 root root 4096 Dec 30 05:44 /teamspace\n---\ndrwxr-xr-x 5 root root 4096 Dec 30 05:44 /teamspace/studios\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o bot/phone.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs && curl -fsS -o bot/agent.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs && curl -fsS -o studio/service.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs && ls -l bot/phone.mjs bot/agent.mjs studio/service.mjs",
+          "result": "curl: (23) Failure writing output to destination",
+          "ok": false
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && ls -la; echo \"---\"; ls -la bot studio 2>&1; echo \"---\"; df -h . | tail -2; echo \"---\"; touch bot/.wtest && echo WRITE-OK && rm -f bot/.wtest",
+          "result": "total 48\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 05:48 .\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 05:48 ..\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 06:50 bot\n-rwxr--r-- 1 nli421013 nli421013  168 Dec 30 05:08 config.json\n-rwxr--r-- 1 nli421013 nli421013 4030 Dec 30 05:15 loadtest.mjs\n-rwxr--r-- 1 nli421013 nli421013 8942 Dec 30 06:50 service.log\n-rwxr--r-- 1 nli421013 nli421013 3507 Dec 30 05:09 service.mjs\n---\nls: cannot access 'studio': No such file or directory\nbot:\ntotal 192\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 06:50 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 ..\n-rwxr--r-- 1 nli421013 nli421013  15191 Dec 30 06:50 agent.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  1  2000 bots\n-rwxr--r-- 1 nli421013 nli421013    214 Dec 30 05:09 bots.json\n-rwxr--r-- 1 nli421013 nli421013   1587 Dec 30 05:09 handoff.mjs\n-rwxr--r-- 1 nli421013 nli421013    554 Dec 30 05:09 memory.json\n-rw-r--r-- 1 nli421013 nli421013  12516 Dec 30 06:50 phone.mjs\n-rwxr--r-- 1 nli421013 nli421013    612 Dec 30 05:09 routines.json\n-rwxr--r-- 1 nli421013 nli421013   1011 Dec 30 05:09 run.mjs\n-rwxr--r-- 1 nli421013 nli421013 107452 Dec 30 06:50 state.json\n-rwxr--r-- 1 nli421013 nli421013   1348 Dec 30 05:09 tick.mjs\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 05:48 work\n---\nFilesystem      Size  Used Avail Use% Mounted on\nlightning       369G   57G  293G  17% /teamspace/studios/this_studio\n---\nWRITE-OK\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && for f in bot/phone.mjs bot/agent.mjs studio/service.mjs; do echo \"== $f\"; curl -fsS -o \"$f\" \"https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/$f\"; echo \"exit=$?\"; done; echo \"---\"; ls -l bot/phone.mjs bot/agent.mjs studio/service.mjs 2>&1",
+          "result": "== bot/phone.mjs\nexit=0\n== bot/agent.mjs\nexit=0\n== studio/service.mjs\nexit=23\n---\nls: cannot access 'studio/service.mjs': No such file or directory\n-rwxr--r-- 1 nli421013 nli421013 15191 Dec 30 06:50 bot/agent.mjs\n-rw-r--r-- 1 nli421013 nli421013 12516 Dec 30 06:50 bot/phone.mjs\n\ncurl: (23) Failure writing output to destination",
+          "ok": false
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -sS -o /dev/null -w \"%{http_code}\\n\" https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs; curl -sS -o /dev/null -w \"%{http_code}\\n\" https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/service.mjs; curl -sS https://api.github.com/repos/2350410920-bit/freein-bot/git/trees/main?recursive=1 | grep -o '\"path\": \"[^\"]*\"' | head -40",
+          "result": "200\n404\n\"path\": \".github\"\n\"path\": \".github/workflows\"\n\"path\": \".github/workflows/bot.yml\"\n\"path\": \".gitignore\"\n\"path\": \"README.md\"\n\"path\": \"bot\"\n\"path\": \"bot/agent.mjs\"\n\"path\": \"bot/bots.json\"\n\"path\": \"bot/bots\"\n\"path\": \"bot/bots/main\"\n\"path\": \"bot/bots/main/instructions.md\"\n\"path\": \"bot/bots/main/memory.json\"\n\"path\": \"bot/bots/ops\"\n\"path\": \"bot/bots/ops/inbox\"\n\"path\": \"bot/bots/ops/inbox/1798606430848-from-main.done.json\"\n\"path\": \"bot/bots/ops/instructions.md\"\n\"path\": \"bot/bots/ops/memory.json\"\n\"path\": \"bot/handoff.mjs\"\n\"path\": \"bot/memory.json\"\n\"path\": \"bot/phone.mjs\"\n\"path\": \"bot/routines.json\"\n\"path\": \"bot/run.mjs\"\n\"path\": \"bot/state.json\"\n\"path\": \"bot/tick.mjs\"\n\"path\": \"bot/work\"\n\"path\": \"bot/work/.gitkeep\"\n\"path\": \"bot/work/bot\"\n\"path\": \"bot/work/bot/work\"\n\"path\": \"bot/work/bot/work/ops-report.txt\"\n\"path\": \"bot/work/ops-report.txt\"\n\"path\": \"studio\"\n\"path\": \"studio/install.sh\"\n\"path\": \"studio/loadtest.mjs\"\n\"path\": \"studio/on_start_block.sh\"\n\"path\": \"studio/service.mjs\"\n\"path\": \"studio/start.sh\"\n\"path\": \"worker\"\n\"path\": \"worker/package.json\"\n\"path\": \"worker/src\"\n\"path\": \"worker/src/app.html\"\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && mkdir -p studio && curl -fsS -o studio/service.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs; echo \"exit=$?\"; ls -l bot/phone.mjs bot/agent.mjs studio/service.mjs",
+          "result": "exit=0\n-rwxr--r-- 1 nli421013 nli421013 15191 Dec 30 06:50 bot/agent.mjs\n-rw-r--r-- 1 nli421013 nli421013 12516 Dec 30 06:50 bot/phone.mjs\n-rw-r--r-- 1 nli421013 nli421013  3872 Dec 30 06:50 studio/service.mjs\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ps -eo pid,etime,args | grep -i \"node\" | grep -v grep; echo \"---\"; tail -5 /teamspace/studios/this_studio/freein-bot/service.log",
+          "result": "    602    01:07:20 /usr/lib/code-server/lib/node /usr/lib/code-server --socket /.sentinels/ide/code-server.sock --socket-mode 600 --app-name Lightning Studio --welcome-text The platform for teams to build AI, without the headaches --disable-telemetry --disable-workspace-trust --disable-getting-started-override --disable-update-check  --auth none /workspaces/lightning.code-workspace\n    683    01:07:19 /usr/lib/code-server/lib/node /usr/lib/code-server/out/node/entry\n   1665    01:06:58 /usr/lib/code-server/lib/node --dns-result-order=ipv4first /usr/lib/code-server/lib/vscode/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=false\n   1705    01:06:57 /usr/lib/code-server/lib/node /usr/lib/code-server/lib/vscode/out/bootstrap-fork --type=ptyHost --logsPath /teamspace/studios/this_studio/.local/share/code-server/logs/20261230T054340\n   1895    01:06:54 /usr/lib/code-server/lib/node /usr/lib/code-server/lib/vscode/extensions/json-language-features/server/dist/node/jsonServerMain --node-ipc --clientProcessId=1665\n  18834    01:02:49 node /teamspace/studios/this_studio/freein-bot/service.mjs\n  22197    01:02:06 /usr/local/bin/Xvnc :1 -PublicIP 127.0.0.1 -drinode /dev/dri/renderD128 -disableBasicAuth -SecurityTypes None -AlwaysShared -http-header Cross-Origin-Embedder-Policy=require-corp -http-header Cross-Origin-Opener-Policy=same-origin -geometry 1024x768 -sslOnly 0 -RectThreads 0 -websocketPort 6901 -interface 0.0.0.0 -Log *:stdout:10\n  22214    01:02:06 node index.js\n---\n2026-12-30T06:40:57.558Z reply {\"ok\":true,\"status\":200,\"ad\":true} 10312ms total\n2026-12-30T06:50:12.363Z update app-1798613412140 from app : งานติดตั้งโค้ดใหม่ ทำตามนี้ทีละขั้นด้วย run_shell แล้วรายงานผลดิบ: 1) cd /teamsp\n2026-12-30T06:50:31.045Z run r-my9rzj0vgmh ok 18682ms\n2026-12-30T06:50:31.316Z reply {\"ok\":true,\"app\":true,\"ad\":true} 18953ms total\n2026-12-30T06:50:45.898Z update app-1798613445035 from app : งานติดตั้งโค้ดใหม่ path ที่ถูกคือ /teamspace/studios/this_studio/freein-bot ทำตา\n",
+          "ok": true
+        }
+      ],
+      "answer": "(จบโดยไม่มีคำตอบ)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 13260
+    },
+    {
       "id": "r-my9rzj0vgmh",
       "at": "2026-12-30T06:50:31.041Z",
       "bot": "main",
@@ -837,58 +899,10 @@
       "answer": "สุขภาพ freein ok: HTTP 200 ตอบใน 0.21s, status=ok, โมเดลหลัก deepseek-v4.1-flash (default) พร้อม auto/unlimited, models_source=gateway ไม่มีอะไรผิดปกติ",
       "model": "deepseek-v4.1-flash",
       "ms": 7688
-    },
-    {
-      "id": "r-my9npm532o8",
-      "at": "2026-12-30T04:50:38.647Z",
-      "trigger": "telegram",
-      "message": "/start",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ cd bot/work && pwd && ls -la",
-          "result": "/bin/sh: 1: cd: can't cd to bot/work",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/health; echo; echo \"exit=$?\"",
-          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\nexit=0\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls -la; ls -la ~ 2>/dev/null | head -30; find / -maxdepth 4 -type d -name work 2>/dev/null | head",
-          "result": "/home/runner/work/freein-bot/freein-bot/bot/work\ntotal 8\ndrwxr-xr-x 2 runner runner 4096 Dec 30 04:50 .\ndrwxr-xr-x 3 runner runner 4096 Dec 30 04:50 ..\n-rw-r--r-- 1 runner runner    0 Dec 30 04:50 .gitkeep\ntotal 60\ndrwxr-x---  11 runner runner 4096 Dec 30 04:50 .\ndrwxr-xr-x+  5 root   root   4096 Dec 14 22:17 ..\n-rw-r--r--   1 runner runner  220 Feb 13  2026 .bash_logout\n-rw-r--r--   1 runner runner   67 Dec 14 21:35 .bash_profile\n-rw-r--r--   1 runner runner 3771 Feb 13  2026 .bashrc\ndrwxr-xr-x   3 runner runner 4096 Dec 14 21:38 .cargo\ndrwxr-xr-x   2 runner runner 4096 Dec 14 21:37 .composer\ndrwxr-xr-x   3 runner runner 4096 Dec 14 21:13 .config\ndrwxr-xr-x   2 runner docker 4096 Dec 14 22:19 .docker\ndrwxr-xr-x   3 runner runner 4096 Dec 14 21:24 .dotnet\nlrwxrwxrwx   1 runner runner   17 Dec 14 21:32 .ghcup -> /usr/local/.ghcup\ndrwxr-xr-x   5 runner runner 4096 Dec 14 21:35 .nvm\n-rw-r--r--   1 runner runner  807 Feb 13  2026 .profile\ndrwxr-xr-x   6 runner runner 4096 Dec 14 21:38 .rustup\ndrwxr-xr-x   4 runner runner 4096 Dec 30 04:50 actions-runner\ndrwxr-xr-x   6 runner runner 4096 Dec 30 04:50 work\n/home/runner/work\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/runner/work/freein-bot/freein-bot && ls -la && git log --oneline -5 2>/dev/null && ls bot",
-          "result": "total 32\ndrwxr-xr-x 6 runner runner 4096 Dec 30 04:50 .\ndrwxr-xr-x 3 runner runner 4096 Dec 30 04:50 ..\ndrwxr-xr-x 7 runner runner 4096 Dec 30 04:50 .git\ndrwxr-xr-x 3 runner runner 4096 Dec 30 04:50 .github\n-rw-r--r-- 1 runner runner   25 Dec 30 04:50 .gitignore\n-rw-r--r-- 1 runner runner 1653 Dec 30 04:50 README.md\ndrwxr-xr-x 3 runner runner 4096 Dec 30 04:50 bot\ndrwxr-xr-x 3 runner runner 4096 Dec 30 04:50 worker\nc84d09c log accepted telegram updates\nagent.mjs\nmemory.json\nroutines.json\nrun.mjs\nstate.json\ntick.mjs\nwork\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/runner/work/freein-bot/freein-bot && cat README.md && echo ---- && cat .github/workflows/*.yml | head -60",
-          "result": "# freein bot\n\nAn agent with its own computer, built on free tiers only: no card, no account.\n\n- **Computer:** an Ubuntu GitHub Actions runner. Shell, filesystem, internet, 6 hours per job.\n- **Filesystem:** `bot/work/`, committed back to this repo, so files are still there on the next run.\n- **Memory:** `bot/memory.json`, written by the bot itself and read at the start of every run.\n- **Log:** `bot/state.json` holds the last 20 runs, each with its steps and their real output.\n- **Approval:** a shell command or a file write can stop the run and wait for a yes. The pending call is\n  stored in `bot/state.json`, and approving it starts the next run from the same place.\n- **Brain:** any OpenAI-compatible endpoint; `https://freein-ai.pages.dev/v1` by default.\n- **UI:** a page served by the `freein-bot-api` Cloudflare Worker: the run log, the composer, the\n  approval button, and the bot's memory.\n\n## A turn\n\n`repository_dispatch` (or a manual run) starts `bot/run.mjs` with a message. The script gives the model\nfour tools (`run_shell`, `write_file`, `read_file`, `remember`), runs the loop, writes `bot/state.json`\nand `bot/memory.json`, and the workflow commits them. The runner is thrown away afterwards; what\nsurvives is what it wrote into `bot/`.\n\n## Run it yourself\n\n```sh\nFREEIN_KEY=fi_... BOT_MESSAGE=\"uname -a แล้วบอกว่าเครื่องเป็นอะไร\" BOT_ALLOW=1 node bot/run.mjs\n```\n\n## What it is not\n\nNot a VM that stays on, and not multi-tenant: GitHub's terms do not allow using Actions as compute for\nother people's work. This is one bot with one computer, which is exactly what it needs to be.\n----\nname: bot\non:\n  repository_dispatch:\n    types: [bot, tick]\n  workflow_dispatch:\n    inputs:\n      message:\n        description: message for the bot\n        required: false\n      allow:\n        description: \"1 = run commands without asking first\"\n        default: \"1\"\n  issues:\n    types: [opened]\npermissions:\n  contents: write\n  issues: write\nconcurrency:\n  group: bot\n  cancel-in-progress: false\njobs:\n  turn:\n    runs-on: ubuntu-latest\n    timeout-minutes: 12\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: \"20\"\n\n      - name: turn from a message\n        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action != 'tick')\n        env:\n          FREEIN_KEY: ${{ github.event.client_payload.key || secrets.FREEIN_KEY }}\n          BOT_MESSAGE: ${{ github.event.client_payload.text || github.event.inputs.message }}\n          BOT_ALLOW: ${{ github.event.client_payload.allow || github.event.inputs.allow }}\n          BOT_APPROVE: ${{ github.event.client_payload.approve }}\n          BOT_TRIGGER_KIND: ${{ github.event.client_payload.kind }}\n        run: node bot/run.mjs\n\n      - name: scheduled tick\n        if: github.event_name == 'schedule' || (github.event_name == 'repository_dispatch' && github.event.action == 'tick')\n        env:\n          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}\n        run: node bot/tick.mjs\n\n      - name: turn from an issue\n        if: github.event_name == 'issues'\n        env:\n          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}\n          BOT_MESSAGE: |\n            มี issue ใหม่ใน repo นี้ เลขที่ #${{ github.event.issue.number }}\n            หัวข้อ: ${{ github.event.issue.title }}\n            เนื้อหา: ${{ github.event.issue.body }}\n          BOT_ALLOW: \"1\"\n          BOT_TRIGGER_KIND: event\n          BOT_TRIGGER_ID: issue\n          BOT_TRIGGER_NOTE: \"This run was started by an event, someone opened a GitHub issue in this repo. Nobody asked in the chat.\"\n        run: node bot/run.mjs\n\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/runner/work/freein-bot/freein-bot/bot && cat memory.json && echo ---- && cat routines.json && echo ---- && cat state.json",
-          "result": "[\n  {\n    \"at\": \"2026-12-30T03:38:16.578Z\",\n    \"fact\": \"โปรเจกต์นี้ชื่อ freein bot และคอมของมันคือ GitHub Actions runner ไม่ใช่ VPS\"\n  },\n  {\n    \"at\": \"2026-12-30T03:38:16.579Z\",\n    \"fact\": \"เจ้าของโปรเจกต์ freein bot คือ Ash\"\n  },\n  {\n    \"at\": \"2026-12-30T04:41:00.794Z\",\n    \"fact\": \"freein health endpoint: https://freein-ai.pages.dev/health คืน JSON status/model/models; โมเดล default คือ deepseek-v4.1-flash\"\n  }\n]\n----\n[\n  {\n    \"id\": \"health-watch\",\n    \"name\": \"เฝ้า health ของ freein\",\n    \"every_minutes\": 10,\n    \"allow\": true,\n    \"prompt\": \"งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว\"\n  }\n]\n----\n{\n  \"bot\": \"freein-bot\",\n  \"runs\": [\n    {\n      \"id\": \"r-my9nil4wxqn\",\n      \"at\": \"2026-12-30T04:45:08.594Z\",\n      \"trigger\": \"manual\",\n      \"message\": \"บอกชื่อเครื่องกับ kernel ของคุณ แล้วตอบสั้น ๆ\",\n      \"status\": \"ok\",\n      \"steps\": [\n        {\n          \"tool\": \"run_shell\",\n          \"arg\": \"$ uname -s -n -r -m; echo ---; hostname; cat /etc/os-release | head -3; nproc\",\n          \"result\": \"Linux runnervmee2he 7.0.0-1024-azure x86_64\\n---\\nrunnervmee2he\\nPRETTY_NAME=\\\"Ubuntu 26.04.1 LTS\\\"\\nNAME=\\\"Ubuntu\\\"\\nVERSION_ID=\\\"26.04\\\"\\n4\\n\",\n          \"ok\": true\n        }\n      ],\n      \"answer\": \"ชื่อเครื่อง: runnervmee2he\\nKernel: Linux 7.0.0-1024-azure (x86_64)\\nOS: Ubuntu 26.04.1 LTS, 4 cores\",\n      \"model\": \"deepseek-v4.1-flash\",\n      \"ms\": 5106\n    },\n    {\n      \"id\": \"r-my9ndbigx3w\",\n      \"at\": \"2026-12-30T04:41:04.220Z\",\n      \"trigger\": \"schedule\",\n      \"routine\": \"health-watch\",\n      \"message\": \"งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วสรุป 1-2 บรรทัดว่า ok ไหม โมเดลหลักคืออะไร ถ้าไม่ ok ให้บอกว่าอะไรผิด\",\n      \"status\": \"ok\",\n      \"steps\": [\n        {\n          \"tool\": \"run_shell\",\n          \"arg\": \"$ curl -s -w \\\"\\\\nHTTP:%{http_code} TIME:%{time_total}\\\\n\\\" https://freein-ai.pages.dev/health\",\n          \"result\": \"{\\\"service\\\":\\\"freein\\\",\\\"status\\\":\\\"ok\\\",\\\"model\\\":\\\"deepseek-v4.1-flash\\\",\\\"models\\\":[{\\\"id\\\":\\\"deepseek-v4.1-flash\\\",\\\"label\\\":\\\"DeepSeek V4.1 Flash\\\",\\\"default\\\":true},{\\\"id\\\":\\\"deepseek-v4.1-flash-1214\\\",\\\"label\\\":\\\"DeepSeek V4.1 Flash 1214\\\",\\\"default\\\":false},{\\\"id\\\":\\\"gpt-6.2-sol\\\",\\\"label\\\":\\\"GPT 6.2 Sol\\\",\\\"default\\\":false},{\\\"id\\\":\\\"gpt-6.1-sol\\\",\\\"label\\\":\\\"GPT 6.1 Sol\\\",\\\"default\\\":false},{\\\"id\\\":\\\"gpt-6.1-terra\\\",\\\"label\\\":\\\"GPT 6.1 Terra\\\",\\\"default\\\":false},{\\\"id\\\":\\\"gpt-6-luna\\\",\\\"label\\\":\\\"GPT 6 Luna\\\",\\\"default\\\":false},{\\\"id\\\":\\\"auto\\\",\\\"label\\\":\\\"auto\\\",\\\"default\\\":false},{\\\"id\\\":\\\"unlimited\\\",\\\"label\\\":\\\"unlimited\\\",\\\"default\\\":false}],\\\"daily_token_cap\\\":null,\\\"limits\\\":{\\\"dsh\\\":{\\\"requests\\\":1200,\\\"window_seconds\\\":3600,\\\"scope\\\":\\\"per IP address\\\",\\\"key_required\\\":false},\\\"key\\\":{\\\"requests\\\":1200,\\\"window_seconds\\\":3600,\\\"scope\\\":\\\"per key\\\",\\\"key_required\\\":true,\\\"mint\\\":\\\"/v1/keys\\\"}},\\\"auth\\\":\\\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\\\",\\\"client\\\":{\\\"header\\\":\\\"x-freein-sponsor\\\",\\\"value\\\":\\\"client\\\",\\\"only\\\":\\\"the freein plugin for DeepSeek Harness (dsh)\\\"},\\\"sessions\\\":{\\\"endpoint\\\":\\\"/v1/session\\\",\\\"ttl_seconds\\\":3600,\\\"ttl_max_seconds\\\":2592000,\\\"refresh\\\":\\\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\\\",\\\"legacy_client_header\\\":false},\\\"sponsor_mode\\\":\\\"slot\\\",\\\"endpoints\\\":[\\\"/v1/models\\\",\\\"/v1/session\\\",\\\"/v1/sponsor\\\",\\\"/v1/sponsor/requests\\\",\\\"/v1/keys\\\",\\\"/v1/chat/completions\\\",\\\"/v1/messages\\\",\\\"/v1/messages/count_tokens\\\",\\\"/v1/responses\\\"]}\\nHTTP:200 TIME:0.201405\\n\",\n          \"ok\": true\n        },\n        {\n          \"tool\": \"remember\",\n          \"arg\": \"freein health endpoint: https://freein-ai.pages.dev/health คืน JSON status/model/models; โมเดล default คือ deepseek-v4.1-flash\",\n          \"result\": \"จำไว้: freein health endpoint: h\n… (ตัด 11235 ตัวอักษร)",
-          "ok": true
-        }
-      ],
-      "answer": "บอทตื่นแล้วครับ Ash งาน /start เลยเช็คของจริงให้:\n\nเครื่อง: GitHub Actions runner runnervmee2he, Ubuntu 26.04.1 LTS, x86_64, 4 cores\nโฟลเดอร์งาน: bot/work ว่างอยู่ (มีแค่ .gitkeep) พร้อมเขียนไฟล์\nhealth: https://freein-ai.pages.dev/health ตอบ HTTP 200, status ok, โมเดลหลัก deepseek-v4.1-flash\nโน้ต: รอบนี้ /health บอก models_source = gateway และลิสต์โมเดลเหลือ auto, unlimited, deepseek-v4.1-flash (รอบก่อนมี gpt-6.x กับ deepseek-v4.1-flash-1214 ด้วย) แปลว่า gateway เพิ่งสลับชุดโมเดล ไม่ใช่ระบบล่ม\nงานตั้งเวลา: มี routine health-watch ทุก 10 นาที ยังทำงานปกติ (รอบล่าสุด status ok)\n\nจะให้ทำอะไรต่อ บอกมาได้เลยครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 7264
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:50:31.041Z",
+  "updated_at": "2026-12-30T06:50:59.159Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -920,10 +934,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:50:31.041Z",
+      "last_run": "2026-12-30T06:50:59.159Z",
       "last_status": "ok",
-      "last_run_id": "r-my9rzj0vgmh",
-      "count": 32
+      "last_run_id": "r-my9s08wbm3g",
+      "count": 33
     }
   }
 }
