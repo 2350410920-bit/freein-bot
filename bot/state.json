@@ -2,30 +2,321 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-my9swkgtx3y",
-      "at": "2026-12-30T07:15:58.194Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "id": "r-my9t2z0jhu4",
+      "at": "2026-12-30T07:21:45.600Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ทดสอบภาพหน้าจอ: phone_start, phone_state, แตะ Settings, phone_screenshot, phone_stop รายงานสั้นๆ ว่านาทีที่ใช้เท่าไร เหลือเท่าไร",
       "status": "ok",
       "steps": [
         {
-          "tool": "run_shell",
-          "arg": "$ curl -s -o /tmp/health.json -w \"HTTP:%{http_code} TIME:%{time_total}\\n\" https://freein-ai.pages.dev/health; echo \"---\"; cat /tmp/health.json; echo",
-          "result": "HTTP:200 TIME:0.277398\n---\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n",
+          "tool": "phone_start",
+          "arg": "",
+          "result": "เปิดมือถือแล้ว (f1d414af-0b14-4071-8091-0b7fbe248801) ใช้เวลา 11 วิ\nโควต้าเดือน 2026-12: ใช้ไป 3 นาที เหลือ 57 นาที",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2400 · com.android.mxLauncher3\n1. \"Apps list\" @540,2004 [แตะได้]\n2. \"Folder: System Tools\" @162,256 [แตะได้]\n3. \"System Tools\" @162,363\n4. \"Chrome\" @414,256 [แตะได้]\n5. \"Settings\" @162,2174 [แตะได้]\n6. \"Play Store\" @414,2174 [แตะได้]\n7. \"Files\" @666,2174 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_tap",
+          "arg": "tap 162,2174",
+          "result": "แตะที่ 162,2174 แล้ว",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2400 · com.android.settings\n1. (android.widget.LinearLayout) @540,195 [แตะได้]\n2. \"Search Settings\" @384,195\n3. (android.widget.LinearLayout) @540,455 [แตะได้]\n4. \"Google services\" @398,409\n5. \"Sign in to your Google Account\" @462,470\n6. (android.widget.LinearLayout) @540,682 [แตะได้]\n7. \"Network & internet\" @428,657\n8. \"Mobile, Wi‑Fi, hotspot\" @386,718\n9. (android.widget.LinearLayout) @540,909 [แตะได้]\n10. \"Connected devices\" @434,863\n11. \"Bluetooth, pairing\" @354,924\n12. (android.widget.LinearLayout) @540,1136 [แตะได้]\n13. \"Apps\" @271,1111\n14. \"Recent apps, default apps\" @423,1172\n15. (android.widget.LinearLayout) @540,1342 [แตะได้]\n16. \"Notifications\" @360,1317\n17. \"Notification history, conversations\" @488,1378\n18. (android.widget.LinearLayout) @540,1548 [แตะได้]\n19. \"Sound & vibration\" @416,1523\n20. \"Volume, vibration, Do Not Disturb\" @480,1584\n21. (android.widget.LinearLayout) @540,1754 [แตะได้]\n22. \"Display\" @296,1729\n23. \"Dark theme, font size, brightness\" @478,1790\n24. (android.widget.LinearLayout) @540,1981 [แตะได้]\n25. \"Wallpaper\" @329,1935\n26. \"Home, lock screen\" @362,1996\n27. (android.widget.LinearLayout) @540,2208 [แตะได้]\n28. \"Storage\" @301,2183\n29. \"94% used - 7.77 GB free\" @406,2244\n30. (android.widget.LinearLayout) @540,2356 [แตะได้]\n31. \"Battery\" @294,2377\n32. \"66% - Until 03:30\" @347,2412\n33. (android.widget.LinearLayout) @540,2459 [แตะได้]\n34. \"System\" @297,2480\n35. \"Languages, gestures, time, backup\" @493,2515\n36. (android.widget.LinearLayout) @540,2562 [แตะได้]\n37. \"About phone\" @360,2583\n38. \"Pixel 8\" @265,2618\n39. (android.widget.LinearLayout) @540,2686 [แตะได้]\n40. \"Security & privacy\" @419,2707\n41. \"App security, device lock, permissions\" @521,2742\n42. (android.widget.LinearLayout) @540,2789 [แตะได้]\n43. \"Location\" @313,2810\n44. \"On / 2 apps have access to location\" @502,2845\n45. (android.widget.LinearLayout) @540,2892 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_screenshot",
+          "arg": "",
+          "result": "จับภาพหน้าจอแล้ว (181 KB) ส่งเข้าแชทให้ดู",
+          "ok": true,
+          "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615288165.png"
+        },
+        {
+          "tool": "phone_stop",
+          "arg": "",
+          "result": "ปิดมือถือแล้ว ใช้รอบนี้ 1 นาที · เดือน 2026-12 ใช้ไป 4 เหลือ 56 นาที",
           "ok": true
         },
         {
           "tool": "run_shell",
-          "arg": "$ cd bot/work 2>/dev/null || mkdir -p bot/work && cd bot/work; printf '%s HTTP 200 ok model=deepseek-v4.1-flash (default, source=gateway) latency=0.28s\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" >> ops-report.txt; tail -5 ops-report.txt",
-          "result": "2026-12-30T07:15:57Z HTTP 200 ok model=deepseek-v4.1-flash (default, source=gateway) latency=0.28s\n",
+          "arg": "$ cat bot/phone.json 2>/dev/null || cat phone.json 2>/dev/null; ls",
+          "result": "ops-report.txt\nphone-1798614608074.png\nphone-1798614837354.png\nphone-1798615028546.png\nphone-1798615288165.png\n",
           "ok": true
         }
       ],
-      "answer": "freein ปกติ: HTTP 200, status ok, ตอบใน 0.28s\nโมเดลหลักคือ deepseek-v4.1-flash (default จาก gateway) ไม่มีอะไรผิดปกติ บันทึกลง bot/work/ops-report.txt แล้ว",
+      "answer": "ทดสอบครบทุกขั้นแล้วครับ\n\n- phone_start: เปิดเครื่อง Pixel 8 สำเร็จ (~11 วิ) ใช้ 1 นาที\n- phone_state: เห็น launcher com.android.mxLauncher3 มีไอคอน Settings\n- แตะ Settings ที่ 162,2174 → เข้าหน้า com.android.settings ได้ (เห็น Network, Display, Battery 66%, Storage 94% used)\n- phone_screenshot: ส่งภาพเข้าแชทแล้ว\n- phone_stop: ปิดเครื่องแล้ว\n\nนาทีที่ใช้รอบนี้: 1 นาที\nโควต้าเดือน 2026-12: ใช้ไป 4 เหลือ 56 นาที",
       "model": "deepseek-v4.1-flash",
-      "ms": 4309
+      "ms": 52925,
+      "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615288165.png"
+    },
+    {
+      "id": "r-my9t282xw9d",
+      "at": "2026-12-30T07:20:21.159Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "รันคำสั่งนี้เป็นคำสั่งสุดท้าย ตอบแค่ KILL-SCHEDULED แล้วจบ turn:\nprintf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
+          "result": "KILL-SCHEDULED\n",
+          "ok": true
+        }
+      ],
+      "answer": "KILL-SCHEDULED",
+      "model": "deepseek-v4.1-flash",
+      "ms": 3390
+    },
+    {
+      "id": "r-my9t1lp06jl",
+      "at": "2026-12-30T07:19:49.649Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ping ตอบสั้นๆ ว่า alive",
+      "status": "ok",
+      "steps": [],
+      "answer": "alive ครับนาย",
+      "model": "deepseek-v4.1-flash",
+      "ms": 893
+    },
+    {
+      "id": "r-my9t0itg4lm",
+      "at": "2026-12-30T07:19:02.984Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "โหลด service.mjs ใหม่แบบ foreground (ห้ามใส่ & ต่อท้าย) รันคำสั่งเดียวนี้ด้วย run_shell แล้วรายงานผลดิบ:\ncd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798615137' && node --check service.mjs && echo CHECK-OK && grep -c 'let run = null' service.mjs && ls -l service.mjs",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798615137' && node --check service.mjs && echo CHECK-OK && grep -c 'let run = null' service.mjs && ls -l service.mjs",
+          "result": "CHECK-OK\n1\n-rwxr--r-- 1 nli421013 nli421013 4288 Dec 30 07:19 service.mjs\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ pgrep -af 'node service.mjs' | head -5",
+          "result": "44757 /bin/sh -c pgrep -af 'node service.mjs' | head -5\n",
+          "ok": true
+        }
+      ],
+      "answer": "คำสั่งรันแบบ foreground จบแล้ว ไม่มี & ต่อท้าย ผลดิบ:\n\nCHECK-OK\n1\n-rwxr--r-- 1 nli421013 nli421013 4288 Dec 30 07:19 service.mjs\n\nแปลว่า ดาวน์โหลดทับไฟล์เดิมสำเร็จ (4288 bytes), syntax ผ่าน, เจอ 'let run = null' 1 ที่\n\nข้อสังเกต: คำสั่งนี้แค่โหลดไฟล์กับตรวจ syntax ไม่ได้สตาร์ท service และตอนนี้ไม่มี process `node service.mjs` รันอยู่บนเครื่องเลย (pgrep เจอแค่ตัว pgrep เอง) ถ้าอยากให้ service ขึ้นจริงต้องสั่งรันแยก บอกได้เลย",
+      "model": "deepseek-v4.1-flash",
+      "ms": 4612
+    },
+    {
+      "id": "r-my9szpwe106",
+      "at": "2026-12-30T07:18:24.124Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "อ่านอย่างเดียว รันด้วย run_shell: tail -8 /tmp/freein-bot.log",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ tail -8 /tmp/freein-bot.log",
+          "result": "2026-12-30T07:15:33.581Z update app-1798614932812 from app : โหลด service.mjs ใหม่ (แก้บั๊กให้ภาพส่งได้) แล้วรีสตาร์ท รันคำสั่งเดียวนี้:\ncd /\n2026-12-30T07:15:46.254Z run r-my9sw4u7ftb ok 12673ms\n2026-12-30T07:15:46.516Z loop error run is not defined\n2026-12-30T07:16:42.207Z update app-1798615001712 from app : ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, phone_screenshot, ph\n2026-12-30T07:17:23.470Z run r-my9sxlrp0us ok 41263ms\n2026-12-30T07:17:23.759Z loop error run is not defined\n2026-12-30T07:18:20.892Z update app-1798615100628 from app : อ่านอย่างเดียว รันด้วย run_shell: tail -8 /tmp/freein-bot.log\n",
+          "ok": true
+        }
+      ],
+      "answer": "อ่านแล้ว 8 บรรทัดท้ายของ /tmp/freein-bot.log:\n\n07:15:33 update app-... : โหลด service.mjs ใหม่ (แก้บั๊กให้ภาพส่งได้) แล้วรีสตาร์ท\n07:15:46 run r-my9sw4u7ftb ok 12673ms\n07:15:46 loop error run is not defined\n07:16:42 update app-... : ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, screenshot\n07:17:23 run r-my9sxlrp0us ok 41263ms\n07:17:23 loop error run is not defined\n07:18:20 update app-... : คำขอปัจจุบัน (อ่านอย่างเดียว tail log)\n\nจุดที่น่าสังเกต: หลังทุก run ที่ ok จะมี \"loop error run is not defined\" ตามมาทุกครั้ง แปลว่าในโค้ด loop เรียกฟังก์ชัน run ที่ไม่มีนิยาม (น่าจะชื่ออื่นหรือไม่ได้ประกาศ) — ยังไม่ได้แก้ เพราะรอบนี้สั่งอ่านอย่างเดียว ถ้าจะให้ ops ไล่แก้บอกได้ครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 3230
+    },
+    {
+      "id": "r-my9sxlrp0us",
+      "at": "2026-12-30T07:17:23.464Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, phone_screenshot, phone_stop แล้วรายงานสั้นๆ ว่าใช้กี่นาที เหลือกี่นาที",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "phone_start",
+          "arg": "",
+          "result": "เปิดมือถือแล้ว (024b5dd4-e735-497f-ab26-7a4fdb9a170c) ใช้เวลา 11 วิ\nโควต้าเดือน 2026-12: ใช้ไป 2 นาที เหลือ 58 นาที",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2400 · com.android.mxLauncher3\n1. \"Apps list\" @540,2004 [แตะได้]\n2. \"Folder: System Tools\" @162,256 [แตะได้]\n3. \"System Tools\" @162,363\n4. \"Chrome\" @414,256 [แตะได้]\n5. \"Settings\" @162,2174 [แตะได้]\n6. \"Play Store\" @414,2174 [แตะได้]\n7. \"Files\" @666,2174 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_tap",
+          "arg": "tap 162,2174",
+          "result": "แตะที่ 162,2174 แล้ว",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2400 · com.android.settings\n1. (android.widget.LinearLayout) @540,195 [แตะได้]\n2. \"Search Settings\" @384,195\n3. (android.widget.LinearLayout) @540,455 [แตะได้]\n4. \"Google services\" @398,409\n5. \"Sign in to your Google Account\" @462,470\n6. (android.widget.LinearLayout) @540,682 [แตะได้]\n7. \"Network & internet\" @428,657\n8. \"Mobile, Wi‑Fi, hotspot\" @386,718\n9. (android.widget.LinearLayout) @540,909 [แตะได้]\n10. \"Connected devices\" @434,863\n11. \"Bluetooth, pairing\" @354,924\n12. (android.widget.LinearLayout) @540,1136 [แตะได้]\n13. \"Apps\" @271,1111\n14. \"Recent apps, default apps\" @423,1172\n15. (android.widget.LinearLayout) @540,1342 [แตะได้]\n16. \"Notifications\" @360,1317\n17. \"Notification history, conversations\" @488,1378\n18. (android.widget.LinearLayout) @540,1548 [แตะได้]\n19. \"Sound & vibration\" @416,1523\n20. \"Volume, vibration, Do Not Disturb\" @480,1584\n21. (android.widget.LinearLayout) @540,1754 [แตะได้]\n22. \"Display\" @296,1729\n23. \"Dark theme, font size, brightness\" @478,1790\n24. (android.widget.LinearLayout) @540,1981 [แตะได้]\n25. \"Wallpaper\" @329,1935\n26. \"Home, lock screen\" @362,1996\n27. (android.widget.LinearLayout) @540,2208 [แตะได้]\n28. \"Storage\" @301,2183\n29. \"94% used - 7.76 GB free\" @406,2244\n30. (android.widget.LinearLayout) @540,2356 [แตะได้]\n31. \"Battery\" @294,2377\n32. \"19% - 2 min left until full\" @405,2412\n33. (android.widget.LinearLayout) @540,2459 [แตะได้]\n34. \"System\" @297,2480\n35. \"Languages, gestures, time, backup\" @493,2515\n36. (android.widget.LinearLayout) @540,2562 [แตะได้]\n37. \"About phone\" @360,2583\n38. \"Pixel 8\" @265,2618\n39. (android.widget.LinearLayout) @540,2686 [แตะได้]\n40. \"Security & privacy\" @419,2707\n41. \"App security, device lock, permissions\" @521,2742\n42. (android.widget.LinearLayout) @540,2789 [แตะได้]\n43. \"Location\" @313,2810\n44. \"On / 2 apps have access to location\" @502,2845\n45. (android.widget.LinearLayout) @540,2892 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_screenshot",
+          "arg": "",
+          "result": "จับภาพหน้าจอแล้ว (183 KB) ส่งเข้าแชทให้ดู",
+          "ok": true,
+          "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615028546.png"
+        },
+        {
+          "tool": "phone_stop",
+          "arg": "",
+          "result": "ปิดมือถือแล้ว ใช้รอบนี้ 1 นาที · เดือน 2026-12 ใช้ไป 3 เหลือ 57 นาที",
+          "ok": true
+        }
+      ],
+      "answer": "ทดสอบเรียบร้อยครับ\n\n- phone_start: เปิดเครื่องได้ใน 11 วิ (Pixel 8, com.android.mxLauncher3)\n- phone_state: อ่านจอได้ เห็นไอคอน Settings @162,2174\n- แตะ Settings: เข้าหน้า com.android.settings ได้จริง มี Network, Display, About phone (Pixel 8), Battery 19%\n- phone_screenshot: จับภาพส่งเข้าแชทแล้ว (183 KB)\n- phone_stop: ปิดเครื่องแล้ว\n\nนาทีที่ใช้: รอบนี้ 1 นาที\nโควต้าเดือน 2026-12: ใช้ไป 3 นาที เหลือ 57 นาที\n\nหมายเหตุ: ก่อนเริ่มรอบนี้ใช้ไป 2 นาทีแล้ว (จากการทดสอบครั้งก่อน)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 41235,
+      "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615028546.png"
+    },
+    {
+      "id": "r-my9sw4u7ftb",
+      "at": "2026-12-30T07:15:46.248Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "โหลด service.mjs ใหม่ (แก้บั๊กให้ภาพส่งได้) แล้วรีสตาร์ท รันคำสั่งเดียวนี้:\ncd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798614932' && node --check service.mjs && echo CHECK-OK && grep -c 'let run = null' service.mjs && printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh && chmod +x /tmp/k.sh && setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo DONE-RESTART-SCHEDULED\nหลังคำสั่งนี้ตอบแค่ DONE แล้วจบ turn ทันที",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798614932' && node --check service.mjs && echo CHECK-OK && grep -c 'let run = null' service.mjs && printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh && chmod +x /tmp/k.sh && setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo DONE-RESTART-SCHEDULED",
+          "result": "DONE-RESTART-SCHEDULED\nCHECK-OK\n0\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -l /tmp/k.sh 2>&1; pgrep -af 'node service.mjs' | head",
+          "result": "-rwxr-xr-x 1 nli421013 nli421013 41 Dec 30 07:12 /tmp/k.sh\n44119 /bin/sh -c ls -l /tmp/k.sh 2>&1; pgrep -af 'node service.mjs' | head\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ date; cat /tmp/k.sh; ls -l /teamspace/studios/this_studio/freein-bot/service.log; tail -5 /teamspace/studios/this_studio/freein-bot/service.log; curl -fsS -m 8 https://freein-ai.pages.dev/health",
+          "result": "Wed Dec 30 07:15:38 UTC 2026\n#!/bin/sh\nsleep 6\npkill -f 'service.mjs'\n-rwxr--r-- 1 nli421013 nli421013 11324 Dec 30 06:58 /teamspace/studios/this_studio/freein-bot/service.log\n2026-12-30T06:57:44.581Z reply {\"ok\":true,\"app\":true,\"ad\":true} 2962ms total\n2026-12-30T06:58:21.762Z update app-1798613901257 from app : รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว ไม่ต้องแก้อะไร):\nprintf '%s\\n' '#!/bi\n2026-12-30T06:58:28.847Z run r-my9sa0n76l4 ok 7085ms\n2026-12-30T06:58:29.110Z reply {\"ok\":true,\"app\":true,\"ad\":true} 7348ms total\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && ls -l service.mjs && grep -n 'let run' service.mjs | head; grep -n 'image' service.mjs | head -5; pgrep -af 'service.mjs'",
+          "result": "-rwxr--r-- 1 nli421013 nli421013 4276 Dec 30 07:15 service.mjs\n87:let running = true;\n43449 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n44144 /bin/sh -c cd /teamspace/studios/this_studio/freein-bot && ls -l service.mjs && grep -n 'let run' service.mjs | head; grep -n 'image' service.mjs | head -5; pgrep -af 'service.mjs'\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ps -o pid,lstart,cmd -p 43449; grep -c 'let run = null' /teamspace/studios/this_studio/freein-bot/service.mjs; echo \"grep exit=$?\"",
+          "result": "    PID                  STARTED CMD\n  43449 Wed Dec 30 07:12:27 2026 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n0\ngrep exit=1\n",
+          "ok": true
+        }
+      ],
+      "answer": "ไม่ได้ DONE ครับ — คำสั่งหยุดกลางทาง\n\n- โหลด service.mjs ใหม่สำเร็จ (07:15, 4276 ไบต์) และ node --check ผ่าน (CHECK-OK)\n- grep -c 'let run = null' ได้ 0 (exit 1) เพราะไฟล์ใหม่ไม่มีบรรทัดนั้น มีแต่ `let running = true;` บรรทัด 87 ทำให้ && ที่เหลือไม่รัน: ไม่มีการเขียน /tmp/k.sh และไม่ได้ตั้งรีสตาร์ท\n- service ยังรันโค้ดเก่าอยู่ pid 43449 เริ่ม 07:12:27 → โค้ดใหม่ยังไม่ถูกใช้\n\nถ้าอยากให้รีสตาร์ทจริง บอกได้เลยครับ จะ kill 43449 แล้วสตาร์ทใหม่ทันที (หรือถ้าให้ผมทำเลยก็ได้)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 12617
+    },
+    {
+      "id": "r-my9stjq7xtk",
+      "at": "2026-12-30T07:14:13.928Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ทดสอบมือถือจริง รอบสุดท้าย: 1) phone_start 2) phone_state 3) แตะไอคอน Settings 4) phone_state ดูว่าเข้าหน้า Settings แล้วจริงไหม 5) phone_screenshot 6) phone_stop แล้วรายงานสั้นๆ: id เครื่อง, ก่อน/หลังแตะเป็นแอปอะไร, นาทีที่ใช้, โควต้าคงเหลือ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "phone_start",
+          "arg": "",
+          "result": "เปิดมือถือแล้ว (21df3296-f493-4f7b-8e4e-587bd139a58e) ใช้เวลา 11 วิ\nโควต้าเดือน 2026-12: ใช้ไป 1 นาที เหลือ 59 นาที",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2400 · com.android.mxLauncher3\n1. \"Apps list\" @540,2004 [แตะได้]\n2. \"Folder: System Tools\" @162,256 [แตะได้]\n3. \"System Tools\" @162,363\n4. \"Chrome\" @414,256 [แตะได้]\n5. \"Settings\" @162,2174 [แตะได้]\n6. \"Play Store\" @414,2174 [แตะได้]\n7. \"Files\" @666,2174 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_tap",
+          "arg": "tap 162,2174",
+          "result": "แตะที่ 162,2174 แล้ว",
+          "ok": true
+        },
+        {
+          "tool": "phone_state",
+          "arg": "",
+          "result": "จอ 1080x2400 · com.android.settings\n1. (android.widget.LinearLayout) @540,195 [แตะได้]\n2. \"Search Settings\" @384,195\n3. (android.widget.LinearLayout) @540,455 [แตะได้]\n4. \"Google services\" @398,409\n5. \"Sign in to your Google Account\" @462,470\n6. (android.widget.LinearLayout) @540,682 [แตะได้]\n7. \"Network & internet\" @428,657\n8. \"Mobile, Wi‑Fi, hotspot\" @386,718\n9. (android.widget.LinearLayout) @540,909 [แตะได้]\n10. \"Connected devices\" @434,863\n11. \"Bluetooth, pairing\" @354,924\n12. (android.widget.LinearLayout) @540,1136 [แตะได้]\n13. \"Apps\" @271,1111\n14. \"Recent apps, default apps\" @423,1172\n15. (android.widget.LinearLayout) @540,1342 [แตะได้]\n16. \"Notifications\" @360,1317\n17. \"Notification history, conversations\" @488,1378\n18. (android.widget.LinearLayout) @540,1548 [แตะได้]\n19. \"Sound & vibration\" @416,1523\n20. \"Volume, vibration, Do Not Disturb\" @480,1584\n21. (android.widget.LinearLayout) @540,1754 [แตะได้]\n22. \"Display\" @296,1729\n23. \"Dark theme, font size, brightness\" @478,1790\n24. (android.widget.LinearLayout) @540,1981 [แตะได้]\n25. \"Wallpaper\" @329,1935\n26. \"Home, lock screen\" @362,1996\n27. (android.widget.LinearLayout) @540,2208 [แตะได้]\n28. \"Storage\" @301,2183\n29. \"94% used - 7.76 GB free\" @406,2244\n30. (android.widget.LinearLayout) @540,2356 [แตะได้]\n31. \"Battery\" @294,2377\n32. \"25% - 2 min left until full\" @405,2412\n33. (android.widget.LinearLayout) @540,2459 [แตะได้]\n34. \"System\" @297,2480\n35. \"Languages, gestures, time, backup\" @493,2515\n36. (android.widget.LinearLayout) @540,2562 [แตะได้]\n37. \"About phone\" @360,2583\n38. \"Pixel 8\" @265,2618\n39. (android.widget.LinearLayout) @540,2686 [แตะได้]\n40. \"Security & privacy\" @419,2707\n41. \"App security, device lock, permissions\" @521,2742\n42. (android.widget.LinearLayout) @540,2789 [แตะได้]\n43. \"Location\" @313,2810\n44. \"On / 2 apps have access to location\" @502,2845\n45. (android.widget.LinearLayout) @540,2892 [แตะได้]",
+          "ok": true
+        },
+        {
+          "tool": "phone_screenshot",
+          "arg": "",
+          "result": "จับภาพหน้าจอแล้ว (183 KB) ส่งเข้าแชทให้ดู",
+          "ok": true,
+          "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614837354.png"
+        },
+        {
+          "tool": "phone_stop",
+          "arg": "",
+          "result": "ปิดมือถือแล้ว ใช้รอบนี้ 1 นาที · เดือน 2026-12 ใช้ไป 2 เหลือ 58 นาที",
+          "ok": true
+        },
+        {
+          "tool": "remember",
+          "arg": "ทดสอบ 2026-12: phone_start ของ freein-bot ใช้งานได้จริงแล้ว (id เครื่อง 21df3296-f493-4f7b-8e4e-587bd139a58e, Android launcher com.android.mxLauncher3, เป็น Pixel 8) แตะไอคอน Settings ที่ 162,2174 แล้วเข้าหน้า com.android.settings สำเร็จ แต่ละรอบใช้ ~1 นาที โควต้าเดือน 60 นาที",
+          "result": "จำไว้ (เฉพาะ main): ทดสอบ 2026-12: phone_start ของ freein-bot ใช้งานได้จริงแล้ว (id เครื่อง 21df3296-f493-4f7b-8e4e-587bd139a58e, Android launcher com.android.mxLauncher3, เป็น Pixel 8) แตะไอคอน Settings ที่ 162,2174 แล้วเข้าหน้า com.android.settings สำเร็จ แต่ละรอบใช้ ~1 นาที โควต้าเดือน 60 นาที",
+          "ok": true
+        }
+      ],
+      "answer": "ทดสอบเสร็จ ผ่านทั้งหมดครับ\n\nid เครื่อง: 21df3296-f493-4f7b-8e4e-587bd139a58e (Pixel 8)\nก่อนแตะ: อยู่หน้าจอ launcher com.android.mxLauncher3 เห็นไอคอน Settings ที่มุมล่างซ้าย\nหลังแตะ (162,2174): เข้าที่ com.android.settings จริง เห็นเมนู Network & internet, Apps, Display, About phone ฯลฯ\nเวลาเปิดเครื่อง: 11 วินาที, รอบนี้ใช้ 1 นาที\nโควต้าเดือน 2026-12: ใช้ไป 2 นาที เหลือ 58 นาที\nscreenshot ส่งเข้าแชทแล้ว",
+      "model": "deepseek-v4.1-flash",
+      "ms": 40969,
+      "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614837354.png"
+    },
+    {
+      "id": "r-my9ssusx198",
+      "at": "2026-12-30T07:13:14.187Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ตรวจว่ากำลังรันโค้ดใหม่ไหม (อ่านอย่างเดียว) รันด้วย run_shell: pgrep -fa 'service.mjs' | head -3; echo ---; tail -4 /tmp/freein-bot.log",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ pgrep -fa 'service.mjs' | head -3; echo ---; tail -4 /tmp/freein-bot.log",
+          "result": "43449 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n43578 /bin/sh -c pgrep -fa 'service.mjs' | head -3; echo ---; tail -4 /tmp/freein-bot.log\n---\n2026-12-30T07:12:21.031Z reply {\"ok\":true,\"app\":true,\"ad\":true} 8643ms total\n2026-12-30T07:12:29.238Z phone key loaded from worker\n2026-12-30T07:12:29.516Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T07:13:00.649Z update app-1798614779848 from app : ตรวจว่ากำลังรันโค้ดใหม่ไหม (อ่านอย่างเดียว) รันด้วย run_shell: pgrep -fa 'servic\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ ps -o lstart= -p 43449; echo ---; ls -l --time-style=full-iso /teamspace/studios/this_studio/freein-bot/service.mjs",
+          "result": "Wed Dec 30 07:12:27 2026\n---\n-rwxr--r-- 1 nli421013 nli421013 4276 2026-12-30 07:11:29.605884057 +0000 /teamspace/studios/this_studio/freein-bot/service.mjs\n",
+          "ok": true
+        }
+      ],
+      "answer": "ใช่ รันโค้ดใหม่แล้ว\n\n- process: pid 43449 `node .../freein-bot/service.mjs`\n- เริ่มรัน 07:12:27, ไฟล์ service.mjs แก้ล่าสุด 07:11:29 → ไฟล์ใหม่กว่า process เกิดหลังไฟล์ถูกแก้\n- log /tmp/freein-bot.log ท้ายสุด: \"phone key loaded from worker\" แล้วขึ้น \"service up\" 07:12:29 (มีข้อความ phone key แบบใหม่ เลยยืนยันว่าเป็นโค้ดชุดล่าสุด)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 13530
     },
     {
       "id": "r-my9srtk7ism",
@@ -882,148 +1173,10 @@
       "answer": "2+2 = 4",
       "model": "deepseek-v4.1-flash",
       "ms": 1065
-    },
-    {
-      "id": "r-my9oxb2pk5k",
-      "at": "2026-12-30T05:24:31.856Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "บอกชื่อเครื่องกับ uptime สั้น ๆ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ hostname; uptime -p; uptime -s",
-          "result": "cs-01mb2bm90tzca0eh1qfvay0dz7\nup 3 hours, 9 minutes\n2026-12-30 02:14:34\n",
-          "ok": true
-        }
-      ],
-      "answer": "ชื่อเครื่อง cs-01mb2bm90tzca0eh1qfvay0dz7\nuptime 3 ชั่วโมง 9 นาที (บูตเมื่อ 2026-12-30 02:14:34)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1951
-    },
-    {
-      "id": "r-my9ouucbto1",
-      "at": "2026-12-30T05:22:36.850Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ทดสอบจากแอป: บอกชื่อเครื่องสั้น ๆ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ hostname; hostname -s; uname -n",
-          "result": "cs-01mb2bm90tzca0eh1qfvay0dz7\ncs-01mb2bm90tzca0eh1qfvay0dz7\ncs-01mb2bm90tzca0eh1qfvay0dz7\n",
-          "ok": true
-        }
-      ],
-      "answer": "ชื่อเครื่อง: cs-01mb2bm90tzca0eh1qfvay0dz7\n\nครับนาย นี่คือ GitHub Actions runner ไม่ใช่ VPS",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1943
-    },
-    {
-      "id": "r-my9olvb63ni",
-      "at": "2026-12-30T05:15:37.319Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ผมชื่ออะไร",
-      "status": "ok",
-      "steps": [],
-      "answer": "นายครับ — คุณแนะนำตัวว่าชื่อ \"นาย\" (มีอีกชื่อคือ Ash ในบันทึกโปรเจกต์ freein bot)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1061
-    },
-    {
-      "id": "r-my9olpdntcc",
-      "at": "2026-12-30T05:15:32.778Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ผมชื่อนายนะ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "remember",
-          "arg": "ผู้ใช้แนะนำตัวว่าชื่อ \"นาย\" (เขียนไทย) — ใช้ชื่อนี้เรียกเขา",
-          "result": "จำไว้ (เฉพาะ main): ผู้ใช้แนะนำตัวว่าชื่อ \"นาย\" (เขียนไทย) — ใช้ชื่อนี้เรียกเขา",
-          "ok": true
-        }
-      ],
-      "answer": "รับทราบครับนาย จำชื่อไว้แล้ว มีอะไรให้ช่วยบอกได้เลย",
-      "model": "deepseek-v4.1-flash",
-      "ms": 4207
-    },
-    {
-      "id": "r-my9oljjpikv",
-      "at": "2026-12-30T05:15:21.819Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ผมชื่ออะไร",
-      "status": "ok",
-      "steps": [],
-      "answer": "คุณชื่อ Ash ครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 806
-    },
-    {
-      "id": "r-my9okyr7o21",
-      "at": "2026-12-30T05:14:58.211Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "คำแรกที่ผมพิมพ์คือ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la; find . -maxdepth 2 -type f | head -50",
-          "result": "total 12\ndrwxr-xr-x 2 nli421013 nli421013 4096 Dec 30 05:09 .\ndrwxr-xr-x 4 nli421013 nli421013 4096 Dec 30 05:09 ..\n-rw-r--r-- 1 nli421013 nli421013    0 Dec 30 05:09 .gitkeep\n-rw-r--r-- 1 nli421013 nli421013 1873 Dec 30 05:09 ops-report.txt\n./ops-report.txt\n./.gitkeep\n",
-          "ok": true
-        },
-        {
-          "tool": "read_file",
-          "arg": "ops-report.txt",
-          "result": "freein health check\n===================\n\nchecked_at_utc: (this run) $(date -u) -- see shell\ncommand:        curl -s -o body -w \"HTTP:%{http_code} TIME:%{time_total}\" https://freein-ai.pages.dev/health\nhttp_status:    200\ntime_total:     0.10s\n\nbody:\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n\nsummary:\n- health: normal. status=\"ok\", HTTP 200, 0.10s.\n- default model: deepseek-v4.1-flash (default:true, label \"DeepSeek V4.1 Flash\") -- from live response.\n- model ids: auto, unlimited, deepseek-v4.1-flash (models_source: gateway).\n- rate limits: 1200 req / 3600s per IP (dsh), 1200 req / 3600s per API key; daily_token_cap null.\n- sessions: /v1/session, ttl default 3600s, max 2592000s.\n- previous run (Wed Dec 30 04:53:52 UTC 2026) also 200/ok, same model -- no change.\n",
-          "ok": true
-        }
-      ],
-      "answer": "ผมมองไม่เห็นประวัติแชทเก่า เก็บได้แค่ความจำของผมเอง ซึ่งมีแค่ 5 ข้อ (โปรเจกต์ freein bot, คุณคือ Ash, health endpoint, คุณชอบคำตอบสั้นภาษาไทย, ops ดูแล health)\n\nคำแรกที่คุณพิมพ์จึงไม่ได้อยู่ในความจำผม เลยตอบไม่ได้จริง ๆ ครับ ถ้าอยากให้จำ บอกมาได้เลย เดี๋ยวผม remember ให้",
-      "model": "deepseek-v4.1-flash",
-      "ms": 4144
-    },
-    {
-      "id": "r-my9okjxecuj",
-      "at": "2026-12-30T05:14:36.084Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "เก่งไหม",
-      "status": "ok",
-      "steps": [],
-      "answer": "เก่งพอตัวครับ 🙂\nแต่จะเก่งจริงตอนได้ลองงาน konkret — บอกมาได้เลยว่าอยากให้เช็คอะไรหรือทำอะไร\nถ้าเป็นเรื่องสุขภาพ/ดีพลอยของ freein ผมส่งต่อให้ ops ทำให้นะ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1234
-    },
-    {
-      "id": "r-my9ok96tx6i",
-      "at": "2026-12-30T05:14:22.964Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "อลันเทสริงคือวคร",
-      "status": "ok",
-      "steps": [],
-      "answer": "น่าจะถามถึง Alan Turing (อลัน ทัวริง) ใช่ไหมครับ\n\nAlan Turing (1912–1954) นักคณิตศาสตร์และนักตรรกวิทยาชาวอังกฤษ\n- เป็นคนตั้งแนวคิด \"เครื่องจักรทัวริง\" (Turing machine) ต้นแบบของคอมพิวเตอร์\n- ช่วยฝ่ายสัมพันธมิตรถอดรหัสเครื่อง Enigma ในสงครามโลกครั้งที่ 2\n- เสนอ \"การทดสอบทัวริง\" (Turing test) เกณฑ์วัดว่าเครื่องจักรคิดได้เหมือนคนไหม\n- ถูกดำเนินคดีเพราะเป็นเกย์ในยุคที่ผิดกฎหมาย และเสียชีวิตจากพิษไซยาไนด์ปี 1954\n\nถ้าอยากให้เละเอียดกว่านี้บอกได้ครับ หรือถ้าคำถามจริง ๆ คืออย่างอื่น พิมพ์ใหม่ให้หน่อย",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2031
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T07:15:58.195Z",
+  "updated_at": "2026-12-30T07:21:45.600Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1037,10 +1190,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T07:15:58.194Z",
+      "last_run": "2026-12-30T05:06:18.421Z",
       "last_status": "ok",
-      "last_run_id": "r-my9swkgtx3y",
-      "count": 5
+      "last_run_id": "r-my9o9sfb06h",
+      "count": 4
     },
     "handoff": {
       "name": "handoff",
@@ -1055,10 +1208,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T07:12:20.644Z",
+      "last_run": "2026-12-30T07:21:45.600Z",
       "last_status": "ok",
-      "last_run_id": "r-my9srtk7ism",
-      "count": 43
+      "last_run_id": "r-my9t2z0jhu4",
+      "count": 52
     }
   }
 }
