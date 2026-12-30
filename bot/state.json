@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya7ornmc9e",
+      "at": "2026-12-30T14:09:51.142Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "reply with exactly: reverted ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "reverted ok",
+      "model": "unlimited",
+      "person": "web:IBsVYMmInT4d",
+      "ms": 6948
+    },
+    {
       "id": "r-mya7mvcy1j7",
       "at": "2026-12-30T14:08:15.889Z",
       "bot": "main",
@@ -639,23 +653,10 @@
       "model": "unlimited",
       "person": "web:OaQtG-_yLz75",
       "ms": 10731
-    },
-    {
-      "id": "r-mya0z57glvc",
-      "at": "2026-12-30T11:02:07.412Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "J",
-      "status": "ok",
-      "steps": [],
-      "answer": "มีอะไรให้ช่วยครับนาย พิมพ์ \"J\" มาเฉย ๆ ผมเลยไม่แน่ใจว่าหมายถึงอะไร",
-      "model": "unlimited",
-      "ms": 16408
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T14:08:15.889Z",
+  "updated_at": "2026-12-30T14:09:51.142Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -687,10 +688,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T14:08:15.889Z",
-      "last_status": "error",
-      "last_run_id": "r-mya7mvcy1j7",
-      "count": 128
+      "last_run": "2026-12-30T14:09:51.142Z",
+      "last_status": "ok",
+      "last_run_id": "r-mya7ornmc9e",
+      "count": 129
     }
   }
 }
