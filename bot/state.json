@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya01svgzmn",
+      "at": "2026-12-30T10:36:00.957Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "new host line 1",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48240 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 5585
+    },
+    {
       "id": "r-mya01c6aha8",
       "at": "2026-12-30T10:35:38.759Z",
       "bot": "main",
@@ -1026,30 +1039,10 @@
       "model": "deepseek-v4.1-flash",
       "ms": 36048,
       "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798614608074.png"
-    },
-    {
-      "id": "r-my9snv5qa9h",
-      "at": "2026-12-30T07:09:13.575Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตรวจอย่างเดียว รายงานผลดิบ: run_shell: pgrep -fa 'service.mjs' | head -5; echo ---LOG---; tail -6 /tmp/freein-bot.log",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ pgrep -fa 'service.mjs' | head -5; echo ---LOG---; tail -6 /tmp/freein-bot.log",
-          "result": "40810 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n42767 /bin/sh -c pgrep -fa 'service.mjs' | head -5; echo ---LOG---; tail -6 /tmp/freein-bot.log\n---LOG---\n2026-12-30T06:58:42.696Z phone key loaded from worker\n2026-12-30T06:58:42.942Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T07:09:07.835Z update app-1798614546775 from app : ตรวจอย่างเดียว รายงานผลดิบ: run_shell: pgrep -fa 'service.mjs' | head -5; echo -\n",
-          "ok": true
-        }
-      ],
-      "answer": "ผลดิบ:\n\npgrep เจอ 1 process:\n40810 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n(เจอ shell ของคำสั่งนี้เองด้วย 42767 ไม่นับ)\n\ntail -6 /tmp/freein-bot.log:\n2026-12-30T06:58:42.696Z phone key loaded from worker\n2026-12-30T06:58:42.942Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T07:09:07.835Z update app-1798614546775 from app : ตรวจอย่างเดียว ...\n\nหมายเหตุ: log เป็นแบบ app-level (ไม่มี timestamp ต่อท้ายบรรทัดที่ถูกตัด) และไม่มี error ใน 6 บรรทัดท้าย",
-      "model": "deepseek-v4.1-flash",
-      "ms": 5737
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T10:35:38.760Z",
+  "updated_at": "2026-12-30T10:36:00.958Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1081,10 +1074,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T10:35:38.759Z",
+      "last_run": "2026-12-30T10:36:00.957Z",
       "last_status": "error",
-      "last_run_id": "r-mya01c6aha8",
-      "count": 79
+      "last_run_id": "r-mya01svgzmn",
+      "count": 80
     }
   }
 }
