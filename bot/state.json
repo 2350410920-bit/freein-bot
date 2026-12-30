@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9rml1gwgi",
+      "at": "2026-12-30T06:40:10.558Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "เล่นเอาเงินฟรีใช้ใน android",
+      "status": "ok",
+      "steps": [],
+      "answer": "ขอเช็คก่อนครับนาย หมายถึงอันไหน\n\n1. อยากได้แอป Android ที่เล่นแล้วได้เงิน/เครดิตฟรีจริง\n2. อยากเอา freein ไปใช้ฟรีบนมือถือ Android (เช่น เปิดเว็บหรือตั้งเป็นแอป)\n3. อยากได้ API/เครดิตฟรีของ freein ไปเล่นบน Android\n\nบอกเลขมาก็ได้ เดี๋ยวจัดให้ครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2106
+    },
+    {
       "id": "r-my9rl26t8pt",
       "at": "2026-12-30T06:39:11.222Z",
       "bot": "main",
@@ -839,22 +852,10 @@
       "answer": "บันทึกค่าที่ตรวจได้ไว้ให้รอบหน้าแล้ว",
       "model": "deepseek-v4.1-flash",
       "ms": 6484
-    },
-    {
-      "id": "r-my9mu0l18go",
-      "at": "2026-12-30T04:25:57.460Z",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วสรุป 1-2 บรรทัดว่า ok ไหม โมเดลหลักคืออะไร ถ้าไม่ ok ให้บอกว่าอะไรผิด",
-      "status": "error",
-      "steps": [],
-      "answer": "freein 402: Payment required\n\nDEPLOYMENT_DISABLED\n\nsfo1::4ftqs-1798604757435-610ea95b16a0\n",
-      "model": "deepseek-v4.1-flash",
-      "ms": 351
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:39:11.222Z",
+  "updated_at": "2026-12-30T06:40:10.558Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -886,10 +887,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:39:11.222Z",
+      "last_run": "2026-12-30T06:40:10.558Z",
       "last_status": "ok",
-      "last_run_id": "r-my9rl26t8pt",
-      "count": 29
+      "last_run_id": "r-my9rml1gwgi",
+      "count": 30
     }
   }
 }
