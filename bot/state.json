@@ -2,17 +2,17 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-mya08aqr8x2",
-      "at": "2026-12-30T10:41:04.376Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "id": "r-mya0qxfam1n",
+      "at": "2026-12-30T10:55:34.791Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Hi",
       "status": "error",
       "steps": [],
-      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 47936 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 47066 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
       "model": "deepseek-v4.1-flash",
-      "ms": 5910
+      "ms": 7121
     },
     {
       "id": "r-mya049gy9xn",
@@ -970,7 +970,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T10:41:04.377Z",
+  "updated_at": "2026-12-30T10:55:34.791Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -984,10 +984,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T10:41:04.376Z",
-      "last_status": "error",
-      "last_run_id": "r-mya08aqr8x2",
-      "count": 5
+      "last_run": "2026-12-30T05:06:18.421Z",
+      "last_status": "ok",
+      "last_run_id": "r-my9o9sfb06h",
+      "count": 4
     },
     "handoff": {
       "name": "handoff",
@@ -1002,10 +1002,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T10:37:55.051Z",
+      "last_run": "2026-12-30T10:55:34.791Z",
       "last_status": "error",
-      "last_run_id": "r-mya049gy9xn",
-      "count": 83
+      "last_run_id": "r-mya0qxfam1n",
+      "count": 84
     }
   }
 }
