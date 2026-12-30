@@ -56,7 +56,7 @@ jobs:
           BOT_ALLOW: "1"
           BOT_TRIGGER_KIND: event
           BOT_TRIGGER_ID: issue
-          BOT_TRIGGER_NOTE: This run was started by an event: someone opened a GitHub issue in this repo. Nobody asked in the chat.
+          BOT_TRIGGER_NOTE: "This run was started by an event, someone opened a GitHub issue in this repo. Nobody asked in the chat."
         run: node bot/run.mjs
 
       - name: save state
