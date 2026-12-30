@@ -2,9 +2,5 @@
   {
     "at": "2026-12-30T04:53:54.915Z",
     "fact": "ops เป็นคนดูแล health ของ freein (endpoint https://freein-ai.pages.dev/health, เขียนรายงานลง bot/work/ops-report.txt)"
-  },
-  {
-    "at": "2026-12-30T05:21:02.728Z",
-    "fact": "Working folder ของ ops คือ bot/work อยู่แล้ว (pwd = .../bot/work) เวลาจะเขียนรายงานให้ใช้ ./ops-report.txt ไม่ใช่ bot/work/ops-report.txt (ไม่งั้นจะไปสร้าง folder ซ้อน)"
   }
 ]
