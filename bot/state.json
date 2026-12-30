@@ -2,6 +2,38 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9uvd0ccia",
+      "at": "2026-12-30T08:11:06.606Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -o /tmp/health.json -w \"HTTP:%{http_code} time:%{time_total}s\\n\" https://freein-ai.pages.dev/health; echo \"--- body ---\"; cat /tmp/health.json",
+          "result": "HTTP:200 time:3.327044s\n--- body ---\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
+          "ok": true
+        },
+        {
+          "tool": "read_file",
+          "arg": "ops-report.txt",
+          "result": "2026-12-30T05:26:05Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.16s\n2026-12-30T05:41:00Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.26s\n2026-12-30T05:51:01Z HTTP 200 status=ok model=deepseek-v4.1-flash (default) latency=0.16s daily_token_cap=null\n2026-12-30T06:06:03Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.26s\n2026-12-30T06:20:57Z HTTP 200 status=ok model=deepseek-v4.1-flash (default) latency=0.24s daily_token_cap=null models_source=gateway\n2026-12-30T06:25:59Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.04s\n2026-12-30T06:35:59Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.28s\n2026-12-30T06:46:00Z ok HTTP200 model=deepseek-v4.1-flash t=0.335s\n2026-12-30T06:56:09Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.23s\n2026-12-30T07:00:57Z health ok 200 model=deepseek-v4.1-flash latency=0.264s\n2026-12-30T07:11:10Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.27s\nSTATUS=200 model=deepseek-v4.1-flash 2026-12-30T05:21:00Z\n2026-12-30T07:11:25Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 0.27s\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd /home/*/bot/work 2>/dev/null || cd bot/work; echo \"$(date -u +%Y-%m-%dT%H:%M:%SZ) | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 3.33s (slow, ปกติ ~0.2-0.3s) | models_source=gateway\" >> ops-report.txt; tail -3 ops-report.txt",
+          "result": "2026-12-30T07:31:01Z HTTP 200 ok model=deepseek-v4.1-flash latency=0.159s\n2026-12-30 07:46 UTC HTTP 200 status=ok model=deepseek-v4.1-flash default=true models_source=gateway latency=2.58s daily_cap=null\n2026-12-30T08:11:05Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 3.33s (slow, ปกติ ~0.2-0.3s) | models_source=gateway\n",
+          "ok": true
+        }
+      ],
+      "answer": "ok — HTTP 200, status=ok, โมเดลหลัก deepseek-v4.1-flash (default), models_source=gateway\nข้อสังเกต: รอบนี้ latency 3.33s ช้ากว่าปกติ (~0.2–0.3s) และรอบก่อน 07:46 ก็ 2.58s — น่าจะช้าที่ edge/เครือข่าย ไม่ใช่ service ล่ม (บันทึกใน bot/work/ops-report.txt แล้ว)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 9811
+    },
+    {
       "id": "r-my9upe050hn",
       "at": "2026-12-30T08:06:19.354Z",
       "bot": "main",
@@ -1109,54 +1141,10 @@
       "answer": "GO",
       "model": "deepseek-v4.1-flash",
       "ms": 13743
-    },
-    {
-      "id": "r-my9s4gxhqxq",
-      "at": "2026-12-30T06:54:17.794Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ทำ 3 คำสั่งนี้ด้วย run_shell ตามลำดับ (path ถูก: /teamspace/studios/this_studio/freein-bot ซึ่ง service.mjs อยู่ที่ราก ไม่ใช่ใน studio/):\n1) cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs && curl -fsS -o bot/agent.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs && curl -fsS -o bot/phone.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs && ls -l service.mjs bot/agent.mjs bot/phone.mjs\n2) cd /teamspace/studios/this_studio/freein-bot && node --check service.mjs && node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK\n3) ถ้าขึ้น CHECK-OK ให้รันเป็นคำสั่งสุดท้าย: ( sleep 12; pkill -f 'node service.mj",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -d /teamspace/studios/this_studio/freein-bot 2>&1; ls -la /teamspace/studios/this_studio/freein-bot 2>&1 | head -40; pwd",
-          "result": "/teamspace/studios/this_studio/freein-bot\ntotal 52\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 06:50 .\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 05:48 ..\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 06:50 bot\n-rwxr--r-- 1 nli421013 nli421013  168 Dec 30 05:08 config.json\n-rwxr--r-- 1 nli421013 nli421013 4030 Dec 30 05:15 loadtest.mjs\n-rwxr--r-- 1 nli421013 nli421013 9648 Dec 30 06:54 service.log\n-rwxr--r-- 1 nli421013 nli421013 3507 Dec 30 05:09 service.mjs\ndrwxr-xr-x 2 nli421013 nli421013 4096 Dec 30 06:50 studio\n/teamspace/studios/this_studio/freein-bot/bot/work\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs && curl -fsS -o bot/agent.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs && curl -fsS -o bot/phone.mjs https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs && ls -l service.mjs bot/agent.mjs bot/phone.mjs",
-          "result": "-rwxr--r-- 1 nli421013 nli421013 15191 Dec 30 06:54 bot/agent.mjs\n-rw-r--r-- 1 nli421013 nli421013 12516 Dec 30 06:54 bot/phone.mjs\n-rwxr--r-- 1 nli421013 nli421013  3872 Dec 30 06:54 service.mjs\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && node --check service.mjs && node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK",
-          "result": "CHECK-OK\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ps aux | grep -i \"[n]ode\" | head -20; echo ---; tail -5 /teamspace/studios/this_studio/freein-bot/service.log",
-          "result": "nli4210+     602  0.0  0.4 1527020 74544 ?       Sl   05:43   0:00 /usr/lib/code-server/lib/node /usr/lib/code-server --socket /.sentinels/ide/code-server.sock --socket-mode 600 --app-name Lightning Studio --welcome-text The platform for teams to build AI, without the headaches --disable-telemetry --disable-workspace-trust --disable-getting-started-override --disable-update-check  --auth none /workspaces/lightning.code-workspace\nnli4210+     683  0.2  1.0 1798696 173576 ?      Sl   05:43   0:11 /usr/lib/code-server/lib/node /usr/lib/code-server/out/node/entry\nnli4210+    1665  1.5  1.6 10302872 267736 ?     Sl   05:43   1:06 /usr/lib/code-server/lib/node --dns-result-order=ipv4first /usr/lib/code-server/lib/vscode/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=false\nnli4210+    1705  0.1  0.5 1480272 86248 ?       Sl   05:44   0:06 /usr/lib/code-server/lib/node /usr/lib/code-server/lib/vscode/out/bootstrap-fork --type=ptyHost --logsPath /teamspace/studios/this_studio/.local/share/code-server/logs/20261230T054340\nnli4210+    1895  0.0  0.4 1490532 73944 ?       Sl   05:44   0:00 /usr/lib/code-server/lib/node /usr/lib/code-server/lib/vscode/extensions/json-language-features/server/dist/node/jsonServerMain --node-ipc --clientProcessId=1665\nnli4210+   18834  0.2  0.4 11819660 69992 pts/1  Sl   05:48   0:08 node /teamspace/studios/this_studio/freein-bot/service.mjs\nnli4210+   22197  0.0  0.4 329264 77112 ?        Ssl  05:48   0:01 /usr/local/bin/Xvnc :1 -PublicIP 127.0.0.1 -drinode /dev/dri/renderD128 -disableBasicAuth -SecurityTypes None -AlwaysShared -http-header Cross-Origin-Embedder-Policy=require-corp -http-header Cross-Origin-Opener-Policy=same-origin -geometry 1024x768 -sslOnly 0 -RectThreads 0 -websocketPort 6901 -interface 0.0.0.0 -Log *:stdout:10\nnli4210+   22214  0.0  0.3 880064 56484 ?        Ssl  05:48   0:00 node index.js\n---\n2026-12-30T06:50:59.466Z reply {\"ok\":true,\"app\":true,\"ad\":true} 13568ms total\n2026-12-30T06:51:15.169Z update app-1798613474672 from app : ทดสอบมือถือจริง: เปิดมือถือด้วย phone_start แล้วแตะไอคอน Settings บนหน้าจอ (ใช้พ\n2026-12-30T06:51:54.890Z run r-my9s0vhffv4 ok 39721ms\n2026-12-30T06:51:55.145Z reply {\"ok\":true,\"app\":true,\"ad\":true} 39976ms total\n2026-12-30T06:54:02.930Z update app-1798613642181 from app : ทำ 3 คำสั่งนี้ด้วย run_shell ตามลำดับ (path ถูก: /teamspace/studios/this_studio/\n",
-          "ok": true
-        },
-        {
-          "tool": "remember",
-          "arg": "โค้ด freein bot อยู่ที่ /teamspace/studios/this_studio/freein-bot บนเครื่องนี้ (Lightning Studio ไม่ใช่ GH runner ตามที่เคยจำ) service รันด้วย `node service.mjs` จากรากโปรเจกต์ เขียน log ที่ service.log",
-          "result": "จำไว้ (เฉพาะ main): โค้ด freein bot อยู่ที่ /teamspace/studios/this_studio/freein-bot บนเครื่องนี้ (Lightning Studio ไม่ใช่ GH runner ตามที่เคยจำ) service รันด้วย `node service.mjs` จากรากโปรเจกต์ เขียน log ที่ service.log",
-          "ok": true
-        }
-      ],
-      "answer": "นายครับ ทำ 1 และ 2 ให้แล้ว ขาดข้อ 3 เพราะข้อความขาดกลาง\n\n1) ดาวน์โหลดครบ 3 ไฟล์\nservice.mjs 3872 bytes\nbot/agent.mjs 15191\nbot/phone.mjs 12516\n\n2) node --check ผ่านทั้งสามไฟล์ ขึ้น CHECK-OK\n\n3) ไม่ได้รัน เพราะคำสั่งขาดตรงท้าย: `( sleep 12; pkill -f 'node service.mj` — ขาด quote ปิด, ขาด `)` และขาดคำสั่ง start กลับ\nตอนนี้ service ยังรันอยู่ PID 18834 (`node .../freein-bot/service.mjs`) ถ้ารันแค่ pkill ตัว service จะดับและไม่ขึ้นใหม่\n\nส่งคำสั่งข้อ 3 มาเต็ม ๆ (ส่วนที่ต่อจาก `pkill -f 'node service.mjs'` ด้วย) เดี๋ยวรันให้ต่อทันที",
-      "model": "deepseek-v4.1-flash",
-      "ms": 14861
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:06:19.354Z",
+  "updated_at": "2026-12-30T08:11:06.607Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1170,10 +1158,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T05:06:18.421Z",
+      "last_run": "2026-12-30T08:11:06.606Z",
       "last_status": "ok",
-      "last_run_id": "r-my9o9sfb06h",
-      "count": 4
+      "last_run_id": "r-my9uvd0ccia",
+      "count": 5
     },
     "handoff": {
       "name": "handoff",

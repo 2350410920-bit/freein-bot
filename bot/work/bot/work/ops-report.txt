@@ -2,3 +2,4 @@
 2026-12-30T07:26:07Z OK HTTP200 model=deepseek-v4.1-flash (default) latency=0.28s
 2026-12-30T07:31:01Z HTTP 200 ok model=deepseek-v4.1-flash latency=0.159s
 2026-12-30 07:46 UTC HTTP 200 status=ok model=deepseek-v4.1-flash default=true models_source=gateway latency=2.58s daily_cap=null
+2026-12-30T08:11:05Z | HTTP 200 | status=ok | model=deepseek-v4.1-flash | 3.33s (slow, ปกติ ~0.2-0.3s) | models_source=gateway
