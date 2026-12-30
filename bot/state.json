@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9s95ock6g",
+      "at": "2026-12-30T06:57:44.351Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ตรวจอย่างเดียว ห้ามแก้อะไร: run_shell คำสั่งนี้แล้วรายงานผลดิบทั้งหมด: pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh",
+          "result": "18834 node /teamspace/studios/this_studio/freein-bot/service.mjs\n40597 /bin/sh -c pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh\n---LOG---\n---SUP---\n-rwxr-xr-x 1 nli421013 nli421013 135 Dec 30 06:55 /tmp/sup.sh\n",
+          "ok": true
+        }
+      ],
+      "answer": "รันแล้ว ไม่ได้แก้อะไร ผลดิบ:\n\npgrep -fa 'service.mjs' | head -8\n18834 node /teamspace/studios/this_studio/freein-bot/service.mjs\n40597 /bin/sh -c pgrep -fa 'service.mjs' | head -8; echo ---LOG---; tail -6 /tmp/freein-bot.log; echo ---SUP---; ls -l /tmp/sup.sh\n\n(บรรทัดที่ 2 คือตัวคำสั่งเอง ไม่ใช่ service)\n\n---LOG---\nว่างเปล่า ไม่มี output เลยสักบรรทัด\n\n---SUP---\n-rwxr-xr-x 1 nli421013 nli421013 135 Dec 30 06:55 /tmp/sup.sh\n\nสรุป: service รันอยู่ PID 18834 /tmp/freein-bot.log ไม่มีอะไรให้ tail (ไฟล์ว่างหรือไม่มี log เขียนลงไป) /tmp/sup.sh มีอยู่ ขนาด 135 ไบต์ สิทธิ์รันได้",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2723
+    },
+    {
       "id": "r-my9s7humbq6",
       "at": "2026-12-30T06:57:32.996Z",
       "bot": "main",
@@ -972,29 +992,10 @@
       "answer": "freein คือบริการโมเดล AI ฟรี ที่ https://freein-ai.pages.dev — ติดตั้งด้วยคำสั่งเดียว มันหา coding tool บนเครื่องให้แล้วต่อโมเดลฟรีให้ พร้อม sponsor line ที่ช่วยจ่ายค่า token\n\nใช้แบบ API เดี่ยว ๆ ได้ด้วย เพราะเป็น endpoint แบบ OpenAI-compatible: /v1/models, /v1/chat/completions, /v1/messages, /v1/responses, ขอ session ที่ /v1/session, ขอ key ที่ /v1/keys\n\nสถานะตอนนี้: health ตอบ status ok, โมเดล default คือ deepseek-v4.1-flash (มี auto และ unlimited ให้เลือก), ลิมิต 1200 คำขอ/ชั่วโมง ต่อ IP หรือต่อ key แล้วแต่โหมด",
       "model": "deepseek-v4.1-flash",
       "ms": 3329
-    },
-    {
-      "id": "r-my9nz167xoc",
-      "at": "2026-12-30T04:58:09.585Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "message": "มี",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null | head -30",
-          "result": "(ไม่มี output)",
-          "ok": true
-        }
-      ],
-      "answer": "มีอะไรให้ช่วยครับพี่แอช พิมพ์มาไม่ครบประโยคเลย",
-      "model": "deepseek-v4.1-flash",
-      "ms": 18818
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:57:32.996Z",
+  "updated_at": "2026-12-30T06:57:44.351Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1026,10 +1027,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:57:32.996Z",
+      "last_run": "2026-12-30T06:57:44.351Z",
       "last_status": "ok",
-      "last_run_id": "r-my9s7humbq6",
-      "count": 37
+      "last_run_id": "r-my9s95ock6g",
+      "count": 38
     }
   }
 }
