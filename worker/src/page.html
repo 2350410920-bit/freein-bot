@@ -78,6 +78,10 @@
   </section>
   <section id="pending"></section>
   <section class="card">
+    <h2>บอทในระบบ</h2>
+    <div id="bots"><p class="empty">ยังไม่มีบอท</p></div>
+  </section>
+  <section class="card">
     <h2>Routine (ตั้งเวลา)</h2>
     <div id="routines"><p class="empty">ยังไม่มี routine</p></div>
   </section>
@@ -86,8 +90,8 @@
     <div id="runs"><p class="empty">ยังไม่มีงาน</p></div>
   </section>
   <section class="card">
-    <h2>ความจำของบอท</h2>
-    <ul id="memory"><li class="empty">ยังไม่มีอะไร</li></ul>
+    <h2>ความจำของแต่ละบอท (แยกกัน)</h2>
+    <div id="memory"><p class="empty">ยังไม่มีอะไร</p></div>
   </section>
 </main>
 <footer>คอมของบอทคือ GitHub Actions runner · state อยู่ใน <a href="https://github.com/2350410920-bit/freein-bot/blob/main/bot/state.json" target="_blank" rel="noopener">bot/state.json</a> · โมเดลจาก freein</footer>
@@ -110,6 +114,22 @@ function renderPending(state) {
     '<pre>' + esc(what) + '</pre>' +
     '<div class="row"><button id="approve">อนุมัติและทำต่อ</button><span class="hint" style="margin:0">run ' + esc(p.runId) + '</span></div></section>';
   $("#approve").onclick = () => approve(p.runId);
+}
+
+function renderBots(state) {
+  const box = $("#bots");
+  const runs = state.runs || [];
+  const ids = [...new Set(runs.map((r) => r.bot || "main"))];
+  if (!ids.length) { box.innerHTML = '<p class="empty">ยังไม่มีบอท</p>'; return; }
+  box.innerHTML = ids.map((id) => {
+    const mine = runs.filter((r) => (r.bot || "main") === id);
+    const last = mine[0];
+    const handoffs = mine.filter((r) => r.handoff_from).length;
+    return '<div class="run" style="border-top:0;padding-top:0;margin-top:0"><div class="run-head"><span>' + esc(id) + '</span>' +
+      '<span class="pill">' + esc(mine.length) + ' run</span>' +
+      (handoffs ? '<span class="pill warn">รับงานต่อ ' + esc(handoffs) + '</span>' : '') +
+      '<span>ล่าสุด ' + esc(when(last.at)) + '</span></div></div>';
+  }).join("");
 }
 
 function renderRoutines(state) {
@@ -135,17 +155,27 @@ function renderRuns(state) {
     const steps = (r.steps || []).map((s) =>
       '<div class="step"><div class="tool">' + esc(s.tool) + '</div><div class="arg">' + esc(s.arg) + '</div><pre>' + esc(s.result) + '</pre></div>').join("");
     const cls = r.status === "ok" ? "ok" : r.status === "waiting_approval" ? "warn" : "err";
-    const trig = r.trigger && r.trigger !== "manual" ? '<span class="pill warn">' + esc(r.trigger === "schedule" ? "ตั้งเวลาเอง" : r.trigger === "telegram" ? "Telegram" : "เหตุการณ์") + '</span>' : '<span class="pill">สั่งเอง</span>';
-    return '<div class="run"><div class="run-head"><span>' + esc(when(r.at)) + '</span>' + trig + '<span class="pill ' + cls + '">' + esc(label[r.status] || r.status) + '</span><span>' + esc(r.id) + '</span><span>' + (r.ms ? (r.ms / 1000).toFixed(1) + "s" : "") + '</span></div>' +
+    const trig = r.trigger && r.trigger !== "manual" ? '<span class="pill warn">' + esc(r.trigger === "schedule" ? "ตั้งเวลาเอง" : r.trigger === "telegram" ? "Telegram" : r.trigger === "handoff" ? "รับงานต่อ" : "เหตุการณ์") + '</span>' : '<span class="pill">สั่งเอง</span>';
+    const who = '<span class="pill">' + esc(r.bot || "main") + (r.handoff_from ? ' ← ' + esc(r.handoff_from) : '') + '</span>';
+    return '<div class="run"><div class="run-head"><span>' + esc(when(r.at)) + '</span>' + who + trig + '<span class="pill ' + cls + '">' + esc(label[r.status] || r.status) + '</span><span>' + esc(r.id) + '</span><span>' + (r.ms ? (r.ms / 1000).toFixed(1) + "s" : "") + '</span></div>' +
       '<div class="run-msg">' + esc(r.message) + '</div>' + steps +
       '<div class="answer' + (r.status === "ok" ? "" : " err") + '">' + md(r.answer) + '</div></div>';
   }).join("");
 }
 
-function renderMemory(memory) {
+function renderMemory(bots) {
   const box = $("#memory");
-  if (!memory || !memory.length) { box.innerHTML = '<li class="empty">ยังไม่มีอะไร</li>'; return; }
-  box.innerHTML = memory.map((m) => '<li>' + esc(m.fact) + ' <span style="color:var(--ink2);font-size:12px">(' + esc(when(m.at)) + ')</span></li>').join("");
+  const ids = Object.keys(bots || {});
+  if (!ids.length) { box.innerHTML = '<p class="empty">ยังไม่มีอะไร</p>'; return; }
+  box.innerHTML = ids.map((id) => {
+    const rows = bots[id] || [];
+    return '<div style="margin:0 0 10px"><div class="run-head" style="margin-bottom:4px"><span class="pill">' + esc(id) + '</span><span>' + esc(rows.length) + ' ข้อ</span></div>' +
+      (rows.length ? '<ul>' + rows.map((m) => '<li>' + esc(m.fact) + '</li>').join("") + '</ul>' : '<p class="empty" style="margin:0">ว่าง</p>') + '</div>';
+  }).join("");
+}
+
+async function loadMemory() {
+  try { const r = await fetch("/api/memory?t=" + Date.now(), { cache: "no-store" }); const j = await r.json(); renderMemory(j.bots); } catch {}
 }
 
 async function load() {
@@ -153,7 +183,8 @@ async function load() {
     const r = await fetch("/api/state?t=" + Date.now(), { cache: "no-store" });
     const j = await r.json();
     last = j.state;
-    renderPending(j.state); renderRoutines(j.state); renderRuns(j.state); renderMemory(j.memory);
+    renderPending(j.state); renderBots(j.state); renderRoutines(j.state); renderRuns(j.state);
+    if (j.state.updated_at !== window.__memFor) { window.__memFor = j.state.updated_at; loadMemory(); }
     const runs = j.state.runs || [];
     const st = $("#status");
     if (j.state.pending) { st.textContent = "รออนุมัติ"; st.className = "pill warn"; }
