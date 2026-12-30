@@ -340,7 +340,8 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       // model decided to curl: when the question is about health, the line healthNow() returned is
       // put in front of the answer itself, so "ok" cannot appear while the gateway is degraded.
       if (status === "ok" && answer && healthLine && /health|status|สถานะ|degraded/i.test(String(message || ""))) {
-        if (!/status=/.test(answer)) answer = "สถานะที่ระบบอ่านได้ตอนนี้: " + healthLine + "\n\n" + answer;
+        const head = "สถานะที่ระบบอ่านได้ตอนนี้: " + healthLine;
+        if (!answer.includes(head)) answer = head + "\n\n" + answer;
       }
     } catch (e) { status = "error"; answer = String(e.message || e); }
   }
