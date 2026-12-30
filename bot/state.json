@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9ui69mafj",
+      "at": "2026-12-30T08:00:43.587Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "test four",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ date -u; hostname; ls bot/work 2>/dev/null | head",
+          "result": "Wed Dec 30 08:00:42 UTC 2026\ncs-01mb2qfv0n7fms3y9qprkws2zj\n",
+          "ok": true
+        }
+      ],
+      "answer": "รับทราบครับนาย \"test four\" ผ่าน — main ทำงานปกติ\n\nเครื่อง: cs-01mb2qfv0n7fms3y9qprkws2zj เวลา 2026-12-30 08:00 UTC\nโฟลเดอร์ bot/work ว่างอยู่ ยังไม่มีไฟล์จากบอทตัวไหน\n\nถ้าอยากให้ทดสอบอะไรเฉพาะ (เช่น freein health หรือสั่งงาน ops) บอกได้เลยครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 2057
+    },
+    {
       "id": "r-my9uhsx2nes",
       "at": "2026-12-30T08:00:26.675Z",
       "bot": "main",
@@ -1187,23 +1207,10 @@
       "answer": "ได้ครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 1046
-    },
-    {
-      "id": "r-my9r7vussje",
-      "at": "2026-12-30T06:28:44.183Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตอบสั้นๆ: สองบวกสองเท่าไหร่",
-      "status": "ok",
-      "steps": [],
-      "answer": "4 ครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1555
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:00:26.675Z",
+  "updated_at": "2026-12-30T08:00:43.587Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1235,10 +1242,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:00:26.675Z",
+      "last_run": "2026-12-30T08:00:43.587Z",
       "last_status": "ok",
-      "last_run_id": "r-my9uhsx2nes",
-      "count": 59
+      "last_run_id": "r-my9ui69mafj",
+      "count": 60
     }
   }
 }
