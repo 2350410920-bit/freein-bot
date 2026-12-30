@@ -69,12 +69,73 @@ async function say(req, env) {
   return json({ ok: true, queued: true });
 }
 
+async function tg(env, method, body) {
+  const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  let j = null;
+  try { j = await r.json(); } catch {}
+  return { status: r.status, ok: !!(j && j.ok), body: j };
+}
+
+// Telegram hands each update to this webhook. Only the owner's numeric id gets work;
+// everyone else gets one refusal and leaves a record.
+async function telegram(req, env) {
+  if (env.TG_SECRET && req.headers.get("x-telegram-bot-api-secret-token") !== env.TG_SECRET) {
+    return new Response("forbidden", { status: 401 });
+  }
+  let u = {};
+  try { u = await req.json(); } catch {}
+  const m = u.message || u.edited_message;
+  if (!m || !m.text) return json({ ok: true, ignored: "no text" });
+  const fromId = String((m.from && m.from.id) || "");
+  const chatId = String((m.chat && m.chat.id) || "");
+  const owner = String(env.TG_OWNER || "");
+
+  if (!owner || fromId !== owner) {
+    const rec = { at: new Date().toISOString(), from: fromId, who: (m.from && (m.from.username || m.from.first_name)) || "?", text: String(m.text).slice(0, 140) };
+    await env.BOTKV.put("tg_refused:" + Date.now() + ":" + fromId, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 7 });
+    let replied = false;
+    if (env.TG_TOKEN) {
+      const r = await tg(env, "sendMessage", { chat_id: chatId, text: "ขอโทษครับ บอทตัวนี้รับงานจากเจ้าของเท่านั้น" });
+      replied = r.ok;
+    }
+    return json({ ok: true, refused: true, replied });
+  }
+
+  const status = await dispatch(env, "bot", {
+    text: String(m.text).slice(0, 800),
+    key: env.DEMO_KEY || "",
+    allow: "1",
+    tg_chat: chatId,
+    tg_msg: String(m.message_id || ""),
+  });
+  return json({ ok: true, queued: status === 204 });
+}
+
+async function tgReply(req, env) {
+  const auth = req.headers.get("authorization") || "";
+  if (!env.BOT_SHARED || auth !== "Bearer " + env.BOT_SHARED) return json({ ok: false, error: "unauthorized" }, 401);
+  let b = {};
+  try { b = await req.json(); } catch {}
+  if (!b.chat_id || !b.text) return json({ ok: false, error: "chat_id and text required" }, 400);
+  const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text: String(b.text).slice(0, 4000), disable_web_page_preview: true });
+  return json({ ok: r.ok, status: r.status });
+}
+
 export default {
   // The clock for routines. GitHub's own cron is a 5 minute floor with a long, unpredictable
   // delay (a 10 minute cron went 27 minutes without a single fire here), so Cloudflare's
   // scheduler owns the time and GitHub only provides the computer.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(dispatch(env, "tick", { at: new Date().toISOString() }));
+    ctx.waitUntil((async () => {
+      let status = 0, err = "";
+      try { status = await dispatch(env, "tick", { at: new Date().toISOString() }); }
+      catch (e) { err = String((e && e.message) || e); }
+      await env.BOTKV.put("last_cron", JSON.stringify({ at: new Date().toISOString(), status, err }));
+    })());
   },
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -85,7 +146,16 @@ export default {
       return json({ state: state && !state.__err ? state : { runs: [], pending: null }, memory: memory && !memory.__err ? memory : [] });
     }
     if (url.pathname === "/api/say" && req.method === "POST") return say(req, env);
-    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 6 });
+    if (url.pathname === "/telegram/webhook" && req.method === "POST") return telegram(req, env);
+    if (url.pathname === "/api/tg-reply" && req.method === "POST") return tgReply(req, env);
+    if (url.pathname === "/api/tg-log") {
+      if ((req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 401);
+      const list = await env.BOTKV.list({ prefix: "tg_refused:", limit: 20 });
+      const rows = [];
+      for (const k of list.keys) rows.push(JSON.parse((await env.BOTKV.get(k.name)) || "{}"));
+      return json({ ok: true, refused: rows.length, rows });
+    }
+    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 7, last_cron: await env.BOTKV.get("last_cron") });
     if (url.pathname === "/" || url.pathname === "/bot") {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
