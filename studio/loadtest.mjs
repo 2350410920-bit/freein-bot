@@ -33,6 +33,7 @@ const memUsed = () => {
   return (total - avail) / 1024; // MiB
 };
 
+const procStart = process.cpuUsage();
 const start = cpuTimes();
 let memPeak = memUsed();
 const sampler = setInterval(() => { const m = memUsed(); if (m > memPeak) memPeak = m; }, 250);
@@ -57,6 +58,8 @@ await Promise.all(Array.from({ length: n }, (_, i) => one(i)));
 clearInterval(sampler);
 const wall = (Date.now() - t0) / 1000;
 const end = cpuTimes();
+const proc = process.cpuUsage(procStart);
+const rssPeakMiB = Number((process.memoryUsage().rss / 1048576).toFixed(0));
 const cpuPct = (1 - (end.idle - start.idle) / Math.max(1, end.total - start.total)) * 100;
 
 const times = results.map((r) => r.ms).sort((a, b) => a - b);
@@ -66,7 +69,12 @@ const out = {
   throughput_per_s: Number((results.length / wall).toFixed(2)),
   median_ms: pct(50), p95_ms: pct(95), max_ms: times[times.length - 1] || 0,
   ok: results.filter((r) => r.ok).length, errors: results.filter((r) => !r.ok).length,
-  cpu_cores: os.cpus().length, cpu_busy_pct: Number(cpuPct.toFixed(1)), mem_peak_mib: Number(memPeak.toFixed(0)),
+  cpu_cores: os.cpus().length,
+  sys_cpu_busy_pct: Number(cpuPct.toFixed(1)),
+  proc_cpu_s: Number(((proc.user + proc.system) / 1e6).toFixed(1)),
+  sys_mem_used_peak_mib: Number(memPeak.toFixed(0)),
+  proc_rss_end_mib: rssPeakMiB,
+  loadavg: fs.readFileSync("/proc/loadavg", "utf8").trim().split(" ").slice(0, 3).join(" "),
   error_sample: results.find((r) => !r.ok) || null,
 };
 console.log(JSON.stringify(out));
