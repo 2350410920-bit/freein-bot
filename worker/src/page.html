@@ -121,6 +121,10 @@
     overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
   .answer{border-left:2px solid var(--ink);padding:0 0 0 var(--s3);margin-top:var(--s3);white-space:pre-wrap}
   .answer.err{border-left-style:dashed;border-left-color:var(--line-2);color:var(--ink-2)}
+  .adstrip{display:flex;flex-direction:column;align-items:center;gap:var(--s1);
+    padding:var(--s2) var(--s4);border-top:1px solid var(--line);background:var(--bg-2)}
+  .adstrip .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .adstrip #adbox{width:320px;max-width:100%;height:50px;overflow:hidden}
   .adslot{display:flex;flex-direction:column;gap:var(--s1);margin:var(--s4) 0 0}
   .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .adslot:empty{display:none}
@@ -171,6 +175,7 @@
     <h2>Memory, per bot</h2>
     <div id="memory"><p class="empty">Nothing remembered yet</p></div>
   </section>
+  <div class="adstrip" id="adstrip" hidden><span class="adlab">Ad</span><div id="adbox"></div></div>
 </main>
 <footer>The bot's computer is a GitHub Actions runner. State lives in <a href="https://github.com/2350410920-bit/freein-bot/blob/main/bot/state.json" target="_blank" rel="noopener">bot/state.json</a>. Models come from freein.</footer>
 <script>
@@ -239,14 +244,34 @@ function renderRuns(state) {
       '<div class="run-msg">' + esc(r.message) + '</div>' + steps +
       '<div class="answer' + (r.status === "ok" ? "" : " err") + '">' + md(r.answer) + '</div></div>';
   }).join("");
-  mountAd(box.querySelector(".run:last-child"));
+
 }
 
 // One unit for the page, under the newest answer. Off unless a unit is configured on the worker,
 // and then it is the same tag and the same 4 second give-up as the app.
 var adMounted = false, AD = null;
 fetch("/api/app/adunit", { cache: "no-store" }).then(function (r) { return r.json(); })
-  .then(function (j) { if (j && j.key) AD = j; }).catch(function () {});
+  .then(function (j) { if (j && j.key) { AD = j; setTimeout(mountStrip, 400); } }).catch(function () {});
+function mountStrip() {
+  if (adMounted || !AD || !AD.key) return;
+  adMounted = true;
+  var strip = document.getElementById("adstrip"), box = document.getElementById("adbox");
+  if (!strip || !box) return;
+  strip.hidden = false;
+  var done = false;
+  var fail = function () { if (done) return; done = true; if (!box.childNodes.length) strip.hidden = true; };
+  var t = setTimeout(fail, 4000);
+  try {
+    window.atOptions = { key: AD.key, format: "iframe", height: AD.h || 50, width: AD.w || 320, params: {} };
+    var sc = document.createElement("script");
+    sc.src = AD.src;
+    sc.setAttribute("data-cfasync", "false");
+    sc.onerror = fail;
+    sc.onload = function () { clearTimeout(t); setTimeout(function () { if (!box.childNodes.length) fail(); }, 1200); };
+    box.appendChild(sc);
+  } catch (e) { clearTimeout(t); fail(); }
+}
+
 function mountAd(host) {
   if (adMounted || !host || !AD || !AD.key) return;
   adMounted = true;
