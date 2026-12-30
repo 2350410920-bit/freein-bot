@@ -2,6 +2,39 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myaevlbw0ce",
+      "at": "2026-12-30T17:31:37.076Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s https://freein-ai.pages.dev/health",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"auto\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":true},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -o /dev/null -w \"%{http_code}\" https://freein-ai.pages.dev/health",
+          "result": "200",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ mkdir -p /home/runner/work 2>/dev/null; curl -s https://freein-ai.pages.dev/health > bot/work/ops-report.txt 2>/dev/null || curl -s https://freein-ai.pages.dev/health > ops-report.txt; ls -la bot/work/ 2>/dev/null | head",
+          "result": "total 12\ndrwxr-xr-x 2 runner runner 4096 Dec 30 17:30 .\ndrwxr-xr-x 3 runner runner 4096 Dec 30 17:30 ..\n-rw-r--r-- 1 runner runner  999 Dec 30 17:31 ops-report.txt\n",
+          "ok": true
+        }
+      ],
+      "answer": "freein ปกติแล้ว HTTP 200, status ok, โมเดลหลักคือ auto (default) บันทึกรายงานไว้ที่ bot/work/ops-report.txt แล้ว",
+      "model": "auto",
+      "person": "owner",
+      "ms": 37176
+    },
+    {
       "id": "r-myaeckrm2hc",
       "at": "2026-12-30T17:16:27.686Z",
       "bot": "ops",
@@ -646,97 +679,10 @@
       "model": "unlimited",
       "person": "web:KTrDqKRkPe-B",
       "ms": 11505
-    },
-    {
-      "id": "r-mya1a4j6dwa",
-      "at": "2026-12-30T11:13:50.797Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "count 18",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null; echo \"---\"; find bot/work -type f 2>/dev/null | head -50",
-          "result": "---\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls -la; find / -maxdepth 3 -name \"*.txt\" 2>/dev/null | head; echo \"===\"; env | head -40",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\ntotal 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 10:03 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 10:03 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rwxr--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rwxr--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rwxr--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rwxr--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n/boot/grub/gfxblacklist.txt\n/etc/X11/rgb.txt\n/commands/conda-info.txt\n===\nLIGHTNING_CLUSTER_ID=gcp-lightning-public-prod\nLIGHTNING_GITHUB_CONNECT_URL=https://platform.lightning.ai/me/settings/integrations\nUV_TOOL_DIR=/system/conda/miniconda3/uv/tools\nEGL_PLATFORM=surfaceless\nJUPYTERLAB_ADDITIONAL_FLAGS=\nLITTERM_CMD=zsh\nGCE_METADATA_IP=127.0.0.1:30115\nLANGUAGE=en_US:en\nLIGHTNING_SERVER_REGION=us-central1\nLAI_TERM_BACKEND=litterm\nUSER=nli421013\nLIGHTNING_SETUP_FILE=main.py\nTIRED_PROXY_ZFS_INITIAL_SNAPSHOT_PUBLIC=true\nGLAB_CONFIG_DIR=/home/zeus/.config/glab\nHOSTNAME=cs-01mb35zwwx5x7ysjzv8nmdbnz4\nLIGHTNING_CLUSTER_REGIONS=us-central1,us-east1,us-east4,us-east5,us-south1,us-west1,us-west3,us-west4\nGIT_ASKPASS=/usr/lib/code-server/lib/vscode/extensions/git/dist/askpass.sh\nHOMEBREW_CACHE=/tmp/brew/.cache\nSHLVL=5\nBROWSER=/usr/lib/code-server/lib/vscode/bin/helpers/browser.sh\nXDG_CACHE_HOME=/home/zeus/.cache\nUV_MANAGED_PYTHON=1\nHOME=/teamspace/studios/this_studio\nOLDPWD=/teamspace/studios/this_studio/freein-bot\nLESS=--no-init --raw-control-chars --mouse --wheel-lines=3\nTERM_PROGRAM_VERSION=1.135.0\nLIGHTNING_USER_ID=7d406f5d-2730-4620-a403-b9256ef0a529\nVSCODE_IPC_HOOK_CLI=/tmp/vscode-ipc-36271aef-d616-49de-b9b8-f7c7ce0a42f7.sock\nNVM_BIN=/teamspace/studios/this_studio/.nvm/versions/node/v22.23.5/bin\nZSHENV=/settings/.envrc\nAPT_CONFIG=/run/secrets/apt_mtls\nDEFAULT_WORKSPACE=/home/zeus/workspace\nZSH=/teamspace/studios/this_studio/.oh-my-zsh\nLSCOLORS=Gxfxcxdxbxegedabagacad\nNVM_INC=/teamspace/studios/this_studio/.nvm/versions/node/v22.23.5/include/node\nPYTHONUNBUFFERED=true\nNODE_OPTIONS=--max-old-space-size=8192\nLIGHTNING_BUCKET_NAME=litaip-prod-dp-data\nLIGHTNING_LINUX_USERNAME=nli421013\nLIGHTNING_INTERACTIVE=true\n",
-          "ok": true
-        },
-        {
-          "tool": "read_file",
-          "arg": "ops-report.txt",
-          "result": "freein health check\n===================\n\nchecked_at_utc: (this run) $(date -u) -- see shell\ncommand:        curl -s -o body -w \"HTTP:%{http_code} TIME:%{time_total}\" https://freein-ai.pages.dev/health\nhttp_status:    200\ntime_total:     0.10s\n\nbody:\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n\nsummary:\n- health: normal. status=\"ok\", HTTP 200, 0.10s.\n- default model: deepseek-v4.1-flash (default:true, label \"DeepSeek V4.1 Flash\") -- from live response.\n- model ids: auto, unlimited, deepseek-v4.1-flash (models_source: gateway).\n- rate limits: 1200 req / 3600s per IP (dsh), 1200 req / 3600s per API key; daily_token_cap null.\n- sessions: /v1/session, ttl default 3600s, max 2592000s.\n- previous run (Wed Dec 30 04:53:52 UTC 2026) also 200/ok, same model -- no change.\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ find / -maxdepth 4 -type f \\( -name \"*.txt\" -o -name \"*.md\" -o -name \"*.json\" -o -name \"*.csv\" \\) 2>/dev/null | grep -v proc | head -50",
-          "result": "/boot/grub/gfxblacklist.txt\n/home/zeus/content/v12.txt\n/home/zeus/content/mon5.txt\n/home/zeus/content/m1.txt\n/home/zeus/content/c2.txt\n/home/zeus/content/v7.txt\n/home/zeus/content/d1.txt\n/home/zeus/content/t1.txt\n/home/zeus/content/mark.txt\n/home/zeus/content/k4.txt\n/home/zeus/content/v6.txt\n/home/zeus/content/w3.txt\n/home/zeus/content/s1.txt\n/home/zeus/content/k3.txt\n/home/zeus/content/q2.txt\n/home/zeus/content/mon10.txt\n/home/zeus/content/q3.txt\n/home/zeus/content/tfex_final.txt\n/home/zeus/content/s5.txt\n/home/zeus/content/tfex_after.txt\n/home/zeus/content/c1.txt\n/home/zeus/content/e1.txt\n/home/zeus/content/w7.txt\n/home/zeus/content/tfex_state.txt\n/home/zeus/content/s4.txt\n/home/zeus/content/mon11.txt\n/home/zeus/content/g6.txt\n/home/zeus/content/mon13.txt\n/home/zeus/content/tfex_who.txt\n/home/zeus/content/g4.txt\n/home/zeus/content/mon4.txt\n/home/zeus/content/t2.txt\n/home/zeus/content/tfex_off2.txt\n/home/zeus/content/m2.txt\n/home/zeus/content/v1.txt\n/home/zeus/content/v11.txt\n/home/zeus/content/h1.txt\n/home/zeus/content/f1.txt\n/home/zeus/content/mon2.txt\n/home/zeus/content/mon8.txt\n/home/zeus/content/mk3.txt\n/home/zeus/content/k5.txt\n/home/zeus/content/mon6.txt\n/home/zeus/content/z1.txt\n/home/zeus/content/q5.txt\n/home/zeus/content/f3.txt\n/home/zeus/content/mon3.txt\n/home/zeus/content/s6.txt\n/home/zeus/content/patch1.txt\n/home/zeus/content/w5.txt\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls /home/zeus/content | wc -l; echo \"---\"; ls /home/zeus/content | head -30",
-          "result": "127\n---\n1cd\nARTEX\nOpenBot\nScopeSentry\nandroshell\nc1.txt\nc2.txt\ncloudflared\nd1.txt\nd2.txt\ne1.txt\nf1.txt\nf2.txt\nf3.txt\nf4.txt\nfeed_server.py\nfreein-bot\nfrp-removal-plan-SM-A225F.md\ng1.txt\ng2.txt\ng3.txt\ng4.txt\ng5.txt\ng6.txt\nh1.txt\nh2.txt\nholyshit\nk1.txt\nk2.txt\nk3.txt\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls /home/zeus/content | grep -i count; echo \"===\"; grep -rl \"count 18\" /home/zeus 2>/dev/null | head",
-          "result": "===",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/zeus/content; ls | grep -E \"^[a-z][0-9]+\\.txt$\" | sed 's/[a-z]//;s/\\.txt//' | sort -n | uniq -c | head; echo \"===\"; ls /home/zeus/content | grep -iE \"count|18\"",
-          "result": "18 1\n     13 2\n     10 3\n      7 4\n      6 5\n      5 6\n      3 7\n      2 8\n      2 9\n      1 10\n===",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/zeus/content; for f in *.txt; do echo \"===== $f =====\"; head -5 \"$f\"; done 2>/dev/null | head -80",
-          "result": "===== c1.txt =====\nsha256:594f970ba21a2eedc01ca2591fc716e601ccea50e83f12c062c91fc4227ce16c\nmt5-tfex:ready 5.77GB\n06:50:59\n===== c2.txt =====\nname: tfex-feed\nservices:\n  mt5:\n    container_name: mt5-tfex\n    environment:\n===== d1.txt =====\n17\n[1/7] Mono is already installed.\n[2/7] File /config/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe already exists.\n[4/7] File /config/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe is installed. Running MT5...\n[5/7] Python is already installed in Wine.\n===== d2.txt =====\n[6/7] Installing Python libraries\nRequirement already satisfied: pip in c:\\program files\\python39\\lib\\site-packages (26.0.1)\r\n[6/7] Installing MetaTrader5 library in Windows\n[6/7] Checking and installing mt5linux library in Windows if necessary\n06:37:39 mt5-tfex not running -> recreating from compose\n===== e1.txt =====\n[7/7] Starting the mt5linux server...\n[7/7] Failed to start the mt5linux server on port 8001.\nINFO:SLAVE/8001:server started on [0.0.0.0]:8001\r\n06:40:01 API not connected to MT5 -> restarting uvicorn\n06:45:12 API not connected to MT5 -> restarting uvicorn\n===== f1.txt =====\n2026-12-12T10:50:29Z studio-keepalive already active\n2026-12-12T10:50:29Z mt5-tfex start failed\n2026-12-12T10:50:29Z tfex watchdog already running\n2026-12-12T10:50:29Z rearm done (uptime=558.66s)\n---\n===== f2.txt =====\n Container mt5-tfex  Creating\nError response from daemon: No such image: mt5-tfex:ready\n===== f3.txt =====\n mt5 Pulling \n caaaf68d51ea Pulling fs layer \n c0f8eff906b8 Pulling fs layer \n 245f8c10cf97 Pulling fs layer \n c289e6252ced Pulling fs layer \n===== f4.txt =====\nroot=/teamspace/docker\ngmag11/metatrader5_vnc:latest 5.77GB\nmt5-tfex Up 9 seconds\nls: cannot open directory '/teamspace/docker': Permission denied\n===== g1.txt =====\ngmag11/metatrader5_vnc:latest 5.77GB\nmt5-tfex Up 17 seconds\n===== g2.txt =====\ngmag11/metatrader5_vnc:latest 5.77GB\nmt5-tfex Up About a minute\n===== g3.txt =====\n10:59:39\n-rw-r--r-- 1 nli421013 nli421013 0 Dec 12 10:59 /teamspace/studios/this_studio/tfex-feed/mt5-image.tar.gz\n===== g4.txt =====\n/teamspace/studios/this_studio/tfex-feed/watchdog.sh 2663 20eaaccc9ed23fa131551a8802e50c65d6782552e2e71f3cb0755c48f905aee1\n/teamspace/studios/this_studio/tfex-feed/start.sh 2983 795ba9b87a59da42e3e45d0a9cfc4e40d2ca367fcc4b57cf6c582e98f195c028\n===== g5.txt =====\n795ba9b87a59da42e3e45d0a9cfc4e40d2ca367fcc4b57cf6c582e98f195c028  start.sh\n20eaaccc9ed23fa131551a8802e50c65d6782552e2e71f3cb0755c48f905aee1  watchdog.sh\n-rw-r--r-- 1 nli421013 nli421013 60555264 Dec 12 11:02 mt5-image.tar.gz\n===== g6.txt =====\n-rw-r--r-- 1 nli421013 nli421013 243007488 Dec 12 11:04 mt5-image.tar.gz\nnohup: ignoring input\n===== h1.txt =====\nnohup: ignoring input\nSAVED-OK\n-rw-r--r-- 1 nli421013 nli421013 2084078691 Dec 12 11:16 mt5-image.tar.gz\n/dev/mapper/vg_data-lv_data  369G   54G  296G  16% /teamspace\nGZIP-OK\n===== h2.txt =====\nGZIP_RC=0\n===== k1.txt =====\n14:50:36\n14:49:46 mt5-tfex not running -> recreating from compose\n14:49:46 loading mt5 image from local tarball\n===== k2.txt =====\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/zeus/content; ls -la | tail -30; echo \"===\"; find / -maxdepth 4 -iname \"*count*\" 2>/dev/null | grep -v proc | head",
-          "result": "-rw-r--r-- 1 nli421013 nli421013      353 Dec 30 10:09 tfex_off2.txt\n-rw-r--r-- 1 nli421013 nli421013      135 Dec 30 10:00 tfex_state.txt\n-rw-r--r-- 1 nli421013 nli421013      385 Dec 30 10:08 tfex_state3.txt\n-rw-r--r-- 1 nli421013 nli421013      478 Dec 30 10:08 tfex_who.txt\n-rwxr--r-- 1 nli421013 nli421013    36376 Dec  9 07:31 tunnl-artex.log\n-rwxr--r-- 1 nli421013 nli421013    50505 Dec  9 07:31 tunnl-scopesentry.log\n-rw-r--r-- 1 nli421013 nli421013      228 Dec 30 10:09 v1.txt\n-rw-r--r-- 1 nli421013 nli421013      350 Dec 30 10:17 v10.txt\n-rw-r--r-- 1 nli421013 nli421013      944 Dec 30 10:20 v11.txt\n-rw-r--r-- 1 nli421013 nli421013      441 Dec 30 10:20 v12.txt\n-rw-r--r-- 1 nli421013 nli421013      205 Dec 30 10:20 v13.txt\n-rw-r--r-- 1 nli421013 nli421013      301 Dec 30 10:10 v2.txt\n-rw-r--r-- 1 nli421013 nli421013      617 Dec 30 10:11 v3.txt\n-rw-r--r-- 1 nli421013 nli421013     2056 Dec 30 10:11 v4.txt\n-rw-r--r-- 1 nli421013 nli421013      407 Dec 30 10:12 v5.txt\n-rw-r--r-- 1 nli421013 nli421013     2146 Dec 30 10:13 v6.txt\n-rw-r--r-- 1 nli421013 nli421013     1032 Dec 30 10:13 v7.txt\n-rw-r--r-- 1 nli421013 nli421013     1888 Dec 30 10:13 v8.txt\n-rw-r--r-- 1 nli421013 nli421013      163 Dec 30 10:17 v9.txt\n-rwxr--r-- 1 nli421013 nli421013     8792 Dec 30 10:37 w1.txt\n-rwxr--r-- 1 nli421013 nli421013     1796 Dec 30 10:38 w2.txt\n-rw-r--r-- 1 nli421013 nli421013     2064 Dec 30 10:39 w3.txt\n-rw-r--r-- 1 nli421013 nli421013     1780 Dec 30 10:40 w4.txt\n-rw-r--r-- 1 nli421013 nli421013      468 Dec 30 10:41 w5.txt\n-rw-r--r-- 1 nli421013 nli421013      178 Dec 30 10:42 w6.txt\n-rw-r--r-- 1 nli421013 nli421013       82 Dec 30 10:44 w7.txt\n-rwxr--r-- 1 nli421013 nli421013      231 Dec 13 04:31 x1.txt\n-rwxr--r-- 1 nli421013 nli421013      652 Dec 13 05:44 y1.txt\n-rwxr--r-- 1 nli421013 nli421013      166 Dec 13 07:29 z1.txt\n-rwxr--r-- 1 nli421013 nli421013       89 Dec 13 11:44 za1.txt\n===\n/sys/kernel/warn_count\n/sys/kernel/oops_count\n/sys/power/wakeup_count\n/etc/sysctl.d/10-map-count.conf\n/etc/pam.d/common-account\n/usr/include/linux/counter.h\n/usr/lib/git-core/git-count-objects\n/usr/share/perl5/IBswcountlimits.pm\n/usr/share/pam/common-account\n/usr/share/pam/common-account.md5sums\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/zeus/content; for f in v9.txt v10.txt v11.txt v12.txt v13.txt w5.txt w6.txt w7.txt tfex_state.txt tfex_state3.txt tfex_who.txt tfex_off2.txt; do echo \"===== $f =====\"; cat \"$f\"; echo; done",
-          "result": "===== v9.txt =====\n== killed at\nWed Dec 30 10:14:36 UTC 2026\nmt5-tfex|Exited (0) 3 minutes ago\n== after 150s idle\nWed Dec 30 10:17:07 UTC 2026\nmt5-tfex|Exited (0) 5 minutes ago\nDONE\n\n===== v10.txt =====\n== fresh shell test\nWed Dec 30 10:17:59 UTC 2026\n52996 bash /teamspace/studios/this_studio/tfex-feed/watchdog.sh\n53574 ssh -i /teamspace/studios/this_studio/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -R 80:localhost:8002 stable@proxy.tunnl.gg\nmt5-tfex|Up 37 seconds\nEND\n\n===== v11.txt =====\n== files referencing start-mt5/start.sh\n/teamspace/studios/this_studio/v7.txt\n/teamspace/studios/this_studio/v6.txt\n/teamspace/studios/this_studio/tfex_final.txt\n/teamspace/studios/this_studio/tfex_after.txt\n/teamspace/studios/this_studio/g4.txt\n/teamspace/studios/this_studio/.zshrc\n/teamspace/studios/this_studio/tfex_off2.txt\n/teamspace/studios/this_studio/v1.txt\n/teamspace/studios/this_studio/.bashrc\n/teamspace/studios/this_studio/v11.txt\n/teamspace/studios/this_studio/tfex_fix2.txt\n/teamspace/studios/this_studio/.bash_history\n/teamspace/studios/this_studio/.bashrc.bak-tfex-20261230\n/teamspace/studios/this_studio/tfex_hooks.txt\n/teamspace/studios/this_studio/.zsh_history\n/teamspace/studios/this_studio/tfex_hook.txt\n/teamspace/studios/this_studio/.zshrc.bak-tfex-20261230\n/teamspace/studios/this_studio/v3.txt\n/teamspace/studios/this_studio/v5.txt\n/teamspace/studios/this_studio/tfex_off.txt\n== omz custom\nexample.zsh\nplugins\nthemes\n\n===== v12.txt =====\nHOME=/teamspace/studios/this_studio\n== real homes\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 10:15 /home/zeus\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 10:20 /teamspace/studios/this_studio\n== hook in /home/zeus\ngrep: /home/zeus/.zshrc: No such file or directory\ngrep: /home/zeus/.bashrc: No such file or directory\ngrep: /home/zeus/.bash_profile: No such file or directory\n== bash_profile\n== state\nmt5-tfex|Exited (0) About a minute ago\n\n===== v13.txt =====\nHOME=/teamspace/studios/this_studio\ngrep: /home/zeus/.zshrc: No such file or directory\ngrep: /home/zeus/.bashrc: No such file or directory\ndrwxr-xr-x 1 nli421013 nli421013 4096 Dec 30 10:15 /home/zeus\nEND\n\n===== w5.txt =====\n== rearm.sh around guard\n49-fi\n50-\n51:exit 0  # TFEX paused 2026-12-30 on Ash word - remove this line to re-enable\n52-# 3. MT5 container (image is on persistent storage now, so this is a start, not a pull).\n53-docker start mt5-tfex >/dev/null 2>&1 && log \"mt5-tfex started\" || log \"mt5-tfex start failed\"\n== kill stack\n== state\nmt5-tfex|Exited (0) Less than a second ago\n== keepalive still up\n1881 bash /teamspace/studios/this_studio/keepalive/studio-keepalive.sh\nEND\n\n===== w6.txt =====\n== fresh shell verify\nWed Dec 30 10:42:20 UTC 2026\nmt5-tfex|Exited (0) About a minute ago\n== keepalive\n1881 bash /teamspace/studios/this_studio/keepalive/studio-keepalive.sh\nEND\n\n===== w7.txt =====\n== after 2 min\nWed Dec 30 10:44:56 UTC 2026\nmt5-tfex|Exited (0) 3 minutes ago\nEND\n\n===== tfex_state.txt =====\n== date\nWed Dec 30 10:00:17 UTC 2026\n== docker ps\n== procs\n1900 bash /teamspace/studios/this_studio/tfex-feed/watchdog.sh\n== listeners\n\n===== tfex_state3.txt =====\n== date\nWed Dec 30 10:08:05 UTC 2026\n== procs\n== containers\nmt5-tfex|Up 55 seconds\n== restart policy\nunless-stopped\n== compose restart line\n5:    restart: unless-stopped\n== listeners\nLISTEN 0      4096         0.0.0.0:8001       0.0.0.0:*                                             \nLISTEN 0      4096            [::]:8001          [::]:*                                             \n\n===== tfex_who.txt =====\n== started\n2026-12-30T10:07:10.111843162Z 2026-12-30T10:06:11.578339097Z\n== events\n1798625078 create\n1798625081 start\n1798625166 kill\n1798625173 stop\n1798625173 die\n1798625231 start\n== run_start.log tail\nREADY 100% (Keep-Alive running in background)\nBase URL : https://wise-pine-6a37cd31.tunnl.gg\nHistory  : https://wise-pine-6a37cd31.tunnl.gg/history/GOZ26?timeframe=M1&count=500\nWebSocket: wss://wise-\n… (ตัด 456 ตัวอักษร)",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/zeus/content; ls -lt | head -20; echo \"===\"; cat /home/zeus/content/tfex_final.txt 2>/dev/null | head -40",
-          "result": "total 40392\n-rw-r--r-- 1 nli421013 nli421013       82 Dec 30 10:44 w7.txt\n-rw-r--r-- 1 nli421013 nli421013      178 Dec 30 10:42 w6.txt\n-rw-r--r-- 1 nli421013 nli421013      468 Dec 30 10:41 w5.txt\ndrwxr-xr-x 1 nli421013 nli421013     4096 Dec 30 10:41 keepalive\n-rw-r--r-- 1 nli421013 nli421013     1780 Dec 30 10:40 w4.txt\n-rw-r--r-- 1 nli421013 nli421013     2064 Dec 30 10:39 w3.txt\n-rwxr--r-- 1 nli421013 nli421013     1796 Dec 30 10:38 w2.txt\n-rwxr--r-- 1 nli421013 nli421013     8792 Dec 30 10:37 w1.txt\ndrwxr-xr-x 1 nli421013 nli421013     4096 Dec 30 10:26 tfex-feed\n-rw-r--r-- 1 nli421013 nli421013      205 Dec 30 10:20 v13.txt\n-rw-r--r-- 1 nli421013 nli421013      441 Dec 30 10:20 v12.txt\n-rw-r--r-- 1 nli421013 nli421013      944 Dec 30 10:20 v11.txt\n-rw-r--r-- 1 nli421013 nli421013      350 Dec 30 10:17 v10.txt\n-rw-r--r-- 1 nli421013 nli421013      163 Dec 30 10:17 v9.txt\n-rw-r--r-- 1 nli421013 nli421013     1888 Dec 30 10:13 v8.txt\n-rw-r--r-- 1 nli421013 nli421013     1032 Dec 30 10:13 v7.txt\n-rw-r--r-- 1 nli421013 nli421013     2146 Dec 30 10:13 v6.txt\n-rw-r--r-- 1 nli421013 nli421013      407 Dec 30 10:12 v5.txt\n-rw-r--r-- 1 nli421013 nli421013     2056 Dec 30 10:11 v4.txt\n===\n== bashrc hook line\n16:pgrep -f \"tfex-feed/watchdog.sh\" >/dev/null 2>&1 || start-mt5\n== final tfex procs\n== containers\n== done\nWed Dec 30 10:02:03 UTC 2026\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/zeus/content; grep -rn \"count 18\\|count=18\\|count:18\" . 2>/dev/null | head; echo \"===\"; grep -rln \"18\" . 2>/dev/null | head",
-          "result": "spawnSync /bin/sh ETIMEDOUT",
-          "ok": false
-        }
-      ],
-      "answer": "สำรวจไฟล์ใน /home/zeus/content พบ 127 ไฟล์ ไม่มีชื่อที่ตรง \"count 18\"\nค้นหาคำ \"count 18\" ในเนื้อหาไม่พบ\nไม่ได้ใช้มือถือ\nผล: ไม่พบงานที่ตรงคำสั่ง\nมือถือใช้ 0 นาที",
-      "model": "unlimited",
-      "person": "web:KTrDqKRkPe-B",
-      "ms": 207451
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T17:16:27.686Z",
+  "updated_at": "2026-12-30T17:31:37.076Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -750,10 +696,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T17:16:27.686Z",
+      "last_run": "2026-12-30T17:31:37.076Z",
       "last_status": "ok",
-      "last_run_id": "r-myaeckrm2hc",
-      "count": 8
+      "last_run_id": "r-myaevlbw0ce",
+      "count": 9
     },
     "handoff": {
       "name": "handoff",
