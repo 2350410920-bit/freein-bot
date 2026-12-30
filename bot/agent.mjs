@@ -16,9 +16,14 @@ export const MODELS = ["unlimited", "auto", "deepseek-v4.1-flash"];
 // A visitor's memory starts empty and never sees the owner's.
 export const personKey = (person) => {
   const p = String(person || "").trim();
+  // "anon" is a stranger with no code: it is never the owner and never gets a file.
+  if (p === "anon") return "anon";
   if (!p || p === "owner" || p === "app" || p === "telegram") return "owner";
   return p.replace(/[^a-zA-Z0-9:_-]/g, "").slice(0, 60) || "owner";
 };
+
+// A stranger with no code has no memory at all: nothing read, nothing written.
+export const isAnon = (person) => String(person || "").trim() === "anon";
 
 export const paths = (root) => ({
   bot: path.join(root, "bot"),
@@ -44,6 +49,13 @@ export function loadBot(root, id, person) {
   const p = botPaths(root, id);
   fs.mkdirSync(p.inbox, { recursive: true });
   const who = personKey(person);
+  if (who === "anon") {
+    // No file is created for a stranger, not even an empty one.
+    return {
+      id, person: "anon", memoryFile: null, memory: [],
+      instructions: (() => { try { return fs.readFileSync(p.instructions, "utf8").trim(); } catch { return ""; } })(),
+    };
+  }
   // The owner keeps the file his Telegram memory already lives in; anyone else gets their own
   // file, created empty on first contact.
   const file = who === "owner" ? p.memory : path.join(p.people, who + ".json");
@@ -292,6 +304,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
   }
   state.updated_at = new Date().toISOString();
   writeJson(p.state, state);
-  writeJson(bot.memoryFile, bot.memory);
+  // A stranger's turn writes no memory file: there is none to write.
+  if (bot.memoryFile) writeJson(bot.memoryFile, bot.memory);
   return run;
 }
