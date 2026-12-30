@@ -440,6 +440,13 @@ export default {
     if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/icon-192.png") return png(ICON192);
     if (url.pathname === "/icon-512.png") return png(ICON512);
+    if (url.pathname === "/api/studio/phone-key") {
+      // The phone key never sits in the repo or in a chat message: the Studio pulls it here over
+      // the same bearer secret it uses for work, and keeps it in memory only.
+      const a = req.headers.get("authorization") || "";
+      if (!env.STUDIO_SECRET || a !== "Bearer " + env.STUDIO_SECRET) return json({ ok: false }, 401);
+      return json({ ok: true, key: env.MOBILERUN_KEY || "" });
+    }
     if (url.pathname === "/api/ad-stats") {
       if ((req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 401);
       const j = await (await queue(env).fetch("https://q/adstat")).json();

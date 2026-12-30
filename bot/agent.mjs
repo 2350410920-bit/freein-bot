@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
+import * as phone from "./phone.mjs";
 
 export const API = (process.env.FREEIN_API || "https://freein-ai.pages.dev/v1").replace(/\/+$/, "");
 export const MODEL = process.env.FREEIN_MODEL || "deepseek-v4.1-flash";
@@ -42,12 +43,21 @@ const TOOLS = [
   { type: "function", function: { name: "write_file", description: "Write a file under bot/work. The folder is shared with the other bots and stays for the next run.", parameters: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] } } },
   { type: "function", function: { name: "read_file", description: "Read a file under bot/work.", parameters: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } } },
   { type: "function", function: { name: "remember", description: "Save one durable fact to your own memory. Other bots do not see it.", parameters: { type: "object", properties: { fact: { type: "string" } }, required: ["fact"] } } },
+  { type: "function", function: { name: "phone_start", description: "Start the cloud Android phone (a real phone in the cloud). Only when the user actually asks you to do something on a phone. It costs minutes from a 60-minute monthly free plan, so do not start it to look around. It refuses to start if a phone is already running.", parameters: { type: "object", properties: { name: { type: "string", description: "a short label for this session" } } } } },
+  { type: "function", function: { name: "phone_state", description: "Read what is on the phone screen: visible text and the elements you can tap, each with the x,y to tap.", parameters: { type: "object", properties: {} } } },
+  { type: "function", function: { name: "phone_tap", description: "Tap the phone screen at x,y (the coordinates phone_state gives you).", parameters: { type: "object", properties: { x: { type: "number" }, y: { type: "number" } }, required: ["x", "y"] } } },
+  { type: "function", function: { name: "phone_swipe", description: "Swipe on the phone screen from x1,y1 to x2,y2.", parameters: { type: "object", properties: { x1: { type: "number" }, y1: { type: "number" }, x2: { type: "number" }, y2: { type: "number" }, duration: { type: "number", description: "milliseconds, default 300" } }, required: ["x1", "y1", "x2", "y2"] } } },
+  { type: "function", function: { name: "phone_type", description: "Type text into the field that is already focused on the phone. Tap the field first.", parameters: { type: "object", properties: { text: { type: "string" }, clear: { type: "boolean", description: "clear the field first" } }, required: ["text"] } } },
+  { type: "function", function: { name: "phone_screenshot", description: "Take a screenshot of the phone and send it into the chat so the user can see what you did.", parameters: { type: "object", properties: {} } } },
+  { type: "function", function: { name: "phone_stop", description: "Stop the phone. Call this as soon as the phone work is done; the turn also stops it automatically at the end.", parameters: { type: "object", properties: {} } } },
   { type: "function", function: { name: "hand_off", description: "Hand a task to another bot. That bot runs right after you finish, does the work, and its answer is recorded.", parameters: { type: "object", properties: { to: { type: "string", description: "bot id, for example ops" }, task: { type: "string", description: "the task, in full, with everything that bot needs" } }, required: ["to", "task"] } } },
 ];
 
 export const label = (name, args) =>
   name === "run_shell" ? "$ " + (args.cmd || "")
   : name === "remember" ? args.fact || ""
+  : name === "phone_tap" ? "tap " + (args.x || 0) + "," + (args.y || 0)
+  : name === "phone_type" ? "type: " + (args.text || "")
   : name === "hand_off" ? "→ " + (args.to || "?") + ": " + (args.task || "")
   : (args.path || "");
 
@@ -57,8 +67,17 @@ function inside(work, p) {
   return abs;
 }
 
-function execute(root, work, bot, name, args) {
+async function execute(root, work, bot, name, args) {
   try {
+    if (phone.isPhoneTool(name)) {
+      if (name === "phone_start") return await phone.start(root, args || {});
+      if (name === "phone_state") return await phone.state(root);
+      if (name === "phone_tap") return await phone.tap(root, args.x, args.y);
+      if (name === "phone_swipe") return await phone.swipe(root, args || {});
+      if (name === "phone_type") return await phone.typeText(root, args.text, args.clear);
+      if (name === "phone_screenshot") return await phone.screenshot(root, work);
+      if (name === "phone_stop") return await phone.stop(root);
+    }
     if (name === "run_shell") {
       try {
         const out = execSync(args.cmd || "", { cwd: work, timeout: 60000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
@@ -97,6 +116,7 @@ ${bot.instructions ? "Your job:\n" + bot.instructions + "\n" : ""}Rules:
 - Use run_shell when a fact has to be checked on the machine. Never invent command output.
 - Use remember for durable facts about the user or the work.
 - Use hand_off when the work belongs to another bot, and put everything that bot needs into the task.
+- You have a real cloud Android phone. Use phone_start only when the user asks you to do something on a phone; it costs minutes from a 60-minute monthly free plan. Read the screen with phone_state, act with phone_tap / phone_swipe / phone_type, and call phone_screenshot when the user should see the result. The phone is stopped automatically when the turn ends, so report the minutes it used.
 ${extra ? extra + "\n" : ""}What you remember:
 ${bot.memory.length ? bot.memory.map((m, i) => `${i + 1}. ${m.fact}`).join("\n") : "(ยังไม่มีอะไร)"}`;
 }
@@ -130,7 +150,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
     else {
       messages = state.pending.messages;
       const c = state.pending.call;
-      const r = execute(root, p.work, bot, c.name, c.args);
+      const r = await execute(root, p.work, bot, c.name, c.args);
       steps.push({ tool: c.name, arg: label(c.name, c.args), result: r.text, ok: r.ok });
       messages.push({ role: "tool", tool_call_id: c.id, content: r.text });
       state.pending = null;
@@ -159,12 +179,20 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
             answer = "ขออนุญาตก่อน: " + label(name, args);
             break outer;
           }
-          const r = execute(root, p.work, bot, name, args);
-          steps.push({ tool: name, arg: label(name, args), result: r.text, ok: r.ok });
+          const r = await execute(root, p.work, bot, name, args);
+          steps.push({ tool: name, arg: label(name, args), result: r.text, ok: r.ok, photo: r.photo });
           messages.push({ role: "tool", tool_call_id: call.id, content: r.text });
         }
       }
       if (status === "ok" && !answer) answer = "(จบโดยไม่มีคำตอบ)";
+      // The phone never outlives the turn: whatever happened above, it gets stopped here and the
+      // minutes it used are written into the answer the user reads.
+      if (steps.some((x) => String(x.tool).startsWith("phone_"))) {
+        try {
+          const st = await phone.stop(root);
+          if (st && st.text && !st.already) answer += "\n\n" + st.text;
+        } catch (e) { answer += "\n\n(ปิดมือถือไม่สำเร็จ: " + String(e.message || e).slice(0, 120) + ")"; }
+      }
     } catch (e) { status = "error"; answer = String(e.message || e); }
   }
 
@@ -174,6 +202,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
     handoff_from: handoffFrom || undefined,
     message: message || (approve ? "(อนุมัติ " + approve + ")" : ""),
     status, steps, answer, model: MODEL, ms: Date.now() - started,
+    photo: (steps.map((x) => x.photo).filter(Boolean).slice(-1)[0]) || undefined,
   };
   state.bot = "freein-bot";
   state.runs = [run, ...(state.runs || [])].slice(0, 40);

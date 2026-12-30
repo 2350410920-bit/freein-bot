@@ -19,6 +19,13 @@ if (!WORKER || !SECRET) { console.error("no worker/secret in " + path.join(ROOT,
 
 const auth = { authorization: "Bearer " + SECRET, "content-type": "application/json" };
 
+// The cloud-phone key is pulled from the worker at boot so it never lives in the repo or a chat.
+try {
+  const r = await fetch(WORKER + "/api/studio/phone-key", { headers: auth });
+  const j = await r.json();
+  if (j && j.key) { process.env.MOBILERUN_API_KEY = j.key; log("phone key loaded from worker"); }
+} catch (e) { log("phone key not loaded", e.message); }
+
 async function beat() {
   try {
     await fetch(WORKER + "/api/studio/beat", { method: "POST", headers: auth, body: JSON.stringify({ at: new Date().toISOString(), pid: process.pid }) });
