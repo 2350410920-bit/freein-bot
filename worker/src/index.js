@@ -1,8 +1,27 @@
 import PAGE from "./page.html";
+import APP from "./app.html";
+import SW from "./sw.mjs";
+import { ICON192, ICON512 } from "./icons.mjs";
 
 const OWNER = "2350410920-bit";
 const REPO = "freein-bot";
 const BRANCH = "main";
+
+// The installed app: a phone-shaped shell that talks to the same worker. It opens from the
+// service worker's cache with no network and says the bot is offline instead of showing nothing.
+const MANIFEST = {
+  name: "freein bot", short_name: "bot", description: "\u0e1a\u0e2d\u0e17\u0e17\u0e35\u0e48\u0e21\u0e35\u0e04\u0e2d\u0e21\u0e02\u0e2d\u0e07\u0e15\u0e31\u0e27\u0e40\u0e2d\u0e07",
+  start_url: "/app", scope: "/", display: "standalone", orientation: "portrait",
+  background_color: "#f6f4ee", theme_color: "#f6f4ee", lang: "th", dir: "ltr",
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ],
+};
+const png = (b64) => new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), {
+  headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
+});
 
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -114,13 +133,32 @@ async function telegram(req, env) {
     who: (m.from && (m.from.username || m.from.first_name)) || "?", message_id: m.message_id, at: new Date().toISOString(),
   };
   if (await studioAlive(env)) {
-    await env.BOTKV.put("tq:" + String(Date.now()).padStart(14, "0") + ":" + (u.update_id || 0), JSON.stringify(payload), { expirationTtl: 3600 });
+    await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
     return json({ ok: true, route: "studio" });
   }
   const status = await dispatch(env, "bot", {
     text: payload.text, key: env.DEMO_KEY || "", allow: "1", kind: "telegram",
     tg_chat: chatId, tg_msg: String(m.message_id || ""),
   });
+  return json({ ok: true, route: "github", queued: status === 204 });
+}
+
+// ---- the app: one message in, one answer out, same queue the Telegram path uses ----
+async function appSay(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const text = String(b.text || "").trim();
+  const key = String(b.key || "").trim();
+  if (!text) return json({ ok: false, error: "\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21" }, 400);
+  if (!env.DEMO_KEY || key !== env.DEMO_KEY) return json({ ok: false, error: "key \u0e44\u0e21\u0e48\u0e16\u0e39\u0e01" }, 401);
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
+  const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app", who: "app", at: new Date().toISOString() };
+  if (await studioAlive(env)) {
+    await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+    return json({ ok: true, route: "studio" });
+  }
+  const status = await dispatch(env, "bot", { text: payload.text, key: env.DEMO_KEY, allow: "1", kind: "app" });
   return json({ ok: true, route: "github", queued: status === 204 });
 }
 
@@ -142,14 +180,9 @@ async function studioAlive(env) {
 
 async function studioPull(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
-  const list = await env.BOTKV.list({ prefix: "tq:", limit: 10 });
-  const updates = [];
-  for (const k of list.keys) {
-    const v = await env.BOTKV.get(k.name);
-    await env.BOTKV.delete(k.name);
-    if (v) { try { updates.push(JSON.parse(v)); } catch {} }
-  }
-  return json({ ok: true, updates, alive: true });
+  const r = await queue(env).fetch("https://q/pull");
+  const j = await r.json();
+  return json({ ok: true, updates: j.updates || [], alive: true });
 }
 
 async function studioReply(req, env) {
@@ -157,6 +190,10 @@ async function studioReply(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   if (!b.chat_id || !b.text) return json({ ok: false, error: "chat_id and text required" }, 400);
+  if (String(b.chat_id) === "app") {
+    await env.BOTKV.put("app_last", JSON.stringify({ at: new Date().toISOString(), text: String(b.text).slice(0, 4000) }), { expirationTtl: 60 * 60 * 24 * 7 });
+    return json({ ok: true, app: true });
+  }
   const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text: String(b.text).slice(0, 4000), disable_web_page_preview: true });
   return json({ ok: r.ok, status: r.status });
 }
@@ -193,6 +230,31 @@ async function tgReply(req, env) {
   const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text: String(b.text).slice(0, 4000), disable_web_page_preview: true });
   return json({ ok: r.ok, status: r.status });
 }
+
+// One Durable Object holds the work queue. KV would have been cheaper, but a write followed
+// immediately by a read from another colo can miss for up to a minute, and that minute is the
+// whole point of moving the bot onto the Studio.
+export class Queue {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/push") {
+      const item = await req.json();
+      const list = (await this.state.storage.get("q")) || [];
+      list.push(item);
+      await this.state.storage.put("q", list.slice(-50));
+      return json({ ok: true, n: list.length });
+    }
+    if (url.pathname === "/pull") {
+      const list = (await this.state.storage.get("q")) || [];
+      if (list.length) await this.state.storage.put("q", []);
+      return json({ ok: true, updates: list });
+    }
+    return json({ ok: false }, 404);
+  }
+}
+
+const queue = (env) => env.QUEUE.get(env.QUEUE.idFromName("main"));
 
 export default {
   // The clock for routines. GitHub's own cron is a 5 minute floor with a long, unpredictable
@@ -239,6 +301,17 @@ export default {
       return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [] });
     }
     if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await env.BOTKV.get("last_cron"), studio_alive: await studioAlive(env) });
+    if (url.pathname === "/app") return new Response(APP, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "no-store" } });
+    if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
+    if (url.pathname === "/icon-192.png") return png(ICON192);
+    if (url.pathname === "/icon-512.png") return png(ICON512);
+    if (url.pathname === "/api/app/last") {
+      let last = null;
+      try { last = JSON.parse((await env.BOTKV.get("app_last")) || "null"); } catch {}
+      return json({ ok: true, alive: await studioAlive(env), last });
+    }
+    if (url.pathname === "/api/app/say" && req.method === "POST") return appSay(req, env);
     if (url.pathname === "/" || url.pathname === "/bot") {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
