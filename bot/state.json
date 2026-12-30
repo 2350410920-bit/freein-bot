@@ -2,6 +2,32 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya049gy9xn",
+      "at": "2026-12-30T10:37:55.051Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "direct still ok",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48126 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 4857
+    },
+    {
+      "id": "r-mya01zahylb",
+      "at": "2026-12-30T10:36:03.995Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "new host line 3",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 48243 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 306
+    },
+    {
       "id": "r-mya01y60u74",
       "at": "2026-12-30T10:36:02.544Z",
       "bot": "main",
@@ -954,56 +980,10 @@
       "answer": "ใช่ รันโค้ดใหม่แล้ว\n\n- process: pid 43449 `node .../freein-bot/service.mjs`\n- เริ่มรัน 07:12:27, ไฟล์ service.mjs แก้ล่าสุด 07:11:29 → ไฟล์ใหม่กว่า process เกิดหลังไฟล์ถูกแก้\n- log /tmp/freein-bot.log ท้ายสุด: \"phone key loaded from worker\" แล้วขึ้น \"service up\" 07:12:29 (มีข้อความ phone key แบบใหม่ เลยยืนยันว่าเป็นโค้ดชุดล่าสุด)",
       "model": "deepseek-v4.1-flash",
       "ms": 13530
-    },
-    {
-      "id": "r-my9srtk7ism",
-      "at": "2026-12-30T07:12:20.644Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "รันคำสั่งนี้เป็นคำสั่งสุดท้าย (คำสั่งเดียว) แล้วตอบแค่ KILL-SCHEDULED จบ turn ทันที:\nprintf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED\n(สคริปต์จะรอ 6 วิ ให้คำตอบออกก่อน แล้วฆ่า service ตัวเก่า ตัวคุม sup.sh จะรันโค้ดใหม่ให้เองใน 3 วิ)",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ps -eo pid,ppid,args | grep -E 'service\\.mjs|sup\\.sh' | grep -v grep",
-          "result": "  40729       1 /bin/sh /tmp/sup.sh\n  40810   40729 /usr/bin/node /teamspace/studios/this_studio/freein-bot/service.mjs\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
-          "result": "KILL-SCHEDULED\n",
-          "ok": true
-        }
-      ],
-      "answer": "KILL-SCHEDULED",
-      "model": "deepseek-v4.1-flash",
-      "ms": 8253
-    },
-    {
-      "id": "r-my9sqvck6j1",
-      "at": "2026-12-30T07:11:31.871Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "โหลดโค้ดเวอร์ชันล่าสุดใหม่ (cache-busting ด้วย ?v) แล้วรายงานผลดิบ รันคำสั่งเดียวนี้ด้วย run_shell:\ncd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798614686' && curl -fsS -o bot/agent.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs?v=1798614686' && curl -fsS -o bot/phone.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs?v=1798614686' && node --check service.mjs && node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK && grep -c 'maxSteps = 12' bot/agent.mjs && grep -c 'api/studio/photo' service.mjs && ls -l service.mjs bot/agent.mjs",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798614686' && curl -fsS -o bot/agent.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs?v=1798614686' && curl -fsS -o bot/phone.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs?v=1798614686' && node --check service.mjs && node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK && grep -c 'maxSteps = 12' bot/agent.mjs && grep -c 'api/studio/photo' service.mjs && ls -l service.mjs bot/agent.mjs",
-          "result": "CHECK-OK\n1\n1\n-rwxr--r-- 1 nli421013 nli421013 15974 Dec 30 07:11 bot/agent.mjs\n-rwxr--r-- 1 nli421013 nli421013  4276 Dec 30 07:11 service.mjs\n",
-          "ok": true
-        }
-      ],
-      "answer": "รันแล้ว ผ่านทุกขั้น ผลดิบ:\n\nCHECK-OK\n1\n1\n-rwxr--r-- 1 nli421013 nli421013 15974 Dec 30 07:11 bot/agent.mjs\n-rwxr--r-- 1 nli421013 nli421013 4276 Dec 30 07:11 service.mjs\n\nสรุป: ดาวน์โหลด 3 ไฟล์สำเร็จ, syntax check ผ่านทั้ง service.mjs, bot/agent.mjs, bot/phone.mjs, เจอ 'maxSteps = 12' 1 ครั้งใน agent.mjs และ 'api/studio/photo' 1 ครั้งใน service.mjs\n\nหมายเหตุ: service ที่รันอยู่ยังใช้โค้ดเก่า ต้องรีสตาร์ทถึงจะเป็นเวอร์ชันใหม่ ให้ ops รีสตาร์ทไหมครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 3819
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T10:36:02.544Z",
+  "updated_at": "2026-12-30T10:37:55.051Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1035,10 +1015,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T10:36:02.544Z",
+      "last_run": "2026-12-30T10:37:55.051Z",
       "last_status": "error",
-      "last_run_id": "r-mya01y60u74",
-      "count": 81
+      "last_run_id": "r-mya049gy9xn",
+      "count": 83
     }
   }
 }
