@@ -161,8 +161,24 @@ const FALLBACK_MODEL = process.env.FREEIN_MODEL_FALLBACK || "auto";
 const BUSY = "\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e42\u0e21\u0e40\u0e14\u0e25\u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14 \u0e2d\u0e35\u0e01\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48\u0e04\u0e48\u0e2d\u0e22\u0e25\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48";
 const BROKEN = "\u0e23\u0e30\u0e1a\u0e1a\u0e15\u0e2d\u0e1a\u0e01\u0e25\u0e31\u0e1a\u0e44\u0e21\u0e48\u0e1b\u0e01\u0e15\u0e34 \u0e2d\u0e35\u0e01\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48\u0e25\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48";
 
+// The gateway validates strictly: an assistant message whose content is null (which is exactly
+// what comes back when the model only emits tool calls) is rejected with "expected string,
+// received null" on the next request, and the bookkeeping fields we attach to a message are not
+// part of the API at all. Every message is normalised to a plain string before it goes out.
+function cleanMessages(messages) {
+  return (messages || []).map((m) => {
+    const o = {};
+    if (m.role) o.role = m.role;
+    o.content = typeof m.content === "string" ? m.content : m.content === null || m.content === undefined ? "" : String(m.content);
+    if (m.tool_calls) o.tool_calls = m.tool_calls;
+    if (m.tool_call_id) o.tool_call_id = m.tool_call_id;
+    if (m.name) o.name = m.name;
+    return o;
+  });
+}
+
 function modelBody(model, messages, final) {
-  const body = { model, messages, max_tokens: 1200 };
+  const body = { model, messages: cleanMessages(messages), max_tokens: 1200 };
   if (final) { body.tool_choice = "none"; } else { body.tools = TOOLS; body.tool_choice = "auto"; }
   return body;
 }
@@ -187,14 +203,25 @@ async function chat(key, messages, final, want) {
     // Never let the gateway's own JSON reach the page: it reads as a broken product.
     console.log("upstream " + res.status + " on " + first + ": " + cut(text, 400));
     const busy = res.status === 429 || res.status >= 500 || /rate_limit|too many|busy|overload/i.test(text);
-    if (!busy) throw new Error(BROKEN);
-    ({ res, text } = await postChat(key, FALLBACK_MODEL, messages, final));
-    if (!res.ok) {
-      console.log("upstream " + res.status + " on " + FALLBACK_MODEL + ": " + cut(text, 400));
-      throw new Error(res.status === 429 || /rate_limit|too many|busy/i.test(text) ? BUSY : BROKEN);
+    // A 401 from the gateway is usually its own upstream key rotating, not our key going bad, and
+    // it clears on the next attempt: one short retry before the turn is written off as broken.
+    if (res.status === 401 || res.status === 403) {
+      await new Promise((r) => setTimeout(r, 1200));
+      ({ res, text } = await postChat(key, first, messages, final));
+      if (res.ok) { /* fall through with the retried answer */ }
+      else console.log("upstream " + res.status + " on " + first + " (retry): " + cut(text, 400));
     }
-    used = FALLBACK_MODEL;
-    note = used !== first ? "\n\n(\u0e15\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22 " + used + " \u0e40\u0e1e\u0e23\u0e32\u0e30 " + first + " \u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07)" : "";
+    if (!res.ok) {
+      const stillBusy = res.status === 429 || res.status >= 500 || /rate_limit|too many|busy|overload/i.test(text);
+      if (!stillBusy) throw new Error(BROKEN);
+      ({ res, text } = await postChat(key, FALLBACK_MODEL, messages, final));
+      if (!res.ok) {
+        console.log("upstream " + res.status + " on " + FALLBACK_MODEL + ": " + cut(text, 400));
+        throw new Error(res.status === 429 || /rate_limit|too many|busy/i.test(text) ? BUSY : BROKEN);
+      }
+      used = FALLBACK_MODEL;
+      note = used !== first ? "\n\n(\u0e15\u0e2d\u0e1a\u0e14\u0e49\u0e27\u0e22 " + used + " \u0e40\u0e1e\u0e23\u0e32\u0e30 " + first + " \u0e44\u0e21\u0e48\u0e27\u0e48\u0e32\u0e07)" : "";
+    }
   }
   let j = {};
   try { j = JSON.parse(text); } catch { throw new Error(BROKEN); }
