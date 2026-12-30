@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya10j4gh62",
+      "at": "2026-12-30T11:03:06.427Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "สวัสดีครับ ชื่ออะไรก็ไม่รู้จักนะ",
+      "status": "ok",
+      "steps": [],
+      "answer": "สวัสดีครับ! ผมเป็นบอทชื่อ \"main\" ยินดีที่ได้รู้จักครับ มีอะไรให้ช่วยไหมครับ?",
+      "model": "unlimited",
+      "person": "web:OaQtG-_yLz75",
+      "ms": 10731
+    },
+    {
       "id": "r-mya0z57glvc",
       "at": "2026-12-30T11:02:07.412Z",
       "bot": "main",
@@ -819,23 +833,10 @@
       "answer": "KILL-SCHEDULED",
       "model": "deepseek-v4.1-flash",
       "ms": 3390
-    },
-    {
-      "id": "r-my9t1lp06jl",
-      "at": "2026-12-30T07:19:49.649Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ping ตอบสั้นๆ ว่า alive",
-      "status": "ok",
-      "steps": [],
-      "answer": "alive ครับนาย",
-      "model": "deepseek-v4.1-flash",
-      "ms": 893
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:02:07.412Z",
+  "updated_at": "2026-12-30T11:03:06.427Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -867,10 +868,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:02:07.412Z",
+      "last_run": "2026-12-30T11:03:06.427Z",
       "last_status": "ok",
-      "last_run_id": "r-mya0z57glvc",
-      "count": 89
+      "last_run_id": "r-mya10j4gh62",
+      "count": 90
     }
   }
 }
