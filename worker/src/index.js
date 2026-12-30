@@ -54,11 +54,17 @@ async function getJson(env, path) {
 }
 
 async function limited(env, key, seconds) {
-  const last = await env.BOTKV.get(key);
-  const now = Date.now();
-  if (last && now - Number(last) < seconds * 1000) return true;
-  await env.BOTKV.put(key, String(now), { expirationTtl: Math.max(60, seconds * 2) });
-  return false;
+  // Best effort: a KV write can fail (the free daily put limit does get hit), and a rate limiter
+  // that cannot write must let the message through rather than take the bot down with it.
+  try {
+    const last = await env.BOTKV.get(key);
+    const now = Date.now();
+    if (last && now - Number(last) < seconds * 1000) return true;
+    await env.BOTKV.put(key, String(now), { expirationTtl: Math.max(60, seconds * 2) });
+    return false;
+  } catch (e) {
+    return false;
+  }
 }
 
 async function dispatch(env, eventType, payload) {
@@ -710,7 +716,16 @@ export default {
       return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [], last_reply: lastReply });
     }
     if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await env.BOTKV.get("last_cron"), studio_alive: await studioAlive(env) });
-    if (url.pathname === "/app") return new Response(APP, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    // The page now lives on the public host. Old links keep working: a browser is sent there,
+    // while the Pages Function's own fetch (marked with the proxy header) still gets the HTML so
+    // the two hosts cannot bounce a request between them.
+    if (url.pathname === "/app" || url.pathname === "/bot") {
+      if (req.headers.get("x-freein-proxy")) {
+        const body = url.pathname === "/app" ? APP : PAGE;
+        return new Response(body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      }
+      return Response.redirect("https://freein-ai.pages.dev" + url.pathname + url.search, 302);
+    }
     if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "no-store" } });
     if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/icon-192.png") return png(ICON192);
@@ -765,7 +780,11 @@ export default {
       try { photo_at = (await (await queue(env).fetch("https://q/photo-meta")).json()).at || null; } catch {}
       return json({ ok: true, alive: await studioAlive(env), last, photo_at });
     }
-    if (url.pathname === "/api/app/say" && req.method === "POST") return appSay(req, env);
+    if (url.pathname === "/api/app/say" && req.method === "POST") {
+      // A throw here used to surface as an opaque 1101 at the edge; say what happened instead.
+      try { return await appSay(req, env); }
+      catch (e) { return json({ ok: false, code: "crash", error: String((e && e.stack) || e).slice(0, 400) }, 500); }
+    }
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
@@ -789,7 +808,7 @@ export default {
       const r = await queue(env).fetch("https://q/code?c=" + encodeURIComponent(normCode(b.code)), { method: "DELETE" });
       return json(await r.json());
     }
-    if (url.pathname === "/" || url.pathname === "/bot") {
+    if (url.pathname === "/") {
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
     return new Response("not found", { status: 404 });
