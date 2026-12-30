@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya15dm5udx",
+      "at": "2026-12-30T11:06:44.072Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "hi",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hi. I'm a bot on a shared Ubuntu machine with shell, internet, and a cloud Android phone I can drive.\n\nWhat I can do:\n- run commands and check facts on the machine (files, packages, network)\n- write files in the shared bot/work folder\n- do tasks on a real Android phone (tap, type, screenshots) — that uses minutes from a 60-minute monthly plan\n\nSo what do you need? If it's code, a file, a check, or something on a phone, tell me and I'll start.",
+      "model": "deepseek-v4.1-flash",
+      "person": "web:V1o8hpCElFFy",
+      "ms": 2235
+    },
+    {
       "id": "r-mya155lw6ut",
       "at": "2026-12-30T11:06:40.596Z",
       "bot": "main",
@@ -763,30 +777,10 @@
       "answer": "โอเค",
       "model": "deepseek-v4.1-flash",
       "ms": 1173
-    },
-    {
-      "id": "r-my9ta38bcm9",
-      "at": "2026-12-30T07:26:31.159Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ทดสอบหน้าตาใหม่: ตอบสั้นๆ ว่าเห็นบรรทัดสปอนเซอร์แยกออกมาอยู่ใต้คำตอบไหม",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null | head -30; grep -ril \"sponsor\\|สปอนเซอร์\" bot/work 2>/dev/null | head",
-          "result": "(ไม่มี output)",
-          "ok": true
-        }
-      ],
-      "answer": "ไม่เห็นครับ — ผมเห็นแค่ข้อความที่พิมพ์เข้ามา ไม่เห็นหน้าจอที่คุณเห็น เลยบอกไม่ได้ว่าบรรทัดสปอนเซอร์แยกออกมาใต้คำตอบหรือยัง\n\nถ้าอยากให้เช็คจริง บอกได้ว่าให้ดูตรงไหน (หรือส่งภาพหน้าจอมา) เดี๋ยวดูให้",
-      "model": "deepseek-v4.1-flash",
-      "ms": 6428
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:06:40.596Z",
+  "updated_at": "2026-12-30T11:06:44.072Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -818,10 +812,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:06:40.596Z",
+      "last_run": "2026-12-30T11:06:44.072Z",
       "last_status": "ok",
-      "last_run_id": "r-mya155lw6ut",
-      "count": 92
+      "last_run_id": "r-mya15dm5udx",
+      "count": 93
     }
   }
 }
