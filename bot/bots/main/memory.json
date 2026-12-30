@@ -30,5 +30,9 @@
   {
     "at": "2026-12-30T06:57:32.996Z",
     "fact": "freein-bot มี cloud phone ผ่าน mobilerun (bot/phone.mjs, ledger bot/phone.json) แต่ config.json ยังไม่มี mobilerun_key และไม่มี env MOBILERUN_API_KEY ทำให้ phone_start เปิดเครื่องไม่ได้ (ทดสอบ 2026-12-?? โควต้า 60 นาที ยังใช้ 0)"
+  },
+  {
+    "at": "2026-12-30T07:14:12.654Z",
+    "fact": "ทดสอบ 2026-12: phone_start ของ freein-bot ใช้งานได้จริงแล้ว (id เครื่อง 21df3296-f493-4f7b-8e4e-587bd139a58e, Android launcher com.android.mxLauncher3, เป็น Pixel 8) แตะไอคอน Settings ที่ 162,2174 แล้วเข้าหน้า com.android.settings สำเร็จ แต่ละรอบใช้ ~1 นาที โควต้าเดือน 60 นาที"
   }
 ]
