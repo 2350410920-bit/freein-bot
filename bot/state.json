@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya0x9p1vmx",
+      "at": "2026-12-30T11:00:33.125Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Gi",
+      "status": "ok",
+      "steps": [],
+      "answer": "สวัสดีครับ นาย",
+      "model": "unlimited",
+      "ms": 9616
+    },
+    {
       "id": "r-mya0w6oxata",
       "at": "2026-12-30T10:59:38.548Z",
       "bot": "main",
@@ -839,62 +852,10 @@
       "answer": "อ่านแล้ว 8 บรรทัดท้ายของ /tmp/freein-bot.log:\n\n07:15:33 update app-... : โหลด service.mjs ใหม่ (แก้บั๊กให้ภาพส่งได้) แล้วรีสตาร์ท\n07:15:46 run r-my9sw4u7ftb ok 12673ms\n07:15:46 loop error run is not defined\n07:16:42 update app-... : ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, screenshot\n07:17:23 run r-my9sxlrp0us ok 41263ms\n07:17:23 loop error run is not defined\n07:18:20 update app-... : คำขอปัจจุบัน (อ่านอย่างเดียว tail log)\n\nจุดที่น่าสังเกต: หลังทุก run ที่ ok จะมี \"loop error run is not defined\" ตามมาทุกครั้ง แปลว่าในโค้ด loop เรียกฟังก์ชัน run ที่ไม่มีนิยาม (น่าจะชื่ออื่นหรือไม่ได้ประกาศ) — ยังไม่ได้แก้ เพราะรอบนี้สั่งอ่านอย่างเดียว ถ้าจะให้ ops ไล่แก้บอกได้ครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 3230
-    },
-    {
-      "id": "r-my9sxlrp0us",
-      "at": "2026-12-30T07:17:23.464Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ทดสอบภาพหน้าจอจริง: phone_start, phone_state, แตะ Settings, phone_screenshot, phone_stop แล้วรายงานสั้นๆ ว่าใช้กี่นาที เหลือกี่นาที",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "phone_start",
-          "arg": "",
-          "result": "เปิดมือถือแล้ว (024b5dd4-e735-497f-ab26-7a4fdb9a170c) ใช้เวลา 11 วิ\nโควต้าเดือน 2026-12: ใช้ไป 2 นาที เหลือ 58 นาที",
-          "ok": true
-        },
-        {
-          "tool": "phone_state",
-          "arg": "",
-          "result": "จอ 1080x2400 · com.android.mxLauncher3\n1. \"Apps list\" @540,2004 [แตะได้]\n2. \"Folder: System Tools\" @162,256 [แตะได้]\n3. \"System Tools\" @162,363\n4. \"Chrome\" @414,256 [แตะได้]\n5. \"Settings\" @162,2174 [แตะได้]\n6. \"Play Store\" @414,2174 [แตะได้]\n7. \"Files\" @666,2174 [แตะได้]",
-          "ok": true
-        },
-        {
-          "tool": "phone_tap",
-          "arg": "tap 162,2174",
-          "result": "แตะที่ 162,2174 แล้ว",
-          "ok": true
-        },
-        {
-          "tool": "phone_state",
-          "arg": "",
-          "result": "จอ 1080x2400 · com.android.settings\n1. (android.widget.LinearLayout) @540,195 [แตะได้]\n2. \"Search Settings\" @384,195\n3. (android.widget.LinearLayout) @540,455 [แตะได้]\n4. \"Google services\" @398,409\n5. \"Sign in to your Google Account\" @462,470\n6. (android.widget.LinearLayout) @540,682 [แตะได้]\n7. \"Network & internet\" @428,657\n8. \"Mobile, Wi‑Fi, hotspot\" @386,718\n9. (android.widget.LinearLayout) @540,909 [แตะได้]\n10. \"Connected devices\" @434,863\n11. \"Bluetooth, pairing\" @354,924\n12. (android.widget.LinearLayout) @540,1136 [แตะได้]\n13. \"Apps\" @271,1111\n14. \"Recent apps, default apps\" @423,1172\n15. (android.widget.LinearLayout) @540,1342 [แตะได้]\n16. \"Notifications\" @360,1317\n17. \"Notification history, conversations\" @488,1378\n18. (android.widget.LinearLayout) @540,1548 [แตะได้]\n19. \"Sound & vibration\" @416,1523\n20. \"Volume, vibration, Do Not Disturb\" @480,1584\n21. (android.widget.LinearLayout) @540,1754 [แตะได้]\n22. \"Display\" @296,1729\n23. \"Dark theme, font size, brightness\" @478,1790\n24. (android.widget.LinearLayout) @540,1981 [แตะได้]\n25. \"Wallpaper\" @329,1935\n26. \"Home, lock screen\" @362,1996\n27. (android.widget.LinearLayout) @540,2208 [แตะได้]\n28. \"Storage\" @301,2183\n29. \"94% used - 7.76 GB free\" @406,2244\n30. (android.widget.LinearLayout) @540,2356 [แตะได้]\n31. \"Battery\" @294,2377\n32. \"19% - 2 min left until full\" @405,2412\n33. (android.widget.LinearLayout) @540,2459 [แตะได้]\n34. \"System\" @297,2480\n35. \"Languages, gestures, time, backup\" @493,2515\n36. (android.widget.LinearLayout) @540,2562 [แตะได้]\n37. \"About phone\" @360,2583\n38. \"Pixel 8\" @265,2618\n39. (android.widget.LinearLayout) @540,2686 [แตะได้]\n40. \"Security & privacy\" @419,2707\n41. \"App security, device lock, permissions\" @521,2742\n42. (android.widget.LinearLayout) @540,2789 [แตะได้]\n43. \"Location\" @313,2810\n44. \"On / 2 apps have access to location\" @502,2845\n45. (android.widget.LinearLayout) @540,2892 [แตะได้]",
-          "ok": true
-        },
-        {
-          "tool": "phone_screenshot",
-          "arg": "",
-          "result": "จับภาพหน้าจอแล้ว (183 KB) ส่งเข้าแชทให้ดู",
-          "ok": true,
-          "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615028546.png"
-        },
-        {
-          "tool": "phone_stop",
-          "arg": "",
-          "result": "ปิดมือถือแล้ว ใช้รอบนี้ 1 นาที · เดือน 2026-12 ใช้ไป 3 เหลือ 57 นาที",
-          "ok": true
-        }
-      ],
-      "answer": "ทดสอบเรียบร้อยครับ\n\n- phone_start: เปิดเครื่องได้ใน 11 วิ (Pixel 8, com.android.mxLauncher3)\n- phone_state: อ่านจอได้ เห็นไอคอน Settings @162,2174\n- แตะ Settings: เข้าหน้า com.android.settings ได้จริง มี Network, Display, About phone (Pixel 8), Battery 19%\n- phone_screenshot: จับภาพส่งเข้าแชทแล้ว (183 KB)\n- phone_stop: ปิดเครื่องแล้ว\n\nนาทีที่ใช้: รอบนี้ 1 นาที\nโควต้าเดือน 2026-12: ใช้ไป 3 นาที เหลือ 57 นาที\n\nหมายเหตุ: ก่อนเริ่มรอบนี้ใช้ไป 2 นาทีแล้ว (จากการทดสอบครั้งก่อน)",
-      "model": "deepseek-v4.1-flash",
-      "ms": 41235,
-      "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615028546.png"
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T10:59:38.548Z",
+  "updated_at": "2026-12-30T11:00:33.125Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -926,10 +887,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T10:59:38.548Z",
-      "last_status": "error",
-      "last_run_id": "r-mya0w6oxata",
-      "count": 86
+      "last_run": "2026-12-30T11:00:33.125Z",
+      "last_status": "ok",
+      "last_run_id": "r-mya0x9p1vmx",
+      "count": 87
     }
   }
 }
