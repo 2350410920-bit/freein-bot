@@ -40,6 +40,7 @@
   .me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
   .bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
   .bot.err{border-color:color-mix(in srgb,var(--err) 45%,var(--line))}
+  .lnk{color:inherit;text-decoration:underline;text-underline-offset:2px}
   .meta{align-self:flex-start;font-size:11.5px;color:var(--ink2);margin:-4px 0 2px 4px}
   .empty{margin:auto;text-align:center;color:var(--ink2);font-size:14px;max-width:280px}
   .empty b{color:var(--ink)}
@@ -98,7 +99,17 @@
     var el = document.createElement("div");
     el.className = "msg " + (role === "me" ? "me" : "bot");
     if (role === "bot" && /^(เกิดข้อผิดพลาด|ออฟไลน์|ส่งไม่สำเร็จ)/.test(text)) el.className = "msg bot err";
-    el.textContent = text;
+    var re = /(https?:\/\/[^\s]+)/g;
+    String(text).split(re).forEach(function(part, i){
+      if (!part) return;
+      if (i % 2 === 1) {
+        var a = document.createElement("a");
+        a.href = part; a.target = "_blank"; a.rel = "noopener"; a.className = "lnk"; a.textContent = part;
+        el.appendChild(a);
+      } else {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
     log.appendChild(el);
     if (at){
       var m = document.createElement("div"); m.className = "meta";
