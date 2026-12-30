@@ -1,1 +1,1 @@
-2026-12-30T11:21:16Z | freein health: ok | HTTP 200 | main model: deepseek-v4.1-flash | response 3.47s
+2026-05-20T? HTTP 200 ok; model deepseek-v4.1-flash (default). endpoint https://freein-ai.pages.dev/health
