@@ -189,7 +189,8 @@ async function chat(key, messages, final, want) {
   const msg = (j.choices && j.choices[0] && j.choices[0].message) || { role: "assistant", content: "" };
   // Which real model actually served an "auto" turn: the gateway names it in the response.
   const real = String(j.model || j.model_id || j.system_fingerprint || "").trim();
-  if (used === "auto" && real) note = "\n\n(auto \u2192 " + real + ")";
+  if (used === "auto" && real && real !== "auto") note = "\n\n(auto \u2192 " + real + ")";
+  else if (used === "auto") note = "";
   if (note && msg.content) msg.content = String(msg.content).trimEnd() + note;
   msg.model_used = used === "auto" && real ? real : used;
   msg.model_requested = used;
