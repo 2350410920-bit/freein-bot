@@ -133,7 +133,10 @@ async function telegram(req, env) {
     who: (m.from && (m.from.username || m.from.first_name)) || "?", message_id: m.message_id, at: new Date().toISOString(),
   };
   if (await studioAlive(env)) {
-    await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+    await Promise.all([
+      queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) }),
+      sponsorLine(env, "opencode.tui.line", "th", 2500),
+    ]);
     return json({ ok: true, route: "studio" });
   }
   const status = await dispatch(env, "bot", {
@@ -155,7 +158,10 @@ async function appSay(req, env) {
   if (await limited(env, "app:" + ip, 15)) return json({ ok: false, error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
   const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app", who: "app", at: new Date().toISOString() };
   if (await studioAlive(env)) {
-    await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+    await Promise.all([
+      queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) }),
+      sponsorLine(env, "cc.statusline", "th", 2500),
+    ]);
     return json({ ok: true, route: "studio" });
   }
   const status = await dispatch(env, "bot", { text: payload.text, key: env.DEMO_KEY, allow: "1", kind: "app" });
@@ -193,19 +199,68 @@ async function studioPull(req, env) {
   return json({ ok: true, updates: j.updates || [], alive: true });
 }
 
+// The sponsor line under an answer: one line from the same catalog the terminal surfaces read.
+// It never holds the answer up - a 1.2 s cap and a silent fall-through to no line at all.
+async function sponsorLine(env, surface, lang, capMs) {
+  if (!surface) return null;
+  // A recent answer's ad is reused for half a minute: the catalog's own quiet gap is 60 s, and
+  // an answer must never sit waiting on this fetch.
+  try {
+    const c = await (await queue(env).fetch("https://q/ad?surface=" + encodeURIComponent(surface) + "&lang=" + lang)).json();
+    if (c && c.ad && c.ad.line) return c.ad;
+  } catch {}
+  const cap = capMs || 700;
+  try {
+    const target = "https://freein-api.zhypixa1.workers.dev/v1/ad?surface=" + encodeURIComponent(surface) + "&lang=" + lang + "&t=" + Date.now();
+    const headers = { authorization: "Bearer " + (env.DEMO_KEY || "") };
+    // A service-binding fetch does not take an AbortSignal, so the cap is a race instead.
+    const call = env.FREEIN ? env.FREEIN.fetch(target, { headers }) : fetch(target, { headers });
+    const r = await Promise.race([call, new Promise((_, rej) => setTimeout(() => rej(new Error("ad timeout")), cap))]);
+    if (!r.ok) return null;
+    const j = await r.json();
+    const ad = j && j.ad;
+    if (!ad || !ad.headline) return null;
+    let line = (ad.label || "Sponsored") + " \u00b7 " + ad.headline;
+    const link = ad.click_url || ad.link || "";
+    const norm = (x) => String(x).toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]/g, "");
+    if (link && !norm(ad.headline).includes(norm(link).slice(0, 20))) line += " \u2192 " + link;
+    const out = { line, token: ad.impression_token, surface: ad.surface, min: ad.min_visible_ms || 0 };
+    try { await queue(env).fetch("https://q/ad", { method: "POST", body: JSON.stringify({ key: surface + "|" + lang, ad: out, at: Date.now() }) }); } catch {}
+    return out;
+  } catch { return null; }
+}
+
+async function sponsorImpression(env, ad) {
+  if (!ad || !ad.token) return;
+  try {
+    await fetch("https://freein-api.zhypixa1.workers.dev/v1/ad/impression", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: ad.token, surface: ad.surface, fit: "text", visible_ms: ad.min }),
+    });
+  } catch {}
+}
+
 async function studioReply(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
   let b = {};
   try { b = await req.json(); } catch {}
   if (!b.chat_id || !b.text) return json({ ok: false, error: "chat_id and text required" }, 400);
-  if (String(b.chat_id) === "app") {
-    const item = { at: new Date().toISOString(), text: String(b.text).slice(0, 4000) };
+  const isApp = String(b.chat_id) === "app";
+  const surface = String(b.surface || (isApp ? "cc.statusline" : "opencode.tui.line"));
+  const ad = b.noad ? null : await sponsorLine(env, surface, b.lang === "en" ? "en" : "th");
+  const text = (ad ? String(b.text) + "\n\n" + ad.line : String(b.text)).slice(0, 4000);
+  if (isApp) {
+    const item = { at: new Date().toISOString(), text };
     await queue(env).fetch("https://q/last", { method: "POST", body: JSON.stringify(item) });
     await env.BOTKV.put("app_last", JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
-    return json({ ok: true, app: true });
+    await sponsorImpression(env, ad);
+    return json({ ok: true, app: true, ad: !!ad });
   }
-  const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text: String(b.text).slice(0, 4000), disable_web_page_preview: true });
-  return json({ ok: r.ok, status: r.status });
+  const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text, disable_web_page_preview: true });
+  if (r.ok) await sponsorImpression(env, ad);
+  await env.BOTKV.put("tg_last_reply", JSON.stringify({ at: new Date().toISOString(), chat: String(b.chat_id), text, ad: !!ad }), { expirationTtl: 3600 });
+  return json({ ok: r.ok, status: r.status, ad: !!ad });
 }
 
 async function studioSync(req, env) {
@@ -255,6 +310,17 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
     }
+    if (url.pathname === "/ad") {
+      if (req.method === "POST") {
+        const b = await req.json();
+        await this.state.storage.put("ad:" + b.key, b);
+        return json({ ok: true });
+      }
+      const key = url.searchParams.get("surface") + "|" + url.searchParams.get("lang");
+      const c = (await this.state.storage.get("ad:" + key)) || null;
+      const fresh = c && Date.now() - Number(c.at || 0) < 120000;
+      return json({ ok: true, ad: fresh ? c.ad : null });
+    }
     if (url.pathname === "/beat") {
       if (req.method === "POST") {
         const b = await req.json();
@@ -293,6 +359,8 @@ export default {
       catch (e) { err = String((e && e.message) || e); }
       // A slept Studio never drains its queue, so the leftover work goes to GitHub instead of
       // sitting there looking queued. App messages are put back: only the Studio can answer them.
+      // keep both surfaces' ad lines warm so a reply rarely has to fetch at all
+      try { await Promise.all([sponsorLine(env, "opencode.tui.line", "th", 2500), sponsorLine(env, "cc.statusline", "th", 2500)]); } catch {}
       let drained = 0;
       try {
         if (!(await studioAlive(env))) {
@@ -337,7 +405,9 @@ export default {
         for (const k of list.keys) rows.push(JSON.parse((await env.BOTKV.get(k.name)) || "{}"));
         out[prefix.replace(":", "")] = rows;
       }
-      return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [] });
+      let lastReply = null;
+      try { lastReply = JSON.parse((await env.BOTKV.get("tg_last_reply")) || "null"); } catch {}
+      return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [], last_reply: lastReply });
     }
     if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await env.BOTKV.get("last_cron"), studio_alive: await studioAlive(env) });
     if (url.pathname === "/app") return new Response(APP, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
