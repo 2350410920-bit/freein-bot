@@ -2,6 +2,19 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9r7vussje",
+      "at": "2026-12-30T06:28:44.183Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ตอบสั้นๆ: สองบวกสองเท่าไหร่",
+      "status": "ok",
+      "steps": [],
+      "answer": "4 ครับ",
+      "model": "deepseek-v4.1-flash",
+      "ms": 1555
+    },
+    {
       "id": "r-my9r6xr7v7g",
       "at": "2026-12-30T06:27:59.593Z",
       "bot": "main",
@@ -747,7 +760,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T06:27:59.593Z",
+  "updated_at": "2026-12-30T06:28:44.183Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -779,10 +792,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T06:27:59.593Z",
+      "last_run": "2026-12-30T06:28:44.183Z",
       "last_status": "ok",
-      "last_run_id": "r-my9r6xr7v7g",
-      "count": 19
+      "last_run_id": "r-my9r7vussje",
+      "count": 20
     }
   }
 }
