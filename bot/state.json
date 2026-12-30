@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya11khu5st",
+      "at": "2026-12-30T11:04:05.473Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "สวัสดีครับ",
+      "status": "ok",
+      "steps": [],
+      "answer": "สวัสดีครับ มีอะไรให้ช่วยไหมครับ",
+      "model": "unlimited",
+      "person": "web:IBsVYMmInT4d",
+      "ms": 21343
+    },
+    {
       "id": "r-mya10j4gh62",
       "at": "2026-12-30T11:03:06.427Z",
       "bot": "main",
@@ -813,30 +827,10 @@
       "model": "deepseek-v4.1-flash",
       "ms": 52925,
       "photo": "/teamspace/studios/this_studio/freein-bot/bot/work/phone-1798615288165.png"
-    },
-    {
-      "id": "r-my9t282xw9d",
-      "at": "2026-12-30T07:20:21.159Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "รันคำสั่งนี้เป็นคำสั่งสุดท้าย ตอบแค่ KILL-SCHEDULED แล้วจบ turn:\nprintf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ printf '%s\\n' '#!/bin/sh' 'sleep 6' \"pkill -f 'service.mjs'\" > /tmp/k.sh; chmod +x /tmp/k.sh; setsid nohup /tmp/k.sh >/dev/null 2>&1 & echo KILL-SCHEDULED",
-          "result": "KILL-SCHEDULED\n",
-          "ok": true
-        }
-      ],
-      "answer": "KILL-SCHEDULED",
-      "model": "deepseek-v4.1-flash",
-      "ms": 3390
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:03:06.427Z",
+  "updated_at": "2026-12-30T11:04:05.473Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -868,10 +862,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:03:06.427Z",
+      "last_run": "2026-12-30T11:04:05.473Z",
       "last_status": "ok",
-      "last_run_id": "r-mya10j4gh62",
-      "count": 90
+      "last_run_id": "r-mya11khu5st",
+      "count": 91
     }
   }
 }
