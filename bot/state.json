@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya1ekpic1t",
+      "at": "2026-12-30T11:14:02.439Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 19",
+      "status": "ok",
+      "steps": [],
+      "answer": "What should I count to 19? (items, files, lines, etc.)",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 11505
+    },
+    {
       "id": "r-mya1a4j6dwa",
       "at": "2026-12-30T11:13:50.797Z",
       "bot": "main",
@@ -616,30 +630,10 @@
       "answer": "รับทราบครับนาย เทสต์บรรทัดที่ 1 มาเรียบร้อย ระบบยังทำงานปกติ\n\nอยากให้ผมทำอะไรต่อ บอกได้เลยครับ",
       "model": "deepseek-v4.1-flash",
       "ms": 1205
-    },
-    {
-      "id": "r-my9uovhgius",
-      "at": "2026-12-30T08:05:59.131Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "probe 3",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ date -u; pwd; ls",
-          "result": "Wed Dec 30 08:05:55 UTC 2026\n/teamspace/studios/this_studio/freein-bot/bot/work\nops-report.txt\nphone-1798614608074.png\nphone-1798614837354.png\nphone-1798615028546.png\nphone-1798615288165.png\n",
-          "ok": true
-        }
-      ],
-      "answer": "ได้ครับนาย probe 3 ผ่าน\nเวลาเครื่อง 2026-12-30 08:05 UTC, cwd bot/work, มีไฟล์ ops-report.txt กับรูป phone 4 รูป\n\nให้ทำอะไรต่อไหมครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 4983
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:13:50.797Z",
+  "updated_at": "2026-12-30T11:14:02.439Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -671,10 +665,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:13:50.797Z",
+      "last_run": "2026-12-30T11:14:02.439Z",
       "last_status": "ok",
-      "last_run_id": "r-mya1a4j6dwa",
-      "count": 112
+      "last_run_id": "r-mya1ekpic1t",
+      "count": 113
     }
   }
 }
