@@ -149,6 +149,12 @@ export default {
       if (bad.length && url.searchParams.get("debug")) return json({ ok: false, errors: bad }, 500);
       return json({ state: state && !state.__err ? state : { runs: [], pending: null }, memory: memory && !memory.__err ? memory : [] });
     }
+    if (url.pathname === "/api/memory") {
+      const bots = (await getJson(env, "bot/bots.json")) || [];
+      const out = {};
+      await Promise.all(bots.map(async (b) => { out[b.id] = (await getJson(env, `bot/bots/${b.id}/memory.json`)) || []; }));
+      return json({ ok: true, bots: out });
+    }
     if (url.pathname === "/api/say" && req.method === "POST") return say(req, env);
     if (url.pathname === "/telegram/webhook" && req.method === "POST") return telegram(req, env);
     if (url.pathname === "/api/tg-reply" && req.method === "POST") return tgReply(req, env);
