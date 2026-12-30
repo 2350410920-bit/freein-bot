@@ -273,15 +273,13 @@ async function appSay(req, env) {
   }
 
   const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: "app", who: "app", at: new Date().toISOString() };
-  if (await studioAlive(env)) {
-    await Promise.all([
-      queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) }),
-      sponsorLine(env, "cc.statusline", "th", 2500),
-    ]);
-    return withCookie(json({ ok: true, route: "studio", left }), ck);
-  }
-  const status = await dispatch(env, "bot", { text: payload.text, key: env.DEMO_KEY, allow: "1", kind: "app" });
-  return withCookie(json({ ok: true, route: "github", queued: status === 204, left }), ck);
+  // A message from the page always goes into the Durable Object queue, awake machine or not. The
+  // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
+  // answered when it wakes instead of being handed to GitHub, which never answered one.
+  const alive = await studioAlive(env);
+  await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+  if (alive) sponsorLine(env, "cc.statusline", "th", 2500).catch(() => {});
+  return withCookie(json({ ok: true, route: alive ? "studio" : "queued", pending: !alive, left }), ck);
 }
 
 // What the page asks on load: am I in, how many free messages are left, and what has been said.
