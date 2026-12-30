@@ -3,6 +3,9 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+[triggers]
+crons = ["*/5 * * * *"]
+
 [[kv_namespaces]]
 binding = "BOTKV"
 id = "545a188b6b5e45eda9a8279bcc38ccd7"
