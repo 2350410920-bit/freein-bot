@@ -275,6 +275,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
   let usedModel = "";
   let status = "ok";
   let messages;
+  let healthLine = "";
 
   if (approve) {
     if (!state.pending || state.pending.runId !== approve) { status = "error"; answer = "ไม่พบรายการที่รออนุมัติ (" + approve + ")"; }
@@ -289,7 +290,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
   } else if (!message) { status = "error"; answer = "ไม่มีข้อความ"; }
   else if (!key) { status = "error"; answer = "ไม่มี key ของ freein"; }
   else {
-    const health = await healthNow(key);
+    const health = (healthLine = await healthNow(key));
     messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra, health) }, { role: "user", content: message }];
   }
 
@@ -334,6 +335,12 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
           const st = await phone.stop(root);
           if (st && st.text && !st.already) answer += "\n\n" + st.text;
         } catch (e) { answer += "\n\n(ปิดมือถือไม่สำเร็จ: " + String(e.message || e).slice(0, 120) + ")"; }
+      }
+      // A status answer has to come from the value the runtime read, not from whichever route the
+      // model decided to curl: when the question is about health, the line healthNow() returned is
+      // put in front of the answer itself, so "ok" cannot appear while the gateway is degraded.
+      if (status === "ok" && answer && healthLine && /health|status|สถานะ|degraded/i.test(String(message || ""))) {
+        if (!/status=/.test(answer)) answer = "สถานะที่ระบบอ่านได้ตอนนี้: " + healthLine + "\n\n" + answer;
       }
     } catch (e) { status = "error"; answer = String(e.message || e); }
   }
