@@ -274,12 +274,12 @@ async function appSay(req, env) {
     const inside = !!(rec && (rec.gate || rec.uid));
     if (!inside) {
       const used = (rec && rec.n) || 0;
-      if (used >= 3) {
+      if (used >= 20) {
         return withCookie(json({ ok: false, code: "code", need_code: true, left: 0,
-          error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 3 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
+          error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 20 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
       }
       rec = await sessPut(env, sid, { n: used + 1 }, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
-      left = Math.max(0, 3 - ((rec && rec.n) || used + 1));
+      left = Math.max(0, 20 - ((rec && rec.n) || used + 1));
     } else {
       await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
     }
@@ -289,7 +289,13 @@ async function appSay(req, env) {
   // picker that lies or a hand-made request cannot get around it.
   const MODELS_OK = ["unlimited", "auto", "deepseek-v4.1-flash"];
   const want = String(b.model || "").trim();
-  if (!key && want && want !== "unlimited") {
+  let keyOk = false;
+  if (key) {
+    const c = await keyCached(env, key);
+    keyOk = c === null ? await keyWorks(key, env) : c;
+    if (c === null) { try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok: keyOk }) }); } catch {} }
+  }
+  if (!keyOk && want && want !== "unlimited") {
     return withCookie(json({ ok: false, code: "locked",
       error: "\u0e42\u0e21\u0e40\u0e14\u0e25\u0e19\u0e35\u0e49\u0e15\u0e49\u0e2d\u0e07\u0e43\u0e0a\u0e49 key \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e2d\u0e07 \u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e43\u0e0a\u0e49\u0e44\u0e14\u0e49\u0e41\u0e04\u0e48 unlimited" }, 403), null);
   }
@@ -306,6 +312,63 @@ async function appSay(req, env) {
 }
 
 // What the page asks on load: am I in, how many free messages are left, and what has been said.
+// One cheap call decides whether a key is real, and the answer is kept against that key, so a
+// message never pays for the check again.
+async function keyWorks(key, env) {
+  if (!key) return false;
+  try {
+    const r = await fetch("https://freein-ai.pages.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + key },
+      body: JSON.stringify({ model: "unlimited", max_tokens: 1, messages: [{ role: "user", content: "ping" }] }),
+    });
+    return r.status === 200;
+  } catch { return false; }
+}
+
+async function keyCheck(req, env) {
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const key = String(b.key || "").trim();
+  if (!key) return json({ ok: false, code: "empty", error: "No key was sent." }, 400);
+  const ok = await keyWorks(key, env);
+  try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok }) }); } catch {}
+  if (!ok) return json({ ok: false, code: "badkey", error: "That key did not work." }, 403);
+  return json({ ok: true, models: ["unlimited", "auto", "deepseek-v4.1-flash"] });
+}
+
+async function keyCached(env, key) {
+  try {
+    const j = await (await queue(env).fetch("https://q/keyok?key=" + encodeURIComponent(key))).json();
+    return j && j.known ? !!j.ok : null;
+  } catch { return null; }
+}
+
+// The first line a visitor sees, written once and kept: a greeting must not cost a model call
+// every time someone opens the page.
+const HELLO_FALLBACK = "\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35\u0e04\u0e23\u0e31\u0e1a \u0e1c\u0e21\u0e04\u0e37\u0e2d\u0e1a\u0e2d\u0e17\u0e17\u0e35\u0e48\u0e21\u0e35\u0e04\u0e2d\u0e21\u0e1e\u0e34\u0e27\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e02\u0e2d\u0e07\u0e15\u0e31\u0e27\u0e40\u0e2d\u0e07 \u0e2d\u0e22\u0e32\u0e01\u0e43\u0e2b\u0e49\u0e0a\u0e48\u0e27\u0e22\u0e2d\u0e30\u0e44\u0e23\u0e1a\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22";
+async function appHello(req, env) {
+  try {
+    const j = await (await queue(env).fetch("https://q/hello")).json();
+    if (j && j.text) return json({ ok: true, text: j.text, cached: true });
+  } catch {}
+  let text = "";
+  try {
+    const r = await fetch("https://freein-ai.pages.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + (env.DEMO_KEY || "") },
+      body: JSON.stringify({ model: "unlimited", max_tokens: 120, messages: [
+        { role: "system", content: "You are a small bot that lives on its own cloud computer. Greet a visitor in Thai, one or two short sentences, plain text, no sales pitch, no emoji, no markdown. Say what you are and that you can run commands and remember things." },
+        { role: "user", content: "\u0e17\u0e31\u0e01\u0e17\u0e32\u0e22\u0e14\u0e49\u0e27\u0e22\u0e1b\u0e23\u0e30\u0e42\u0e22\u0e04\u0e40\u0e14\u0e35\u0e22\u0e27" }] }),
+    });
+    const jj = await r.json();
+    text = String((jj.choices && jj.choices[0] && jj.choices[0].message && jj.choices[0].message.content) || "").trim().slice(0, 300);
+  } catch {}
+  if (!text) text = HELLO_FALLBACK;
+  try { await queue(env).fetch("https://q/hello", { method: "POST", body: JSON.stringify({ text }) }); } catch {}
+  return json({ ok: true, text, cached: false });
+}
+
 async function appMe(req, env) {
   const sid = await readSid(req, env);
   const rec = sid ? await sessGet(env, sid) : null;
@@ -314,7 +377,7 @@ async function appMe(req, env) {
     ok: true, inside, anon: !inside,
     code: rec && rec.gate ? rec.gate.code : null,
     email: rec && rec.uid ? rec.email : null,
-    used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, 3 - ((rec && rec.n) || 0)),
+    used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, 20 - ((rec && rec.n) || 0)),
     history: ((rec && rec.msgs) || []).slice(-12),
   });
 }
@@ -604,6 +667,28 @@ export class Queue {
       }
       return json({ ok: true, last: (await this.state.storage.get("app_last:" + k)) || null });
     }
+    if (url.pathname === "/hello") {
+      if (req.method === "POST") {
+        const b = await req.json();
+        await this.state.storage.put("hello", String(b.text || "").slice(0, 400));
+        return json({ ok: true });
+      }
+      return json({ ok: true, text: (await this.state.storage.get("hello")) || "" });
+    }
+    if (url.pathname === "/keyok") {
+      if (req.method === "POST") {
+        const b = await req.json();
+        const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(b.key || "")));
+        const id = Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+        await this.state.storage.put("keyok:" + id, { ok: !!b.ok, at: Date.now() });
+        return json({ ok: true });
+      }
+      const k = url.searchParams.get("key") || "";
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k));
+      const id = Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+      const rec = (await this.state.storage.get("keyok:" + id)) || null;
+      return json({ ok: true, known: !!rec, okv: rec ? rec.ok : null });
+    }
     if (url.pathname === "/last-clear") {
       const all = await this.state.storage.list({ prefix: "app_last:" });
       for (const [k] of all) await this.state.storage.delete(k);
@@ -824,6 +909,15 @@ export default {
     }
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
+    if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);
+    if (url.pathname === "/api/app/hello") return appHello(req, env);
+    // The ad network's unit, when one is configured. Nothing here means the slot stays hidden.
+    // The Adsterra unit is switched off: what it served under an answer was gambling and
+    // soft-porn creative. Nothing is configured here, so the slot never appears; the code path
+    // stays for a network whose fill we can stand behind.
+    if (url.pathname === "/api/app/adunit") return json({ ok: true,
+      key: env.ADSTERRA_KEY || null, src: env.ADSTERRA_SRC || null,
+      id: env.ADSTERRA_KEY ? "container-" + env.ADSTERRA_KEY : null });
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
     if (url.pathname === "/codes") return codesPage(req, env);
     if (url.pathname === "/api/app/clear" && req.method === "POST") {
