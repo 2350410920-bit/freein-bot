@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya1etp4c5s",
+      "at": "2026-12-30T11:14:07.548Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 20",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 4964
+    },
+    {
       "id": "r-mya1ekpic1t",
       "at": "2026-12-30T11:14:02.439Z",
       "bot": "main",
@@ -617,23 +631,10 @@
       "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 50133 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
       "model": "deepseek-v4.1-flash",
       "ms": 7892
-    },
-    {
-      "id": "r-my9upe050hn",
-      "at": "2026-12-30T08:06:19.354Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "trial line 1",
-      "status": "ok",
-      "steps": [],
-      "answer": "รับทราบครับนาย เทสต์บรรทัดที่ 1 มาเรียบร้อย ระบบยังทำงานปกติ\n\nอยากให้ผมทำอะไรต่อ บอกได้เลยครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1205
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:14:02.439Z",
+  "updated_at": "2026-12-30T11:14:07.548Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -665,10 +666,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:14:02.439Z",
+      "last_run": "2026-12-30T11:14:07.548Z",
       "last_status": "ok",
-      "last_run_id": "r-mya1ekpic1t",
-      "count": 113
+      "last_run_id": "r-mya1etp4c5s",
+      "count": 114
     }
   }
 }
