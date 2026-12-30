@@ -4,6 +4,6 @@
     "name": "เฝ้า health ของ freein",
     "every_minutes": 10,
     "allow": true,
-    "prompt": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วสรุป 1-2 บรรทัดว่า ok ไหม โมเดลหลักคืออะไร ถ้าไม่ ok ให้บอกว่าอะไรผิด"
+    "prompt": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/health แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ (ok ไหม, HTTP อะไร, โมเดลหลักคืออะไร, ถ้าไม่ ok บอกว่าอะไรผิด) ห้ามตอบแค่ว่าบันทึกไว้แล้ว"
   }
 ]
