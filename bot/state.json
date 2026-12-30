@@ -2,6 +2,18 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9ya5vbdf6",
+      "at": "2026-12-30T09:46:41.739Z",
+      "bot": "main",
+      "trigger": "app",
+      "message": "studio is asleep: what time is it on this machine?",
+      "status": "error",
+      "steps": [],
+      "answer": "freein 429: {\"error\":{\"message\":\"freein's upstream pool is busy on deepseek-v4.1-flash. The gateway's own words: \\\"The model backend rate limit was reached. Please retry later.\\\" Retry in 51199 seconds, or switch to auto.\",\"type\":\"rate_limit_error\",\"param\":null,\"code\":\"rate_limit_exceeded\"}}",
+      "model": "deepseek-v4.1-flash",
+      "ms": 15508
+    },
+    {
       "id": "r-my9y33oglcf",
       "at": "2026-12-30T09:41:01.339Z",
       "bot": "ops",
@@ -1075,30 +1087,10 @@
       "answer": "KILL-SCHEDULED",
       "model": "deepseek-v4.1-flash",
       "ms": 8253
-    },
-    {
-      "id": "r-my9sqvck6j1",
-      "at": "2026-12-30T07:11:31.871Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "โหลดโค้ดเวอร์ชันล่าสุดใหม่ (cache-busting ด้วย ?v) แล้วรายงานผลดิบ รันคำสั่งเดียวนี้ด้วย run_shell:\ncd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798614686' && curl -fsS -o bot/agent.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs?v=1798614686' && curl -fsS -o bot/phone.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs?v=1798614686' && node --check service.mjs && node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK && grep -c 'maxSteps = 12' bot/agent.mjs && grep -c 'api/studio/photo' service.mjs && ls -l service.mjs bot/agent.mjs",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && curl -fsS -o service.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/studio/service.mjs?v=1798614686' && curl -fsS -o bot/agent.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/agent.mjs?v=1798614686' && curl -fsS -o bot/phone.mjs 'https://raw.githubusercontent.com/2350410920-bit/freein-bot/main/bot/phone.mjs?v=1798614686' && node --check service.mjs && node --check bot/agent.mjs && node --check bot/phone.mjs && echo CHECK-OK && grep -c 'maxSteps = 12' bot/agent.mjs && grep -c 'api/studio/photo' service.mjs && ls -l service.mjs bot/agent.mjs",
-          "result": "CHECK-OK\n1\n1\n-rwxr--r-- 1 nli421013 nli421013 15974 Dec 30 07:11 bot/agent.mjs\n-rwxr--r-- 1 nli421013 nli421013  4276 Dec 30 07:11 service.mjs\n",
-          "ok": true
-        }
-      ],
-      "answer": "รันแล้ว ผ่านทุกขั้น ผลดิบ:\n\nCHECK-OK\n1\n1\n-rwxr--r-- 1 nli421013 nli421013 15974 Dec 30 07:11 bot/agent.mjs\n-rwxr--r-- 1 nli421013 nli421013 4276 Dec 30 07:11 service.mjs\n\nสรุป: ดาวน์โหลด 3 ไฟล์สำเร็จ, syntax check ผ่านทั้ง service.mjs, bot/agent.mjs, bot/phone.mjs, เจอ 'maxSteps = 12' 1 ครั้งใน agent.mjs และ 'api/studio/photo' 1 ครั้งใน service.mjs\n\nหมายเหตุ: service ที่รันอยู่ยังใช้โค้ดเก่า ต้องรีสตาร์ทถึงจะเป็นเวอร์ชันใหม่ ให้ ops รีสตาร์ทไหมครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 3819
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T09:41:01.339Z",
+  "updated_at": "2026-12-30T09:46:41.739Z",
   "routines": {
     "issue": {
       "name": "issue",
