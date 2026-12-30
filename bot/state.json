@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-my9ukt123vt",
+      "at": "2026-12-30T08:02:49.923Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "cookie probe one",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ ls -la bot/work 2>/dev/null | head -50; echo ---; grep -ril \"cookie\" bot/work 2>/dev/null | head -20",
+          "result": "---\n",
+          "ok": true
+        }
+      ],
+      "answer": "ยังไม่เห็นงาน cookie ในเครื่องครับ bot/work ว่างเปล่า ไม่มีไฟล์อะไรเกี่ยวกับ cookie เลย\n\n\"cookie probe one\" หมายถึงอะไรครับ\n- ให้เช็ค cookie ของเว็บ freein?\n- ให้ probe หน้าเว็บอะไรสักตัว?\n- หรือเป็นแค่ข้อความทดสอบ\n\nบอกเป้าหมายมา 1 บรรทัด เดี๋ยวจัดให้ (ถ้าเป็นเรื่อง service freein ผมจะส่งต่อ ops)",
+      "model": "deepseek-v4.1-flash",
+      "ms": 5581
+    },
+    {
       "id": "r-my9uk57nv61",
       "at": "2026-12-30T08:02:16.125Z",
       "bot": "main",
@@ -1259,30 +1279,10 @@
       "answer": "6 ครับนาย",
       "model": "deepseek-v4.1-flash",
       "ms": 1132
-    },
-    {
-      "id": "r-my9rcolo4a7",
-      "at": "2026-12-30T06:32:29.026Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "บอกชื่อเครื่องที่บอททำงานอยู่ ตอบสั้นๆ",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ hostname; hostname -f 2>/dev/null; uname -n",
-          "result": "cs-01mb2qfv0n7fms3y9qprkws2zj\ncs-01mb2qfv0n7fms3y9qprkws2zj.us-central1-a.c.litaip-prod-dp.internal\ncs-01mb2qfv0n7fms3y9qprkws2zj\n",
-          "ok": true
-        }
-      ],
-      "answer": "ชื่อเครื่อง (hostname): cs-01mb2qfv0n7fms3y9qprkws2zj\nเป็น GitHub Actions runner บน Google Cloud โซน us-central1-a ครับ",
-      "model": "deepseek-v4.1-flash",
-      "ms": 2518
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T08:02:16.125Z",
+  "updated_at": "2026-12-30T08:02:49.923Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1314,10 +1314,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T08:02:16.125Z",
+      "last_run": "2026-12-30T08:02:49.923Z",
       "last_status": "ok",
-      "last_run_id": "r-my9uk57nv61",
-      "count": 64
+      "last_run_id": "r-my9ukt123vt",
+      "count": 65
     }
   }
 }
