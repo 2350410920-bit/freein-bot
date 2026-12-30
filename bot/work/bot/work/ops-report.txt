@@ -1,4 +1,3 @@
-freein health check: 2026-12-30T14:31:09Z
-HTTP: 200
-model default: deepseek-v4.1-flash
-{"service":"freein","status":"ok","model":"deepseek-v4.1-flash","models":[{"id":"auto","label":"auto","default":false},{"id":"unlimited","label":"unlimited","default":false},{"id":"deepseek-v4.1-flash","label":"DeepSeek V4.1 Flash","default":true}],"models_source":"gateway","daily_token_cap":null,"limits":{"dsh":{"requests":1200,"window_seconds":3600,"scope":"per IP address","key_required":false},"key":{"requests":1200,"window_seconds":3600,"scope":"per key","key_required":true,"mint":"/v1/keys"}},"auth":"a short-lived session token from /v1/session for the dsh plugin; an API key for anything 2026-12-30T14:41:04Z HTTP:200 status:ok model:deepseek-v4.1-flash
+freein health check 2026-12-30T15:56:24Z
+HTTP 200 status=ok model=deepseek-v4.1-flash (default)
+source: curl -s https://freein-ai.pages.dev/health
