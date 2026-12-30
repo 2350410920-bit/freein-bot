@@ -191,7 +191,9 @@ async function studioReply(req, env) {
   try { b = await req.json(); } catch {}
   if (!b.chat_id || !b.text) return json({ ok: false, error: "chat_id and text required" }, 400);
   if (String(b.chat_id) === "app") {
-    await env.BOTKV.put("app_last", JSON.stringify({ at: new Date().toISOString(), text: String(b.text).slice(0, 4000) }), { expirationTtl: 60 * 60 * 24 * 7 });
+    const item = { at: new Date().toISOString(), text: String(b.text).slice(0, 4000) };
+    await queue(env).fetch("https://q/last", { method: "POST", body: JSON.stringify(item) });
+    await env.BOTKV.put("app_last", JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
     return json({ ok: true, app: true });
   }
   const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text: String(b.text).slice(0, 4000), disable_web_page_preview: true });
@@ -244,6 +246,14 @@ export class Queue {
       list.push(item);
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
+    }
+    if (url.pathname === "/last") {
+      if (req.method === "POST") {
+        const item = await req.json();
+        await this.state.storage.put("app_last", item);
+        return json({ ok: true });
+      }
+      return json({ ok: true, last: (await this.state.storage.get("app_last")) || null });
     }
     if (url.pathname === "/pull") {
       const list = (await this.state.storage.get("q")) || [];
@@ -308,7 +318,8 @@ export default {
     if (url.pathname === "/icon-512.png") return png(ICON512);
     if (url.pathname === "/api/app/last") {
       let last = null;
-      try { last = JSON.parse((await env.BOTKV.get("app_last")) || "null"); } catch {}
+      try { last = (await (await queue(env).fetch("https://q/last")).json()).last; } catch {}
+      if (!last) { try { last = JSON.parse((await env.BOTKV.get("app_last")) || "null"); } catch {} }
       return json({ ok: true, alive: await studioAlive(env), last });
     }
     if (url.pathname === "/api/app/say" && req.method === "POST") return appSay(req, env);
