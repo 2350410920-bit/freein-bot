@@ -1,1 +1,1 @@
-freein health check: HTTP 200, status ok, model หลัก deepseek-v4.1-flash (default true), sources=gateway
+2025-01-17: freein health check — HTTP 200, status ok, model unlimited (default). ปกติ ไม่มีข้อผิดพลาด
