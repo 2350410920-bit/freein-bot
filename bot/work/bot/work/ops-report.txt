@@ -1,3 +1,6 @@
 freein health check 2026-12-30T15:56:24Z
 HTTP 200 status=ok model=deepseek-v4.1-flash (default)
 source: curl -s https://freein-ai.pages.dev/health
+freein health check: 2026-12-30T17:06:06Z
+HTTP: 200
+time: 2026-12-30T17:06:06Z
