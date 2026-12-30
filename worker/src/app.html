@@ -71,8 +71,10 @@
     .icon-btn .lbl{display:inline;font-size:12px}
   }
 
-  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
-  .wrap{flex:1 1 auto;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;padding:14px 14px 4px}
+  /* min-height:0 so the column really shrinks to the space above the notices: without it the
+     thread keeps its content height and the key panel ends up sitting on top of the conversation. */
+  main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+  .wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;padding:14px 14px 4px}
 
   /* ---- the empty screen: the mascot, its line, and two jobs you can start from ---- */
   .empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
