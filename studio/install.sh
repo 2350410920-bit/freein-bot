@@ -12,6 +12,7 @@ rm -rf fb-src
 git clone --depth 1 -q https://github.com/2350410920-bit/freein-bot fb-src
 cp -r fb-src/bot "$ROOT/bot.new"
 cp fb-src/studio/service.mjs "$ROOT/service.mjs"
+cp fb-src/studio/start.sh "$ROOT/start.sh"
 # keep state and memory: only the code is replaced
 if [ -d "$ROOT/bot" ]; then
   for f in state.json; do [ -f "$ROOT/bot/$f" ] && cp "$ROOT/bot/$f" "$ROOT/bot.new/$f"; done
