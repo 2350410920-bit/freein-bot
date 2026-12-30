@@ -5,7 +5,7 @@ workers_dev = true
 
 [[kv_namespaces]]
 binding = "BOTKV"
-id = "PLACEHOLDER"
+id = "545a188b6b5e45eda9a8279bcc38ccd7"
 
 [[rules]]
 type = "Text"
