@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// freein bot, running on Ash's Lightning Studio as an always-on service.
+// It pulls Telegram work from the worker (no inbound port needed), runs the turn locally,
+// writes state and memory to /teamspace so they survive a root rebuild, and pushes the same
+// files back to the repo so they stay inspectable there.
+import fs from "node:fs";
+import path from "node:path";
+import { runTurn, paths, readJson, writeJson } from "../bot/agent.mjs";
+
+const ROOT = process.env.BOT_ROOT || "/teamspace/freein-bot";
+const CFG = readJson(path.join(ROOT, "config.json"), {});
+const WORKER = (CFG.worker || process.env.WORKER_URL || "").replace(/\/+$/, "");
+const SECRET = CFG.secret || process.env.STUDIO_SECRET || "";
+const POLL_MS = Number(CFG.poll_ms || 1000);
+const BEAT_MS = 20000;
+const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+if (!WORKER || !SECRET) { console.error("no worker/secret in " + path.join(ROOT, "config.json")); process.exit(1); }
+
+const auth = { authorization: "Bearer " + SECRET, "content-type": "application/json" };
+
+async function beat() {
+  try {
+    await fetch(WORKER + "/api/studio/beat", { method: "POST", headers: auth, body: JSON.stringify({ at: new Date().toISOString(), pid: process.pid }) });
+  } catch (e) { log("beat failed", e.message); }
+}
+
+async function pull() {
+  const r = await fetch(WORKER + "/api/studio/pull", { headers: auth });
+  if (!r.ok) throw new Error("pull " + r.status);
+  const j = await r.json();
+  return j.updates || [];
+}
+
+async function reply(chat, text) {
+  const r = await fetch(WORKER + "/api/studio/reply", { method: "POST", headers: auth, body: JSON.stringify({ chat_id: chat, text }) });
+  const j = await r.json().catch(() => ({}));
+  return j;
+}
+
+async function sync() {
+  const p = paths(ROOT);
+  const files = {};
+  const add = (rel) => { try { files[rel] = fs.readFileSync(path.join(ROOT, rel), "utf8"); } catch {} };
+  add("bot/state.json");
+  for (const id of readJson(p.botsIndex, []).map((b) => b.id)) add(`bot/bots/${id}/memory.json`);
+  try {
+    const r = await fetch(WORKER + "/api/studio/sync", { method: "POST", headers: auth, body: JSON.stringify({ files }) });
+    return r.ok;
+  } catch { return false; }
+}
+
+async function handle(u) {
+  const started = Date.now();
+  log("update", u.update_id, "from", u.who, ":", String(u.text).slice(0, 80));
+  let answer = "";
+  try {
+    const run = await runTurn({
+      root: ROOT, botId: u.bot || "main", key: CFG.key || process.env.FREEIN_KEY || "",
+      message: u.text, allow: true, trigger: { kind: "telegram", id: "telegram" },
+    });
+    answer = run.answer;
+    log("run", run.id, run.status, (Date.now() - started) + "ms");
+  } catch (e) {
+    answer = "เกิดข้อผิดพลาด: " + String(e.message || e);
+    log("run failed", e.message);
+  }
+  const sent = await reply(u.chat, answer);
+  log("reply", JSON.stringify(sent), (Date.now() - started) + "ms total");
+  sync();
+}
+
+let running = true;
+process.on("SIGTERM", () => { running = false; process.exit(0); });
+process.on("SIGINT", () => { running = false; process.exit(0); });
+
+await beat();
+setInterval(beat, BEAT_MS);
+log("freein bot service up on", ROOT, "polling", WORKER, "every", POLL_MS, "ms");
+
+while (running) {
+  try {
+    const updates = await pull();
+    for (const u of updates) await handle(u);
+  } catch (e) {
+    log("loop error", e.message);
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  await new Promise((r) => setTimeout(r, POLL_MS));
+}
