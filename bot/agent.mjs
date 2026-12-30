@@ -121,11 +121,13 @@ ${extra ? extra + "\n" : ""}What you remember:
 ${bot.memory.length ? bot.memory.map((m, i) => `${i + 1}. ${m.fact}`).join("\n") : "(ยังไม่มีอะไร)"}`;
 }
 
-async function chat(key, messages) {
+async function chat(key, messages, final) {
+  const body = { model: MODEL, messages, max_tokens: 1200 };
+  if (final) { body.tool_choice = "none"; } else { body.tools = TOOLS; body.tool_choice = "auto"; }
   const res = await fetch(API + "/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + key, "x-freein-sponsor": "client" },
-    body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, tool_choice: "auto", max_tokens: 1200 }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error("freein " + res.status + ": " + cut(await res.text(), 300));
   const j = await res.json();
@@ -133,7 +135,7 @@ async function chat(key, messages) {
 }
 
 // One turn for one bot. Returns the run record; that bot's memory file is updated in place.
-export async function runTurn({ root, botId = "main", key, message, allow, approve, trigger, handoffFrom, maxSteps = 6, deadlineMs = 6 * 60 * 1000 }) {
+export async function runTurn({ root, botId = "main", key, message, allow, approve, trigger, handoffFrom, maxSteps = 12, deadlineMs = 6 * 60 * 1000 }) {
   const p = paths(root);
   fs.mkdirSync(p.work, { recursive: true });
   const bot = loadBot(root, botId);
@@ -184,7 +186,14 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
           messages.push({ role: "tool", tool_call_id: call.id, content: r.text });
         }
       }
-      if (status === "ok" && !answer) answer = "(จบโดยไม่มีคำตอบ)";
+      // Out of steps with no words yet: ask once more with the tools off so the user always gets
+      // an answer that says what actually happened instead of a blank turn.
+      if (status === "ok" && !answer) {
+        try {
+          const m2 = await chat(key, messages.concat([{ role: "user", content: "สรุปสั้นๆ เป็นภาษาไทยว่าทำอะไรไปแล้ว ผลเป็นอย่างไร และมือถือใช้ไปกี่นาที ห้ามเรียกเครื่องมืออีก" }]), true);
+          answer = stripAd(m2.content || "") || "(จบโดยไม่มีคำตอบ)";
+        } catch { answer = "(จบโดยไม่มีคำตอบ)"; }
+      }
       // The phone never outlives the turn: whatever happened above, it gets stopped here and the
       // minutes it used are written into the answer the user reads.
       if (steps.some((x) => String(x.tool).startsWith("phone_"))) {
