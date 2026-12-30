@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mya1832ml8c",
+      "at": "2026-12-30T11:08:53.781Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "count 2",
+      "status": "ok",
+      "steps": [],
+      "answer": "1, 2.",
+      "model": "unlimited",
+      "person": "web:KTrDqKRkPe-B",
+      "ms": 5639
+    },
+    {
       "id": "r-mya17rx2f3e",
       "at": "2026-12-30T11:08:47.952Z",
       "bot": "main",
@@ -779,23 +793,10 @@
       "answer": "เครื่องนี้:\n\nhostname cs-01mb2qfv0n7fms3y9qprkws2zj\nUbuntu 24.04.5 LTS, kernel 6.8.0-1071-gcp, x86_64\nuser nli421013\npwd /teamspace/studios/this_studio/freein-bot/bot/work\nCPU 4 cores, RAM 15Gi (เหลือ ~10Gi), ดิสก์ / 369G ใช้ 57G (17%)\n\nเป็น Lightning Studio ตามที่จำไว้ ไม่ใช่ GitHub Actions runner",
       "model": "deepseek-v4.1-flash",
       "ms": 6056
-    },
-    {
-      "id": "r-my9tc2sllcz",
-      "at": "2026-12-30T07:27:59.102Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "เช็คอีกที: ตอบว่า ok",
-      "status": "ok",
-      "steps": [],
-      "answer": "ok",
-      "model": "deepseek-v4.1-flash",
-      "ms": 1625
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-30T11:08:47.952Z",
+  "updated_at": "2026-12-30T11:08:53.781Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -827,10 +828,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-30T11:08:47.952Z",
+      "last_run": "2026-12-30T11:08:53.781Z",
       "last_status": "ok",
-      "last_run_id": "r-mya17rx2f3e",
-      "count": 95
+      "last_run_id": "r-mya1832ml8c",
+      "count": 96
     }
   }
 }
