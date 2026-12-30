@@ -121,6 +121,9 @@
     overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
   .answer{border-left:2px solid var(--ink);padding:0 0 0 var(--s3);margin-top:var(--s3);white-space:pre-wrap}
   .answer.err{border-left-style:dashed;border-left-color:var(--line-2);color:var(--ink-2)}
+  .adslot{display:flex;flex-direction:column;gap:var(--s1);margin:var(--s4) 0 0}
+  .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .adslot:empty{display:none}
   ul{margin:0;padding-left:var(--s5)}
   li{margin:var(--s1) 0;font-size:var(--f-body);line-height:var(--l-body)}
   footer{max-width:960px;margin:0 auto;padding:0 var(--s5) var(--s7);
@@ -236,6 +239,41 @@ function renderRuns(state) {
       '<div class="run-msg">' + esc(r.message) + '</div>' + steps +
       '<div class="answer' + (r.status === "ok" ? "" : " err") + '">' + md(r.answer) + '</div></div>';
   }).join("");
+  mountAd(box.querySelector(".run:last-child"));
+}
+
+// One unit for the page, under the newest answer. Off unless a unit is configured on the worker,
+// and then it is the same tag and the same 4 second give-up as the app.
+var adMounted = false, AD = null;
+fetch("/api/app/adunit", { cache: "no-store" }).then(function (r) { return r.json(); })
+  .then(function (j) { if (j && j.key) AD = j; }).catch(function () {});
+function mountAd(host) {
+  if (adMounted || !host || !AD || !AD.key) return;
+  adMounted = true;
+  var wrap = document.createElement("div");
+  wrap.className = "adslot";
+  var lab = document.createElement("span");
+  lab.className = "adlab";
+  lab.textContent = "Ad";
+  wrap.appendChild(lab);
+  host.appendChild(wrap);
+  var box = document.createElement("div");
+  box.id = AD.id || ("container-" + AD.key);
+  var done = false;
+  var fail = function () { if (done) return; done = true; if (!box.childNodes.length) wrap.remove(); };
+  var t = setTimeout(fail, 4000);
+  try {
+    var sc = document.createElement("script");
+    sc.type = "text/javascript";
+    sc.async = true;
+    sc.setAttribute("data-cfasync", "false");
+    sc.setAttribute("fetchpriority", "high");
+    sc.src = AD.src;
+    sc.onerror = fail;
+    sc.onload = function () { clearTimeout(t); setTimeout(function () { if (!box.childNodes.length) fail(); }, 1200); };
+    wrap.appendChild(sc);
+    wrap.appendChild(box);
+  } catch (e) { clearTimeout(t); fail(); }
 }
 
 function renderMemory(bots) {
