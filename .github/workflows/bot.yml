@@ -10,8 +10,13 @@ on:
       allow:
         description: "1 = run commands without asking first"
         default: "1"
+  schedule:
+    - cron: "*/10 * * * *"
+  issues:
+    types: [opened]
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: bot
   cancel-in-progress: false
@@ -24,13 +29,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: turn
+
+      - name: turn from a message
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
         env:
           FREEIN_KEY: ${{ github.event.client_payload.key || secrets.FREEIN_KEY }}
           BOT_MESSAGE: ${{ github.event.client_payload.text || github.event.inputs.message }}
           BOT_ALLOW: ${{ github.event.client_payload.allow || github.event.inputs.allow }}
           BOT_APPROVE: ${{ github.event.client_payload.approve }}
         run: node bot/run.mjs
+
+      - name: scheduled tick
+        if: github.event_name == 'schedule'
+        env:
+          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}
+        run: node bot/tick.mjs
+
+      - name: turn from an issue
+        if: github.event_name == 'issues'
+        env:
+          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}
+          BOT_MESSAGE: |
+            มี issue ใหม่ใน repo นี้ เลขที่ #${{ github.event.issue.number }}
+            หัวข้อ: ${{ github.event.issue.title }}
+            เนื้อหา: ${{ github.event.issue.body }}
+          BOT_ALLOW: "1"
+          BOT_TRIGGER_KIND: event
+          BOT_TRIGGER_ID: issue
+          BOT_TRIGGER_NOTE: This run was started by an event: someone opened a GitHub issue in this repo. Nobody asked in the chat.
+        run: node bot/run.mjs
+
       - name: save state
         if: always()
         run: |
@@ -38,3 +66,12 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add -A bot
           if git diff --staged --quiet; then echo "no change"; else git commit -m "bot: turn $(date -u +%Y-%m-%dT%H:%M:%SZ)" && git push; fi
+
+      - name: reply on the issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f bot/state.json ]; then
+            jq -r '.runs[0].answer' bot/state.json | gh issue comment "${{ github.event.issue.number }}" --body-file -
+          fi
