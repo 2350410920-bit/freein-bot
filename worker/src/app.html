@@ -31,143 +31,194 @@
 
   :root{
     color-scheme:light dark;
+    /* the palette: the site's own two sets, nothing added */
     --bg:#ffffff; --bg-2:#f4f4f4; --ink:#0a0a0a; --ink-2:#4a4a4a;
-    --line:#e3e3e3; --line-2:#c7c7c7; --on-accent:#ffffff;
+    --line:#e3e3e3; --line-2:#c7c7c7;
+    /* one spacing scale, 4 and 8, and nothing outside it */
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+    /* one radius set */
+    --r1:4px; --r2:6px; --r3:8px; --rpill:999px;
+    /* one height set: every button, pill, field and icon button is one of these */
+    --h1:24px; --h2:32px; --h3:40px; --h4:48px;
+    /* one icon box: every icon is 20x20, stroke 2, round cap, round join */
+    --icon:20px;
+    /* one type scale: a size and its line height, and nothing between them */
+    --f-label:11px; --l-label:16px;
+    --f-small:12px; --l-small:18px;
+    --f-body:15px; --l-body:24px;
+    --f-lead:17px; --l-lead:26px;
+    --f-h1:22px; --l-h1:30px;
+    --f-script:29px; --l-script:29px;
     --font:"Mali","Helvetica Neue",Helvetica,Arial,sans-serif;
     --mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
-    --r:6px;
   }
   @media (prefers-color-scheme:dark){
-    :root{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b;--on-accent:#0b0b0b}
+    :root{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b}
   }
-  [data-theme="light"]{--bg:#ffffff;--bg-2:#f4f4f4;--ink:#0a0a0a;--ink-2:#4a4a4a;--line:#e3e3e3;--line-2:#c7c7c7;--on-accent:#ffffff}
-  [data-theme="dark"]{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b;--on-accent:#0b0b0b}
+  [data-theme="light"]{--bg:#ffffff;--bg-2:#f4f4f4;--ink:#0a0a0a;--ink-2:#4a4a4a;--line:#e3e3e3;--line-2:#c7c7c7}
+  [data-theme="dark"]{--bg:#0b0b0b;--bg-2:#161616;--ink:#f2f2f2;--ink-2:#a9a9a9;--line:#272727;--line-2:#3b3b3b}
 
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.62;
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    font-size:var(--f-body);line-height:var(--l-body);
     display:flex;flex-direction:column;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   button{font:inherit;color:inherit;cursor:pointer}
   :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .icon{width:var(--icon);height:var(--icon);display:block}
 
-  /* ---- top bar: wordmark, the bot's state, and the two things you can change ---- */
-  header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  /* ---- top bar ---- */
+  header{display:flex;align-items:center;gap:var(--s2);
+    padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s4) var(--s3);
     border-bottom:1px solid var(--line);background:var(--bg)}
-  .brand{display:flex;align-items:baseline;gap:1px;flex:1;min-width:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
-  .brand .script{font-family:'Allura',cursive;font-weight:400;font-size:27px;line-height:.9}
-  .tag{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;margin-left:7px;
-    padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2)}
-  .state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);
-    border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
-  .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink-2);background:transparent}
+  .identity{display:flex;align-items:baseline;gap:var(--s2);flex:1;min-width:0}
+  .brand{display:flex;align-items:baseline;gap:0;
+    font-size:var(--f-lead);line-height:var(--l-lead);font-weight:700;letter-spacing:-.01em}
+  .brand .script{font-family:'Allura',cursive;font-weight:400;font-size:var(--f-script);line-height:var(--l-script)}
+  .tag{display:inline-flex;align-items:center;height:var(--h1);padding:0 var(--s2);
+    font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.04em;
+    border:1px solid var(--line);border-radius:var(--rpill);color:var(--ink-2)}
+  .state{display:inline-flex;align-items:center;gap:var(--s1);height:var(--h1);padding:0 var(--s2);
+    font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2);
+    border:1px solid var(--line);border-radius:var(--rpill);white-space:nowrap}
+  .dot{width:var(--s2);height:var(--s2);border-radius:var(--rpill);border:1px solid var(--ink-2);background:transparent}
   .dot.on{background:var(--ink);border-color:var(--ink)}
-  .icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;flex:none;
-    border:1px solid var(--line);border-radius:999px;background:transparent;padding:0}
+  .icon-btn{width:var(--h2);height:var(--h2);display:inline-flex;align-items:center;justify-content:center;flex:none;
+    gap:var(--s1);padding:0;border:1px solid var(--line);border-radius:var(--rpill);background:transparent}
   .icon-btn:hover{border-color:var(--ink)}
-  .icon-btn .lbl{display:none}
+  .icon-btn .lbl{display:none;font-size:var(--f-small);line-height:var(--l-small)}
   @media (min-width:520px){
-    .icon-btn{width:auto;height:30px;padding:0 12px;gap:6px}
-    .icon-btn .lbl{display:inline;font-size:12px}
+    .icon-btn{width:auto;padding:0 var(--s3)}
+    .icon-btn .lbl{display:inline}
   }
 
-  /* min-height:0 so the column really shrinks to the space above the notices: without it the
-     thread keeps its content height and the key panel ends up sitting on top of the conversation. */
-  main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
-  .wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;padding:14px 14px 4px}
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+  .wrap{flex:1 1 auto;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;
+    padding:var(--s4) var(--s4) var(--s1)}
 
-  /* ---- the empty screen: the mascot, its line, and two jobs you can start from ---- */
-  .empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    padding:18px 0;text-align:center;
-    background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;background-position:center}
-  .bubble{max-width:300px;padding:7px 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg);
-    font-size:13.5px;color:var(--ink-2)}
+  /* ---- the empty screen ---- */
+  .empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:var(--s4);padding:var(--s5) 0;text-align:center;justify-content:safe center;overflow-y:auto;
+    background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:var(--s4) var(--s4);background-position:center}
+  .bubble{display:inline-flex;align-items:center;height:var(--h2);padding:0 var(--s4);
+    border:1px solid var(--line);border-radius:var(--rpill);background:var(--bg);
+    font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
   .mascot{padding:0;border:0;background:transparent;display:block}
-  .mascot svg{display:block;width:156px;height:156px}
+  .mascot svg{display:block;width:128px;height:128px}
   .float{animation:float 4s ease-in-out infinite}
-  .hop{transform-box:fill-box;transform-origin:center;animation:hop 2.4s ease-in-out infinite}
   .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
   .popA{animation:popA .45s}.popB{animation:popB .45s}
   @keyframes float{50%{transform:translateY(-10px)}}
-  @keyframes hop{0%,100%{transform:none}45%{transform:translate(-4px,-8px) scale(1.15)}65%{transform:translate(0,1px) scale(.9)}}
   @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
   @keyframes popA{35%{transform:scale(1.14,.86)}65%{transform:scale(.94,1.08)}}
   @keyframes popB{35%{transform:scale(1.14,.86)}65%{transform:scale(.94,1.08)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  h1{margin:0;font-size:23px;line-height:1.35;font-weight:700;letter-spacing:-.01em;max-width:340px}
-  .starts{width:100%;display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+  h1{margin:0;font-size:var(--f-h1);line-height:var(--l-h1);font-weight:700;letter-spacing:-.01em;max-width:360px}
+  .starts{width:100%;display:grid;grid-template-columns:1fr;gap:var(--s2)}
   @media (min-width:560px){.starts{grid-template-columns:1fr 1fr}}
-  .start{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;min-height:56px;
-    border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:border-color .15s,transform .15s}
+  .start{display:flex;align-items:center;gap:var(--s3);text-align:left;
+    min-height:var(--h4);padding:var(--s3) var(--s4);
+    border:1px solid var(--line);border-radius:var(--r3);background:var(--bg);
+    transition:border-color .15s,transform .15s}
   .start:hover{border-color:var(--ink);transform:translateY(-1px)}
-  .start .mark{display:flex;align-items:center;flex:none;width:24px;color:var(--ink-2)}
-  .start .mark .mk{width:17px;height:17px;display:block}
-  .start b{display:block;font-size:14px;font-weight:600}
-  .start span{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .start .mark{display:flex;align-items:center;flex:none;width:var(--s5);color:var(--ink-2)}
+  .start .mk{width:var(--icon);height:var(--icon);display:block}
+  .start b{display:block;font-size:var(--f-body);line-height:var(--l-body);font-weight:600}
+  .start span{display:block;font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
 
   /* ---- the thread ---- */
-  .thread{display:flex;flex-direction:column;gap:10px;padding:6px 0 10px;margin-top:auto}
-  .row{display:flex;flex-direction:column;gap:6px;max-width:100%}
+  .thread{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s2) 0 var(--s1);margin-top:auto}
+  .row{display:flex;flex-direction:column;gap:var(--s1);max-width:100%}
   .row.me{align-items:flex-end}
   .row.bot{align-items:flex-start}
-  .msg{padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word;max-width:88%}
-  .me .msg{background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
-  .bot .msg{background:var(--bg-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg{padding:var(--s3) var(--s4);border-radius:var(--r3);
+    font-size:var(--f-body);line-height:var(--l-body);white-space:pre-wrap;word-break:break-word;max-width:88%}
+  .me .msg{background:var(--ink);color:var(--bg);border-bottom-right-radius:var(--r1)}
+  .bot .msg{background:var(--bg-2);border:1px solid var(--line);border-bottom-left-radius:var(--r1)}
   .bot .msg.err{border-color:var(--line-2)}
   .msg a{text-decoration:underline;text-underline-offset:2px}
-  .meta{font-size:11px;color:var(--ink-2)}
-  .shot{max-width:100%;border:1px solid var(--line);border-radius:var(--r)}
-
-  /* the sponsor: one labelled line under the answer, never inside it */
-  .sponsor{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:2px;padding:7px 12px;
-    border:1px dashed var(--line-2);border-radius:var(--r);font-size:12.5px;color:var(--ink-2);max-width:88%}
-  .sponsor .lab{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  .meta{font-size:var(--f-label);line-height:var(--l-label);color:var(--ink-2)}
+  .shot{max-width:100%;border:1px solid var(--line);border-radius:var(--r2)}
+  .sponsor{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2);max-width:88%;
+    padding:var(--s2) var(--s3);border:1px dashed var(--line-2);border-radius:var(--r1);
+    font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
+  .sponsor .lab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .sponsor a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-
-  /* ---- waiting for a run ---- */
-  .waiting{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);padding:2px 0 6px}
-  .waiting i{width:6px;height:6px;border-radius:50%;background:var(--ink-2);animation:bounce .9s infinite}
+  .waiting{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 0;font-size:var(--f-small);color:var(--ink-2)}
+  .waiting i{width:6px;height:6px;border-radius:var(--rpill);background:var(--ink-2);animation:bounce .9s infinite}
   .waiting i:nth-child(2){animation-delay:.15s}.waiting i:nth-child(3){animation-delay:.3s}
-  @keyframes bounce{40%{transform:translateY(-5px)}}
+  @keyframes bounce{40%{transform:translateY(-4px)}}
 
   /* ---- the composer ---- */
-  form{display:flex;gap:8px;align-items:flex-end;width:100%;max-width:720px;margin:0 auto;
-    padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
-  textarea{flex:1;min-width:0;min-height:48px;max-height:132px;resize:none;padding:13px 16px;border:1px solid var(--line);
-    border-radius:24px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.4}
+  form{display:flex;gap:var(--s2);align-items:flex-end;width:100%;max-width:720px;margin:0 auto;
+    padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom))}
+  /* No border: a 1px border would make the field 50px and break the height set. An inset
+     shadow draws the same line inside the box, so the field is exactly --h4. */
+  textarea{flex:1;min-width:0;height:var(--h4);max-height:132px;resize:none;
+    padding:var(--s3) var(--s4);border:0;border-radius:var(--rpill);box-shadow:inset 0 0 0 1px var(--line);
+    background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-body);line-height:var(--l-body)}
   textarea::placeholder{color:var(--ink-2)}
-  textarea:focus{outline:none;border-color:var(--ink)}
-  .send{flex:none;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
-    border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--bg);padding:0}
+  textarea:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ink)}
+  .send{flex:none;width:var(--h4);height:var(--h4);display:inline-flex;align-items:center;justify-content:center;
+    padding:0;border:1px solid var(--ink);border-radius:var(--rpill);background:var(--ink);color:var(--bg)}
   .send:disabled{opacity:.4}
-  .send svg{width:19px;height:19px}
-  .foot{width:100%;max-width:720px;margin:0 auto;padding:0 14px 12px;text-align:center;font-size:11.5px;color:var(--ink-2)}
+  .foot{width:100%;max-width:720px;margin:0 auto;padding:0 var(--s4) var(--s3);text-align:center;
+    font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
 
-  /* ---- the two notices that sit above the composer ---- */
-  .banner{padding:8px 14px;border-top:1px solid var(--line);background:var(--bg-2);font-size:12.5px;color:var(--ink-2);text-align:center}
-  .keybox{border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg-2)}
-  .keybox p{margin:0 0 8px;font-size:12.5px;color:var(--ink-2);max-width:520px}
-  .keybox .line{display:flex;gap:8px;max-width:520px}
-  .keybox input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);
-    background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
-  .keybox button{height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:14px}
-  .keybox a{font-size:12.5px;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  /* ---- the two notices ---- */
+  .banner{padding:var(--s2) var(--s4);border-top:1px solid var(--line);background:var(--bg-2);
+    font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2);text-align:center}
+  .keybox{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:var(--bg-2)}
+  .keybox p{margin:0 0 var(--s2);font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2);max-width:520px}
+  .keybox .line{display:flex;gap:var(--s2);max-width:520px}
+  .keybox input{flex:1;min-width:0;height:var(--h3);padding:0 var(--s3);
+    border:1px solid var(--line);border-radius:var(--r2);background:var(--bg);color:var(--ink);
+    font:inherit;font-size:var(--f-body)}
+  .keybox button{height:var(--h3);padding:0 var(--s4);border:1px solid var(--ink);border-radius:var(--r2);
+    background:var(--ink);color:var(--bg);font-size:var(--f-body);font-weight:600}
+  .keybox a{font-size:var(--f-small);color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  /* ---- the ticker: the model ids, thin, under the header ---- */
+  .ticker{flex:none;height:var(--h1);border-bottom:1px solid var(--line);overflow:hidden;background:var(--bg)}
+  .ticker .rail{display:flex;align-items:center;gap:var(--s4);height:100%;padding:0 var(--s4);white-space:nowrap;
+    font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);color:var(--ink-2);letter-spacing:.06em}
+  .ticker span{flex:none}
+
+  /* ---- the invite code notice: the key notice's bones ---- */
+  .gate{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:var(--bg-2)}
+  .gate p{margin:0 0 var(--s2);font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2);max-width:520px}
+  .gate .line{display:flex;gap:var(--s2);max-width:520px}
+  .gate input{flex:1;min-width:0;height:var(--h3);padding:0 var(--s3);border:1px solid var(--line);
+    border-radius:var(--r2);background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-body);letter-spacing:.14em;text-transform:uppercase}
+  .gate button{height:var(--h3);padding:0 var(--s4);border:1px solid var(--ink);border-radius:var(--r2);
+    background:var(--ink);color:var(--bg);font-size:var(--f-body);font-weight:600}
+  .gate a,.foot a{font-size:var(--f-small);color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  @supports (height:100dvh){html,body{height:100dvh}}
+  @media (max-height:470px){
+    .mascot,.bubble{display:none}
+    .empty{justify-content:flex-start;gap:var(--s2);padding:var(--s2) 0}
+    .starts{grid-template-columns:1fr 1fr}
+  }
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span>free</span><span class="script">in</span><span class="tag">bot</span></div>
+  <div class="identity"><div class="brand"><span>free</span><span class="script">in</span></div><span class="tag">bot</span></div>
   <span class="state" id="state"><span class="dot" id="dot"></span><span id="statetext">&hellip;</span></span>
   <a class="icon-btn" href="/bot" aria-label="Console: runs, routines, memory" title="Console">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="2.5"></circle><circle cx="8" cy="16" r="2.5"></circle></svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="2.5"></circle><circle cx="8" cy="16" r="2.5"></circle></svg>
     <span class="lbl">Console</span>
   </a>
   <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" title="Switch theme">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path></svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path></svg>
     <span class="lbl">Dark</span>
   </button>
 </header>
+<div class="ticker" aria-hidden="true"><div class="rail" id="rail"></div></div>
 
 <main id="scroll">
   <div class="wrap" id="wrap">
@@ -176,7 +227,7 @@
       <button class="mascot" id="poke" type="button" aria-label="Tap for another line">
         <div class="float"><div id="pop">
           <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="hop" cx="89" cy="13" r="7" fill="currentColor"></circle>
+            <circle cx="89" cy="13" r="7" fill="currentColor"></circle>
             <path d="M60 34C54 20 66 8 78 16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"></path>
             <path d="M60 31C91 31 106 50 106 73C106 98 87 111 60 111C33 111 14 98 14 73C14 50 29 31 60 31Z" fill="currentColor"></path>
             <g class="blink" style="fill:var(--bg)"><ellipse cx="45" cy="67" rx="6" ry="9"></ellipse><ellipse cx="75" cy="67" rx="6" ry="9"></ellipse></g>
@@ -187,10 +238,10 @@
       <h1>A bot with its own computer.</h1>
       <div class="starts">
         <button class="start" type="button" data-seed="uname -a, and tell me what this machine is">
-          <span class="mark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7l4 5-4 5M12 17h7"></path></svg></span><span><b>Run a command</b><span>uname -a, and tell me what this machine is</span></span>
+          <span class="mark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l4 5-4 5M12 17h7"></path></svg></span><span><b>Run a command</b><span>uname -a, and tell me what this machine is</span></span>
         </button>
         <button class="start" type="button" data-seed="Remember that this project is called freein bot">
-          <span class="mark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3c-2.2 0-2.5 1.8-2.5 4S6 12 4 12c2 0 2.5 1.8 2.5 5S7.8 21 9 21M15 3c2.2 0 2.5 1.8 2.5 4S18 12 20 12c-2 0-2.5 1.8-2.5 5S16.2 21 15 21"></path></svg></span><span><b>Remember something</b><span>It keeps it for the next run</span></span>
+          <span class="mark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3c-2.2 0-2.5 1.8-2.5 4S6 12 4 12c2 0 2.5 1.8 2.5 5S7.8 21 9 21M15 3c2.2 0 2.5 1.8 2.5 4S18 12 20 12c-2 0-2.5 1.8-2.5 5S16.2 21 15 21"></path></svg></span><span><b>Remember something</b><span>It keeps it for the next run</span></span>
         </button>
       </div>
     </div>
@@ -199,6 +250,15 @@
 </main>
 
 <div class="banner" id="offline" hidden>Offline. A message you send now waits until the bot is back.</div>
+
+<div class="gate" id="gate" hidden>
+  <p id="gatetext">Three free messages used. Enter your invite code to keep going.</p>
+  <div class="line">
+    <input id="code" placeholder="Invite code" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Invite code">
+    <button id="codebtn" type="button">Use code</button>
+  </div>
+  <p><a href="#" id="usekey">or paste your own freein key</a></p>
+</div>
 
 <div class="keybox" id="keybox" hidden>
   <p>Paste your freein key once. It stays in this browser and nowhere else. <a href="https://freein-ai.pages.dev/#key" target="_blank" rel="noopener">Get a key &rarr;</a></p>
@@ -211,7 +271,7 @@
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
   <button class="send" id="send" type="submit" aria-label="Send">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
   </button>
 </form>
 <p class="foot">Free because a sponsor pays for one line. No account, no email, no card.</p>
@@ -228,6 +288,45 @@
   var scroll = $("#scroll"), thread = $("#thread"), empty = $("#empty"), dot = $("#dot"), sttext = $("#statetext");
 
   function save() { try { localStorage.setItem("bot-thread", JSON.stringify(THREAD.slice(-60))); } catch (e) {} }
+
+  // ---- who is this: a free trial, an invite code, or a key ----
+  var ME = null, INSIDE = false, foot = $(".foot");
+  function paintGate() {
+    var g = $("#gate");
+    if (INSIDE) {
+      g.hidden = true;
+      foot.innerHTML = "";
+      var sp = document.createElement("span");
+      sp.textContent = (ME && ME.code ? "In with code " + ME.code : (ME && ME.email) || "Signed in") + " \u00b7 ";
+      var a = document.createElement("a");
+      a.href = "#"; a.id = "out"; a.textContent = "Sign out";
+      foot.appendChild(sp); foot.appendChild(a);
+      return;
+    }
+    foot.textContent = "Free because a sponsor pays for one line. No account, no email, no card.";
+    if (ME && ME.left === 0) {
+      g.hidden = false;
+      $("#gatetext").textContent = "Three free messages used. Enter your invite code to keep going.";
+    } else { g.hidden = true; }
+  }
+  function refreshMe() {
+    return fetch("/api/app/me", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      ME = j; INSIDE = !!j.inside; paintGate();
+    }).catch(function () {});
+  }
+
+  // ---- the ticker: the model ids, twice round, so the loop has no seam ----
+  (function () {
+    var MODELS = ["Qwen3 32B", "Gemini Flash", "GPT-OSS 20B", "freein-coder", "Qwen 32B", "Gemini Flash"];
+    var rail = $("#rail");
+    for (var r = 0; r < 2; r++) {
+      for (var i = 0; i < MODELS.length; i++) {
+        var sp = document.createElement("span");
+        sp.textContent = MODELS[i];
+        rail.appendChild(sp);
+      }
+    }
+  })();
   function atBottom() { return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80; }
   function toBottom() { scroll.scrollTop = scroll.scrollHeight; }
 
@@ -332,7 +431,7 @@
   function sendText(text) {
     text = String(text || "").trim();
     if (!text) return;
-    if (!KEY) { $("#keybox").hidden = false; $("#key").focus(); return; }
+    if (!KEY && ME && ME.left === 0 && !INSIDE) { $("#gate").hidden = false; $("#code").focus(); return; }
     $("#send").disabled = true;
     add({ role: "me", text: text, at: new Date().toISOString() });
     waiting = true;
@@ -347,6 +446,12 @@
         $("#send").disabled = false;
         if (j.ok) { toBottom(); return; }
         waiting = false;
+        if (typeof j.left === "number") { ME = ME || {}; ME.left = j.left; paintGate(); }
+        if (j.code === "code") {
+          ME = ME || {}; ME.left = 0; paintGate();
+          $("#gate").hidden = false; $("#code").focus();
+          return;
+        }
         var why = j.code === "key" ? "That key was not accepted. Paste it again."
           : j.code === "slow" ? "Too fast. Wait a moment and send it again."
           : j.code === "empty" ? "Write something first."
@@ -411,7 +516,34 @@
     $("#key").value = "";
     $("#msg").focus();
   });
-  if (!KEY) $("#keybox").hidden = false;
+  $("#codebtn").addEventListener("click", function () {
+    var v = $("#code").value.trim();
+    if (!v) { $("#code").focus(); return; }
+    $("#codebtn").disabled = true;
+    fetch("/api/app/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: v }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        $("#codebtn").disabled = false;
+        if (j.ok) {
+          INSIDE = true; ME = { inside: true, code: j.code };
+          $("#code").value = ""; paintGate();
+          add({ role: "bot", text: "Code accepted. We are in.", at: new Date().toISOString() });
+          $("#msg").focus();
+        } else {
+          $("#gatetext").textContent = j.error || "That code did not work.";
+        }
+      })
+      .catch(function () { $("#codebtn").disabled = false; });
+  });
+  $("#code").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#codebtn").click(); } });
+  $("#usekey").addEventListener("click", function (e) { e.preventDefault(); $("#keybox").hidden = false; $("#key").focus(); });
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "out") {
+      e.preventDefault();
+      fetch("/api/app/out", { method: "POST" }).then(function () { location.reload(); });
+    }
+  });
+  refreshMe();
 
   render();
   poll();
@@ -427,6 +559,8 @@
 (function () {
   var root = document.documentElement;
   var btns = Array.prototype.slice.call(document.querySelectorAll("[data-theme-toggle]"));
+  // Ash's artboard is dark; light is the alternative, remembered once chosen.
+  try { if (!localStorage.getItem("freein-theme")) root.setAttribute("data-theme", "dark"); } catch (e) {}
   function systemDark() { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
   function dark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : systemDark(); }
   function show() {
