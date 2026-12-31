@@ -435,14 +435,7 @@
     b.className = "msg" + (m.err ? " err" : "");
     fill(b, m.text);
     row.appendChild(b);
-    // Koah asks per answer, not per page load, and the target has to be an element that already
-    // exists. It is empty and has no reserved height: a false fill removes it and leaves nothing,
-    // which is the common case outside the US, so nothing moves.
-    if (m.role !== "me" && !m.err && m.text) {
-      // One slot for the whole page, moved under the newest answer: a slot per bubble turns a
-      // three-answer thread into an ad column and asks three times where one request would do.
-      mountKoah(row, m.text);
-    }
+
     // The sponsor is its own line under the answer. It is never part of the answer text.
     if (m.ad && m.ad.headline) {
       var sp = document.createElement("div");
@@ -469,6 +462,11 @@
       row.appendChild(meta);
     }
     thread.appendChild(row);
+    // Mounted after the row is in the document, never before: koahRender refuses to draw into a
+    // row that is not connected, and when the SDK is already loaded there is no later attempt to
+    // fall back on. One slot for the whole page, moved under the newest answer: a slot per bubble
+    // would turn a three-answer thread into an ad column.
+    if (m.role !== "me" && !m.err && m.text) mountKoah(row, m.text);
   }
 
   function render() {
