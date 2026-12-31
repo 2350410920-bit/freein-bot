@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybp3etkgi2",
+      "at": "2026-12-31T15:04:53.320Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "คุณทำอะไรได้บ้าง",
+      "status": "ok",
+      "steps": [],
+      "answer": "ทำได้หลายอย่าง:\n\n- รันคำสั่ง shell / จัดการไฟล์ใน bot/work\n- จำข้อมูลที่ durable ไว้ให้คุณ (remember)\n- ใช้ cloud Android phone (เริ่ม phone, ดูหน้าจอ, แตะ, พิมพ์, screenshot) — เสียนาทีจากแผน 60 นาที/เดือน ใช้เฉพาะเมื่อถูกขอ\n- ส่งงานให้ bot อื่น (hand_off)\n- ตอบคำถามทั่วไป\n\nGateway health: status=operational, storage=ok\n\nคุณอยากให้ทำอะไรครับ?",
+      "model": "unlimited",
+      "person": "code:6RMD5X",
+      "ms": 6272
+    },
+    {
       "id": "r-mybp25shzge",
       "at": "2026-12-31T15:04:00.589Z",
       "bot": "main",
@@ -763,24 +777,10 @@
       "model": "unlimited",
       "person": "web:tok-6xLA5HJalKFxCOrBmgRLhg",
       "ms": 2572
-    },
-    {
-      "id": "r-mya84uejuo8",
-      "at": "2026-12-30T14:22:16.307Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "queued while asleep test A",
-      "status": "ok",
-      "steps": [],
-      "answer": "The message \"queued while asleep test A\" doesn't give me anything to act on. What would you like me to do?",
-      "model": "unlimited",
-      "person": "web:tok-gp1pj2ZjL2WFfFjFVinUFQ",
-      "ms": 2056
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:04:00.589Z",
+  "updated_at": "2026-12-31T15:04:53.320Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -812,10 +812,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:04:00.589Z",
+      "last_run": "2026-12-31T15:04:53.320Z",
       "last_status": "ok",
-      "last_run_id": "r-mybp25shzge",
-      "count": 170
+      "last_run_id": "r-mybp3etkgi2",
+      "count": 171
     }
   }
 }
