@@ -366,6 +366,38 @@
   var CONV_ID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("c" + Date.now());
   var lastQuestion = "";
 
+  // One ad, under the newest answer. The element is created once and moved, so the page never
+  // accumulates slots; a fill replaces what is there, a false fill empties it, and a fill that
+  // arrives after its answer has gone is dropped rather than rendered over the wrong turn.
+  var koahSlot = null;
+  var koahSeq = 0;
+  function mountKoah(row, answer) {
+    if (!window.koah || !window.koah.requestAd) return;
+    if (!koahSlot) {
+      koahSlot = document.createElement("div");
+      koahSlot.className = "koahslot";
+      koahSlot.style.cssText = "max-height:400px;overflow:hidden;margin:8px 0 0";
+    }
+    if (koahSlot.parentNode) koahSlot.parentNode.removeChild(koahSlot);
+    koahSlot.innerHTML = "";
+    row.appendChild(koahSlot);
+    var seq = ++koahSeq;
+    try {
+      window.koah.requestAd({
+        target: koahSlot,
+        context: { type: "conversation", question: lastQuestion, answer: answer },
+        slot: "bot-console-line",
+        external_conversation_id: CONV_ID,
+      }).then(function (r) {
+        if (seq !== koahSeq || !koahSlot.isConnected) return;
+        if (!r || !r.filled) koahSlot.innerHTML = "";
+      }).catch(function () {
+        if (seq !== koahSeq || !koahSlot.isConnected) return;
+        koahSlot.innerHTML = "";
+      });
+    } catch (e) { koahSlot.innerHTML = ""; }
+  }
+
   function bubble(m) {
     var row = document.createElement("div");
     row.className = "row " + (m.role === "me" ? "me" : "bot");
@@ -377,23 +409,9 @@
     // exists. It is empty and has no reserved height: a false fill removes it and leaves nothing,
     // which is the common case outside the US, so nothing moves.
     if (m.role !== "me" && !m.err && m.text) {
-      var kslot = document.createElement("div");
-      kslot.className = "koahslot";
-      row.appendChild(kslot);
-      if (window.koah && window.koah.requestAd) {
-        try {
-          window.koah.requestAd({
-            target: kslot,
-            context: { type: "conversation", question: lastQuestion, answer: m.text },
-            slot: "bot-console-line",
-            external_conversation_id: CONV_ID,
-          }).then(function (r) {
-            if (!r || !r.filled) kslot.remove();
-          }).catch(function () { kslot.remove(); });
-        } catch (e) { kslot.remove(); }
-      } else {
-        kslot.remove();
-      }
+      // One slot for the whole page, moved under the newest answer: a slot per bubble turns a
+      // three-answer thread into an ad column and asks three times where one request would do.
+      mountKoah(row, m.text);
     }
     // The sponsor is its own line under the answer. It is never part of the answer text.
     if (m.ad && m.ad.headline) {
