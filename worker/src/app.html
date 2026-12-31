@@ -286,8 +286,6 @@
   <label for="model">Model</label>
   <select id="model" aria-label="Model">
     <option value="unlimited" selected>unlimited (no quota)</option>
-    <option value="auto" data-keyonly>auto (pick a free model)</option>
-    <option value="deepseek-v4.1-flash" data-keyonly>deepseek-v4.1-flash</option>
   </select>
   <span class="locknote" id="locknote">A key unlocks the other models.</span>
 </div>
@@ -602,14 +600,14 @@
           add({ role: "bot", text: "That key did not work. Check it and paste it again.", at: new Date().toISOString(), err: true });
           return;
         }
-        takeKey(v);
+        takeKey(v, j.models);
       })
       .catch(function () { $("#keysave").disabled = false; });
   });
-  function takeKey(v) {
+  function takeKey(v, models) {
     KEY = v;
     try { localStorage.setItem("freein-key", v); } catch (e) {}
-    var sel2 = $("#model"); if (sel2) { Array.prototype.forEach.call(sel2.querySelectorAll("[data-keyonly]"), function (o) { o.disabled = false; }); }
+    if (window.__addModels) window.__addModels(models);
     var n2 = $("#locknote"); if (n2) n2.hidden = true;
     $("#keybox").hidden = true;
     $("#key").value = "";
@@ -670,7 +668,24 @@
   (function () {
     var sel = $("#model");
     if (!sel) return;
-    // No key: unlimited is the only one that will be served, so the rest are visibly locked.
+    // The models behind a key are not in this page. An ungated page that lists them tells a
+    // visitor what the gate is for before they are through it; the list arrives from
+    // /api/app/key, which returns it only after it has checked the key.
+    var LABELS = { unlimited: "unlimited (no quota)", auto: "auto (pick a free model)" };
+    function addModels(models) {
+      if (!models || !models.length) return;
+      models.forEach(function (id) {
+        id = String(id || "");
+        if (!id || sel.querySelector('option[value="' + id + '"]')) return;
+        var o = document.createElement("option");
+        o.value = id;
+        o.textContent = LABELS[id] || id;
+        sel.appendChild(o);
+      });
+      sel.value = PICK;
+    }
+    window.__addModels = addModels;
+    // No key: unlimited is the only one that will be served.
     function lock() {
       var hasKey = !!KEY;
       Array.prototype.forEach.call(sel.querySelectorAll("[data-keyonly]"), function (o) {
@@ -683,6 +698,12 @@
     }
     lock();
     sel.value = PICK;
+    if (KEY) {
+      fetch("/api/app/key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: KEY }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok) { addModels(j.models); var n = $("#locknote"); if (n) n.hidden = true; } })
+        .catch(function () {});
+    }
     $("#pick").hidden = false;
     sel.addEventListener("change", function () {
       PICK = sel.value;
