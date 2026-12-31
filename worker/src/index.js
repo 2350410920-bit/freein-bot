@@ -788,6 +788,13 @@ async function studioPull(req, env) {
 // It never holds the answer up - a 1.2 s cap and a silent fall-through to no line at all.
 async function sponsorLine(env, surface, lang, capMs) {
   if (!surface) return null;
+  let staleAd = null;
+  const fallback = () => {
+    if (!staleAd) return null;
+    const hit = Object.assign({}, staleAd);
+    hit.headline = String(hit.headline || "").replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
+    return hit;
+  };
   // A recent answer's ad is reused for half a minute: the catalog's own quiet gap is 60 s, and
   // an answer must never sit waiting on this fetch.
   try {
@@ -795,9 +802,16 @@ async function sponsorLine(env, surface, lang, capMs) {
     // A cached ad from before the split has a line but no headline; treat it as a miss so the
     // page always gets the pieces it draws.
     if (c && c.ad && c.ad.line && c.ad.headline) {
-      const hit = Object.assign({ cached: true }, c.ad);
-      hit.headline = String(hit.headline).replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
-      return hit;
+      // A stale entry is not served. It used to be, for up to six hours, which meant a sponsor we
+      // had switched off kept appearing under answers long after the change: Ash saw a Firecrawl
+      // line on the console after the placement was removed. A stale ad is now only a fallback for
+      // when the catalog cannot be reached at all.
+      if (c.ad.stale) staleAd = Object.assign({ cached: true }, c.ad);
+      else {
+        const hit = Object.assign({ cached: true }, c.ad);
+        hit.headline = String(hit.headline).replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
+        return hit;
+      }
     }
   } catch {}
   const cap = capMs || 700;
@@ -807,10 +821,10 @@ async function sponsorLine(env, surface, lang, capMs) {
     // A service-binding fetch does not take an AbortSignal, so the cap is a race instead.
     const call = env.FREEIN ? env.FREEIN.fetch(target, { headers }) : fetch(target, { headers });
     const r = await Promise.race([call, new Promise((_, rej) => setTimeout(() => rej(new Error("ad timeout")), cap))]);
-    if (!r.ok) return null;
+    if (!r.ok) return fallback();
     const j = await r.json();
     const ad = j && j.ad;
-    if (!ad || !ad.headline) return null;
+    if (!ad || !ad.headline) return fallback();
     let line = (ad.label || "Sponsored") + " \u00b7 " + ad.headline;
     const link = ad.click_url || ad.link || "";
     const norm = (x) => String(x).toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]/g, "");
@@ -824,7 +838,7 @@ async function sponsorLine(env, surface, lang, capMs) {
       label: ad.label || "Sponsored", headline: head, link: link || null };
     try { await queue(env).fetch("https://q/ad", { method: "POST", body: JSON.stringify({ key: surface + "|" + lang, ad: out, at: Date.now() }) }); } catch {}
     return out;
-  } catch { return null; }
+  } catch { return fallback(); }
 }
 
 async function adStat(env, k) {
