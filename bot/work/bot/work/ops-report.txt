@@ -1,2 +1,5 @@
-Real health (curl -s https://freein-ai.pages.dev/v1/health): status=degraded (not ok); degraded_by: path=storage, code=d1_reads_unavailable (d1_reads_unavailable daily row-read limit).
-Model info (curl -s https://freein-ai.pages.dev/health): status=ok; model=deepseek-v4.1-flash (default true, DeepSeek V4.1 Flash).
+2026-12-31T00:11:06Z
+--- /v1/health ---
+status: operational ok: True storage: ok degraded_by: []
+--- /health ---
+status: ok model: deepseek-v4.1-flash
