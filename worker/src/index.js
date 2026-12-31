@@ -642,7 +642,7 @@ function lockPage(k, head, next, o) {
     .replace("__NEXT__", next)
     .replace("__ACTION__", opts.action || "/api/codes/key")
     .replace("__PH__", opts.placeholder || "admin key")
-    .replace("__SUB__", opts.sub || "Type the admin key once. This browser remembers it.");
+    .replace("__SUB__", opts.sub || "Type the admin key once. This device remembers it.");
 }
 
 // ---- the console is the code's own room ----
@@ -697,7 +697,7 @@ async function consolePage(req, env) {
   if (!who.admin && !who.code) {
     return new Response(lockPage(k, "Bot console", "/bot", {
       action: "/api/codes/enter", placeholder: "invite code",
-      sub: "Type your invite code once. This browser remembers it, and you see only your own."
+      sub: "Type your invite code once. This device remembers it, and you see only your own."
     }), { status: 200, headers });
   }
   return new Response(PAGE, { headers });
