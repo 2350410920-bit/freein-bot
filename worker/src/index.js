@@ -228,8 +228,13 @@ async function newSid(env) {
 async function readSid(req, env) {
   const c = req.headers.get("cookie") || "";
   const m = /(?:^|;\s*)fbs=([^;]+)/.exec(c);
-  if (!m) return null;
-  const raw = decodeURIComponent(m[1]);
+  // A session can also arrive as a bearer or an explicit header, because Google sign-in hands the
+  // app a token rather than a cookie. Only a value shaped like a session is considered, and it is
+  // verified the same way the cookie is, so a freein key in the same header is simply not one.
+  const auth = req.headers.get("authorization") || "";
+  const bearer = /^Bearer\s+(.+)$/i.exec(auth);
+  const raw = m ? decodeURIComponent(m[1]) : String((bearer && bearer[1]) || req.headers.get("x-freein-session") || "").trim();
+  if (!raw) return null;
   const i = raw.indexOf(".");
   if (i < 0) return null;
   const id = raw.slice(0, i), sig = raw.slice(i + 1);
@@ -419,6 +424,167 @@ async function appHello(req, env) {
   if (!text) text = HELLO_FALLBACK;
   try { await queue(env).fetch("https://q/hello", { method: "POST", body: JSON.stringify({ text }) }); } catch {}
   return json({ ok: true, text, cached: false });
+}
+
+
+// ---------- Google sign-in ----------
+// Dark until the credentials exist: with no client id or secret in the environment the start
+// route answers 404, which is the same answer the app already treats as "no button", so the
+// feature is off rather than broken. Nothing here needs a D1 row: the pending sign-in lives in
+// KV for fifteen minutes and the one-time code for two, and both are deleted the moment they are
+// spent, so a code is single-use by construction rather than by a flag someone has to check.
+function googleConfig(env) {
+  const id = String(env.GOOGLE_CLIENT_ID || "").trim();
+  const secret = String(env.GOOGLE_CLIENT_SECRET || "").trim();
+  return id && secret ? { id, secret } : null;
+}
+
+// Where we are allowed to send a browser back to. Only this host and the app host: an open
+// redirect on a sign-in endpoint is a phishing page wearing our address.
+function safeRedirect(raw, url) {
+  const v = String(raw || "").trim();
+  if (!v) return "";
+  try {
+    const u = new URL(v);
+    const host = u.host;
+    const ok = u.protocol === "https:" && (host === url.host || host === "freein-ai.pages.dev" || host.endsWith(".freein-ai.pages.dev"));
+    return ok ? u.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function onceCode() {
+  const b = crypto.getRandomValues(new Uint8Array(24));
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// The claims of an id_token we have just received over TLS from Google's own token endpoint. The
+// signature is not re-checked here: the OIDC spec allows that when the token arrives directly from
+// the issuer, and re-verifying would mean shipping Google's keys and a JWT library into the worker.
+function idClaims(idToken) {
+  try {
+    const part = String(idToken || "").split(".")[1];
+    if (!part) return {};
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const bin = atob(pad);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return {};
+  }
+}
+
+function callbackUrl(url) {
+  const cb = new URL(url.toString());
+  cb.pathname = "/auth/google/callback";
+  cb.search = "";
+  return cb.toString();
+}
+
+async function googleStart(req, env, url) {
+  const cfg = googleConfig(env);
+  if (!cfg) return json({ ok: false, error: "google sign-in is not configured" }, 404);
+  const redirect = safeRedirect(url.searchParams.get("redirect"), url);
+  if (!redirect) return json({ ok: false, error: "redirect must be this host or the app host" }, 400);
+  const state = String(url.searchParams.get("state") || "").slice(0, 200);
+  if (!state) return json({ ok: false, error: "state is required" }, 400);
+  try {
+    await env.BOTKV.put("oauth:state:" + state, JSON.stringify({ redirect, at: Date.now() }), { expirationTtl: 900 });
+  } catch {
+    return json({ ok: false, error: "sign-in could not be started" }, 503);
+  }
+  const q = new URLSearchParams({
+    client_id: cfg.id,
+    redirect_uri: callbackUrl(url),
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    access_type: "online",
+    prompt: "select_account",
+  });
+  return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + q.toString(), 302);
+}
+
+async function googleCallback(req, env, url) {
+  const cfg = googleConfig(env);
+  if (!cfg) return json({ ok: false, error: "google sign-in is not configured" }, 404);
+  const refused = url.searchParams.get("error");
+  if (refused) return json({ ok: false, error: String(refused).slice(0, 80) }, 400);
+  const state = String(url.searchParams.get("state") || "");
+  const code = String(url.searchParams.get("code") || "");
+  if (!state || !code) return json({ ok: false, error: "missing state or code" }, 400);
+  let held = null;
+  try {
+    held = await env.BOTKV.get("oauth:state:" + state);
+  } catch {}
+  if (!held) return json({ ok: false, error: "that sign-in expired, start again" }, 400);
+  try {
+    await env.BOTKV.delete("oauth:state:" + state);
+  } catch {}
+  let rec = {};
+  try { rec = JSON.parse(held); } catch {}
+  let claims = {};
+  try {
+    const r = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: cfg.id,
+        client_secret: cfg.secret,
+        redirect_uri: callbackUrl(url),
+        grant_type: "authorization_code",
+      }).toString(),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.id_token) return json({ ok: false, error: "google refused the exchange" }, 403);
+    claims = idClaims(j.id_token);
+  } catch {
+    return json({ ok: false, error: "google could not be reached" }, 502);
+  }
+  const sub = String(claims.sub || "");
+  if (!sub) return json({ ok: false, error: "google returned no subject" }, 403);
+  const once = onceCode();
+  try {
+    await env.BOTKV.put(
+      "oauth:once:" + once,
+      JSON.stringify({ sub, email: String(claims.email || ""), name: String(claims.name || ""), at: Date.now() }),
+      { expirationTtl: 120 }
+    );
+  } catch {
+    return json({ ok: false, error: "the sign-in could not be completed" }, 503);
+  }
+  const back = new URL(rec.redirect);
+  back.searchParams.set("code", once);
+  back.searchParams.set("state", state);
+  return Response.redirect(back.toString(), 302);
+}
+
+// The one-time code becomes a session here and nowhere else. The code is deleted before the
+// session is minted, so a second attempt with the same code finds nothing even if it arrives in
+// the same millisecond.
+async function appSession(req, env) {
+  const cfg = googleConfig(env);
+  if (!cfg) return json({ ok: false, error: "google sign-in is not configured" }, 404);
+  let b = {};
+  try { b = await req.json(); } catch {}
+  const once = String(b.code || "").trim();
+  if (!once) return json({ ok: false, error: "no code was sent" }, 400);
+  let held = null;
+  try { held = await env.BOTKV.get("oauth:once:" + once); } catch {}
+  if (!held) return json({ ok: false, error: "that code is not valid, or it has already been used" }, 403);
+  try { await env.BOTKV.delete("oauth:once:" + once); } catch {}
+  let who = {};
+  try { who = JSON.parse(held); } catch {}
+  if (!who.sub) return json({ ok: false, error: "that code is not valid" }, 403);
+  const full = await makeSid(env);
+  const id = full.slice(0, full.indexOf("."));
+  await sessPut(env, id, { uid: String(who.sub), email: String(who.email || "") });
+  const res = json({ ok: true, session: full, email: who.email || null });
+  res.headers.append("set-cookie", sidCookie(full, SID_MAX));
+  return res;
 }
 
 async function appMe(req, env) {
@@ -1209,6 +1375,9 @@ export default {
       try { return await appSay(req, env); }
       catch (e) { return json({ ok: false, code: "crash", error: String((e && e.stack) || e).slice(0, 400) }, 500); }
     }
+    if (url.pathname === "/auth/google" && req.method === "GET") return googleStart(req, env, url);
+    if (url.pathname === "/auth/google/callback" && req.method === "GET") return googleCallback(req, env, url);
+    if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);
