@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybrxz72nc3",
+      "at": "2026-12-31T16:24:34.199Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "latency probe v2 3 1798734267 reply with the single word ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 1833
+    },
+    {
       "id": "r-mybrxt1xnej",
       "at": "2026-12-31T16:24:26.379Z",
       "bot": "main",
@@ -653,37 +667,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 15756
-    },
-    {
-      "id": "r-myagjv5rfvz",
-      "at": "2026-12-30T18:18:07.369Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตอบเองเลย ไม่ต้อง hand off: ตอนนี้ /v1/health status อะไร ok หรือ degraded และ degraded เพราะอะไร",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sS https://ai-gateway-8hu.pages.dev/v1/health",
-          "result": "{\"error\":{\"message\":\"Invalid or missing API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"}}",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sS -w \"\\nHTTP_CODE:%{http_code}\" https://ai-gateway-8hu.pages.dev/v1/health",
-          "result": "{\"error\":{\"message\":\"Invalid or missing API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"}}\nHTTP_CODE:401",
-          "ok": true
-        }
-      ],
-      "answer": "อ่าน https://ai-gateway-8hu.pages.dev/v1/health แล้วได้ HTTP 401 ไม่ใช่ JSON health ตามปกติ\n- status: ไม่มีฟิลด์ status (ตอบกลับมาเป็น error)\n- error.message: \"Invalid or missing API key.\"\n- error.type: authentication_error\n- error.code: invalid_api_key\n- degraded_by: ไม่มีข้อมูล (เพราะ endpoint ไม่ได้คืน health payload)\n\nสรุป: เช็คไม่ได้ว่า ok หรือ degraded เพราะ health endpoint ถูกบล็อกด้วย auth (401)",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 15370
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T16:24:26.379Z",
+  "updated_at": "2026-12-31T16:24:34.199Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -715,10 +702,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T16:24:26.379Z",
+      "last_run": "2026-12-31T16:24:34.199Z",
       "last_status": "ok",
-      "last_run_id": "r-mybrxt1xnej",
-      "count": 194
+      "last_run_id": "r-mybrxz72nc3",
+      "count": 195
     }
   }
 }
