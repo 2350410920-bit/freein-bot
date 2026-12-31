@@ -476,11 +476,12 @@ function idClaims(idToken) {
   }
 }
 
-function callbackUrl(url) {
-  const cb = new URL(url.toString());
-  cb.pathname = "/auth/google/callback";
-  cb.search = "";
-  return cb.toString();
+// The callback always comes back to this worker, whichever host started the flow: the secret lives
+// here, and Google matches the redirect_uri against the one registered for the client, so it must
+// not change depending on which of our two hostnames a visitor happened to use.
+const GOOGLE_CALLBACK = "https://freein-bot-api.zhypixa1.workers.dev/auth/google/callback";
+function callbackUrl() {
+  return GOOGLE_CALLBACK;
 }
 
 async function googleStart(req, env, url) {
@@ -497,7 +498,7 @@ async function googleStart(req, env, url) {
   }
   const q = new URLSearchParams({
     client_id: cfg.id,
-    redirect_uri: callbackUrl(url),
+    redirect_uri: callbackUrl(),
     response_type: "code",
     scope: "openid email profile",
     state,
@@ -534,7 +535,7 @@ async function googleCallback(req, env, url) {
         code,
         client_id: cfg.id,
         client_secret: cfg.secret,
-        redirect_uri: callbackUrl(url),
+        redirect_uri: callbackUrl(),
         grant_type: "authorization_code",
       }).toString(),
     });
