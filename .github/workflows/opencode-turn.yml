@@ -1,0 +1,65 @@
+name: opencode-turn
+
+# One real turn through the flag, on the runner, with no worker in the way: BOT_ENGINE=opencode
+# runs bot/opencode/turn.mjs instead of the loop in bot/agent.mjs, and the run record it writes is
+# kept as evidence. bot/state.json itself is put back, so this branch never carries a fake run.
+on:
+  push:
+    branches: [opencode-stream]
+    paths:
+      - "bot/opencode/**"
+      - ".github/workflows/opencode-turn.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opencode-turn
+  cancel-in-progress: false
+
+jobs:
+  turn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/cache@v4
+        with:
+          path: bot/opencode/node_modules
+          key: opencode-1.19.6-${{ runner.os }}
+
+      - name: install opencode
+        working-directory: bot/opencode
+        run: npm install --no-audit --no-fund
+
+      - name: one turn through the flag
+        env:
+          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}
+          BOT_ENGINE: opencode
+          BOT_ALLOW: "1"
+          BOT_MESSAGE: "สร้างไฟล์ bot/work/flag-test.txt ใส่ข้อความว่า flag path works แล้วบอกว่าเสร็จ"
+        run: |
+          set -o pipefail
+          export PATH="$PWD/bot/opencode/node_modules/.bin:$PATH"
+          node bot/run.mjs 2>&1 | tee /tmp/turn.log
+
+      - name: keep the evidence, leave the state alone
+        if: always()
+        run: |
+          mkdir -p bot/work/opencode-turn
+          cp /tmp/turn.log bot/work/opencode-turn/run.log 2>/dev/null || true
+          jq '.runs[0]' bot/state.json > bot/work/opencode-turn/record.json 2>/dev/null || true
+          cat bot/work/flag-test.txt > bot/work/opencode-turn/file.txt 2>/dev/null || true
+          git checkout -- bot/state.json
+          git config user.name "opencode turn"
+          git config user.email "proof@users.noreply.github.com"
+          git add -A bot/work/opencode-turn
+          if git diff --staged --quiet; then echo "no evidence"; exit 0; fi
+          git commit -m "opencode turn: evidence from run ${{ github.run_id }}"
+          git push

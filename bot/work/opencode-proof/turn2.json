@@ -1,0 +1,316 @@
+[
+  {
+    "info": {
+      "id": "msg_2ca2eb3a1001Ee5Y3LBQGgv6M0",
+      "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+      "role": "user",
+      "time": {
+        "created": 1798688388001
+      },
+      "summary": {
+        "diffs": [
+          {
+            "file": "hello.txt",
+            "patch": "Index: hello.txt\n===================================================================\n--- hello.txt\t\n+++ hello.txt\t\n@@ -1,1 +1,2 @@\n-hello from opencode v1\n+hello from opencode v2\n+second line added by the edit\n",
+            "additions": 2,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "agent": "build",
+      "model": {
+        "providerID": "freein",
+        "modelID": "deepseek-v4.1-flash"
+      }
+    },
+    "parts": [
+      {
+        "id": "prt_2ca2eb3a2001wdctOwtTiZbJe6",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb3a1001Ee5Y3LBQGgv6M0",
+        "type": "text",
+        "text": "Now edit hello.txt: change the version in that line from v1 to v2, and add a second line that says second line added by the edit. Then reply with the word done."
+      }
+    ]
+  },
+  {
+    "info": {
+      "id": "msg_2ca2eb3a60017ZKMQ0ntycNa0N",
+      "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+      "role": "assistant",
+      "time": {
+        "created": 1798688388006,
+        "completed": 1798688389136
+      },
+      "parentID": "msg_2ca2eb3a1001Ee5Y3LBQGgv6M0",
+      "modelID": "deepseek-v4.1-flash",
+      "providerID": "freein",
+      "mode": "build",
+      "agent": "build",
+      "path": {
+        "cwd": "/tmp/opencode-proof-ws",
+        "root": "/tmp/opencode-proof-ws"
+      },
+      "cost": 0,
+      "tokens": {
+        "total": 7691,
+        "input": 186,
+        "output": 48,
+        "reasoning": 33,
+        "cache": {
+          "read": 7424,
+          "write": 0
+        }
+      },
+      "finish": "tool-calls"
+    },
+    "parts": [
+      {
+        "id": "prt_2ca2eb71900162CuWN6Xmav6o4",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb3a60017ZKMQ0ntycNa0N",
+        "type": "step-start",
+        "snapshot": "e52c8ef2511a7969a4b84b82ae606ffea9401bb1"
+      },
+      {
+        "id": "prt_2ca2eb7e5001kNj6ZgekUjUfiU",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb3a60017ZKMQ0ntycNa0N",
+        "type": "reasoning",
+        "text": "Read file first (already wrote it, but edit requires read). I did write it—edit tool requires Read tool at least once. Let me read it.",
+        "time": {
+          "start": 1798688389093,
+          "end": 1798688389098
+        }
+      },
+      {
+        "id": "prt_2ca2eb7eb001AVREorFl7VtZoP",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb3a60017ZKMQ0ntycNa0N",
+        "type": "tool",
+        "callID": "call_Uri1B68XOEmYFC7rmVFp7H4k",
+        "tool": "read",
+        "state": {
+          "status": "completed",
+          "input": {
+            "filePath": "/tmp/opencode-proof-ws/hello.txt"
+          },
+          "output": "<path>/tmp/opencode-proof-ws/hello.txt</path>\n<type>file</type>\n<content>\n1: hello from opencode v1\n\n(End of file - total 1 lines)\n</content>",
+          "title": "hello.txt",
+          "metadata": {
+            "preview": "hello from opencode v1",
+            "truncated": false,
+            "loaded": [],
+            "display": {
+              "type": "file",
+              "path": "/tmp/opencode-proof-ws/hello.txt",
+              "text": "hello from opencode v1",
+              "lineStart": 1,
+              "lineEnd": 1,
+              "totalLines": 1,
+              "truncated": false
+            }
+          },
+          "time": {
+            "start": 1798688389106,
+            "end": 1798688389112
+          }
+        }
+      },
+      {
+        "id": "prt_2ca2eb801001qjRcx1qc2emZ6i",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb3a60017ZKMQ0ntycNa0N",
+        "type": "step-finish",
+        "reason": "tool-calls",
+        "snapshot": "e52c8ef2511a7969a4b84b82ae606ffea9401bb1",
+        "cost": 0,
+        "tokens": {
+          "total": 7691,
+          "input": 186,
+          "output": 48,
+          "reasoning": 33,
+          "cache": {
+            "read": 7424,
+            "write": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "info": {
+      "id": "msg_2ca2eb812001G1l130t2YE04PV",
+      "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+      "role": "assistant",
+      "time": {
+        "created": 1798688389139,
+        "completed": 1798688390758
+      },
+      "parentID": "msg_2ca2eb3a1001Ee5Y3LBQGgv6M0",
+      "modelID": "deepseek-v4.1-flash",
+      "providerID": "freein",
+      "mode": "build",
+      "agent": "build",
+      "path": {
+        "cwd": "/tmp/opencode-proof-ws",
+        "root": "/tmp/opencode-proof-ws"
+      },
+      "cost": 0,
+      "tokens": {
+        "total": 7848,
+        "input": 324,
+        "output": 99,
+        "reasoning": 1,
+        "cache": {
+          "read": 7424,
+          "write": 0
+        }
+      },
+      "finish": "tool-calls"
+    },
+    "parts": [
+      {
+        "id": "prt_2ca2ebb26001JOL8CJNRFGS6Ot",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb812001G1l130t2YE04PV",
+        "type": "step-start",
+        "snapshot": "e52c8ef2511a7969a4b84b82ae606ffea9401bb1"
+      },
+      {
+        "id": "prt_2ca2ebdc9001uOJAGkXqUq7K9K",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb812001G1l130t2YE04PV",
+        "type": "tool",
+        "callID": "call_pnuI2NUDztr6ZeHEc8XMqIZ7",
+        "tool": "edit",
+        "state": {
+          "status": "completed",
+          "input": {
+            "filePath": "/tmp/opencode-proof-ws/hello.txt",
+            "oldString": "hello from opencode v1",
+            "newString": "hello from opencode v2\nsecond line added by the edit"
+          },
+          "output": "Edit applied successfully.",
+          "title": "hello.txt",
+          "metadata": {
+            "diagnostics": {},
+            "diff": "Index: /tmp/opencode-proof-ws/hello.txt\n===================================================================\n--- /tmp/opencode-proof-ws/hello.txt\n+++ /tmp/opencode-proof-ws/hello.txt\n@@ -1,1 +1,2 @@\n-hello from opencode v1\n+hello from opencode v2\n+second line added by the edit\n",
+            "filediff": {
+              "file": "/tmp/opencode-proof-ws/hello.txt",
+              "patch": "Index: /tmp/opencode-proof-ws/hello.txt\n===================================================================\n--- /tmp/opencode-proof-ws/hello.txt\n+++ /tmp/opencode-proof-ws/hello.txt\n@@ -1,1 +1,2 @@\n-hello from opencode v1\n+hello from opencode v2\n+second line added by the edit\n",
+              "additions": 2,
+              "deletions": 1
+            },
+            "truncated": false
+          },
+          "time": {
+            "start": 1798688390718,
+            "end": 1798688390726
+          }
+        }
+      },
+      {
+        "id": "prt_2ca2ebe5c001IgOOh0PlQ3xrB1",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb812001G1l130t2YE04PV",
+        "type": "step-finish",
+        "reason": "tool-calls",
+        "snapshot": "396eee81c1c006f1b140dcb1eb4b537f58c5186c",
+        "cost": 0,
+        "tokens": {
+          "total": 7848,
+          "input": 324,
+          "output": 99,
+          "reasoning": 1,
+          "cache": {
+            "read": 7424,
+            "write": 0
+          }
+        }
+      },
+      {
+        "id": "prt_2ca2ebe64001WMU7NovOS1e0KY",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2eb812001G1l130t2YE04PV",
+        "type": "patch",
+        "hash": "e52c8ef2511a7969a4b84b82ae606ffea9401bb1",
+        "files": [
+          "/tmp/opencode-proof-ws/hello.txt"
+        ]
+      }
+    ]
+  },
+  {
+    "info": {
+      "id": "msg_2ca2ebe68001e9kC3fRs2QxR3B",
+      "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+      "role": "assistant",
+      "time": {
+        "created": 1798688390760,
+        "completed": 1798688391693
+      },
+      "parentID": "msg_2ca2eb3a1001Ee5Y3LBQGgv6M0",
+      "modelID": "deepseek-v4.1-flash",
+      "providerID": "freein",
+      "mode": "build",
+      "agent": "build",
+      "path": {
+        "cwd": "/tmp/opencode-proof-ws",
+        "root": "/tmp/opencode-proof-ws"
+      },
+      "cost": 0,
+      "tokens": {
+        "total": 7865,
+        "input": 182,
+        "output": 2,
+        "reasoning": 1,
+        "cache": {
+          "read": 7680,
+          "write": 0
+        }
+      },
+      "finish": "stop"
+    },
+    "parts": [
+      {
+        "id": "prt_2ca2ec1b1001FojViadI687E9b",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2ebe68001e9kC3fRs2QxR3B",
+        "type": "step-start",
+        "snapshot": "396eee81c1c006f1b140dcb1eb4b537f58c5186c"
+      },
+      {
+        "id": "prt_2ca2ec1f9001DaBYeHbIxqSWJU",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2ebe68001e9kC3fRs2QxR3B",
+        "type": "text",
+        "text": "done",
+        "time": {
+          "start": 1798688391673,
+          "end": 1798688391675
+        }
+      },
+      {
+        "id": "prt_2ca2ec204001kj9L1jpwwfR6Jy",
+        "sessionID": "ses_d35d22c02ffeolipIrW18AQkdp",
+        "messageID": "msg_2ca2ebe68001e9kC3fRs2QxR3B",
+        "type": "step-finish",
+        "reason": "stop",
+        "snapshot": "396eee81c1c006f1b140dcb1eb4b537f58c5186c",
+        "cost": 0,
+        "tokens": {
+          "total": 7865,
+          "input": 182,
+          "output": 2,
+          "reasoning": 1,
+          "cache": {
+            "read": 7680,
+            "write": 0
+          }
+        }
+      }
+    ]
+  }
+]

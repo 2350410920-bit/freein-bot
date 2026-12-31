@@ -119,9 +119,24 @@ async function say(req, env) {
   if (body.model) payload.model = String(body.model).slice(0, 40);
   if (approve) payload.approve = approve;
 
+  // The opencode engine is opt-in per message, never the default. It gets a live id, and that id
+  // is the only thing tying the runner's stream to the page watching it; no id means the old loop.
+  let live = "";
+  if (String(body.engine || "") === "opencode") {
+    live = "lv-" + crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+    // A token for this turn only: the runner pushes with it, the record it opens dies with the
+    // turn, and the shared secret never has to leave the worker.
+    const liveToken = crypto.randomUUID().replace(/-/g, "");
+    try { await queue(env).fetch("https://q/live/init", { method: "POST", body: JSON.stringify({ id: live, token: liveToken }) }); } catch {}
+    payload.engine = "opencode";
+    payload.live = live;
+    payload.live_token = liveToken;
+    if (body.oc_model) payload.oc_model = String(body.oc_model).slice(0, 40);
+  }
+
   const status = await dispatch(env, "bot", payload);
   if (status !== 204) return json({ ok: false, error: "GitHub ตอบ " + status }, 502);
-  return json({ ok: true, queued: true });
+  return json({ ok: true, queued: true, engine: live ? "opencode" : "bot", live: live || undefined });
 }
 
 async function tg(env, method, body) {
@@ -733,6 +748,45 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       return json({ ok: true, n: list.length });
     }
+    // One live turn: the runner appends, the page reads from where it left off. Bounded to the
+    // last 400 events and swept after two hours, so a busy day cannot grow this without end.
+    if (url.pathname === "/live/init") {
+      const b = await req.json().catch(() => ({}));
+      const id = String(b.id || "");
+      const token = String(b.token || "");
+      if (!id || !token) return json({ ok: false }, 400);
+      await this.state.storage.put("live:" + id, { seq: 0, events: [], at: Date.now(), token });
+      return json({ ok: true });
+    }
+    if (url.pathname === "/live/push") {
+      const b = await req.json().catch(() => ({}));
+      const id = String(b.id || "");
+      const evs = Array.isArray(b.events) ? b.events.slice(0, 200) : [];
+      if (!id || !evs.length) return json({ ok: false }, 400);
+      const cur = await this.state.storage.get("live:" + id);
+      // No record, or a token that is not this turn's: nothing is written.
+      if (!cur) return json({ ok: false, error: "no such turn" }, 404);
+      const auth = req.headers.get("authorization") || "";
+      if (auth !== "Bearer " + cur.token) return json({ ok: false, error: "bad token" }, 403);
+      cur.events = cur.events.concat(evs).slice(-400);
+      cur.seq = Math.max(cur.seq, Number(evs[evs.length - 1].seq) || 0);
+      cur.at = Date.now();
+      await this.state.storage.put("live:" + id, cur);
+      if (Math.random() < 0.1) {
+        try {
+          const all = await this.state.storage.list({ prefix: "live:" });
+          for (const [k, v] of all) if (v && Date.now() - (v.at || 0) > 2 * 60 * 60 * 1000) await this.state.storage.delete(k);
+        } catch {}
+      }
+      return json({ ok: true, seq: cur.seq, n: cur.events.length });
+    }
+    if (url.pathname === "/live/get") {
+      const id = url.searchParams.get("id") || "";
+      const since = Number(url.searchParams.get("since") || 0) || 0;
+      const cur = id ? await this.state.storage.get("live:" + id) : null;
+      if (!cur) return json({ ok: true, found: false, seq: 0, events: [] });
+      return json({ ok: true, found: true, seq: cur.seq, at: cur.at, events: cur.events.filter((e) => (Number(e.seq) || 0) > since) });
+    }
     if (url.pathname === "/gw") {
       if (req.method === "POST") {
         const b = await req.json().catch(() => ({}));
@@ -995,6 +1049,25 @@ export default {
       const out = {};
       await Promise.all(bots.map(async (b) => { out[b.id] = (await getJson(env, `bot/bots/${b.id}/memory.json`)) || []; }));
       return json({ ok: true, bots: out });
+    }
+    // The turn as it happens: the runner pushes batches, the page reads what it has not seen.
+    if (url.pathname === "/api/live" && req.method === "GET") {
+      const who = await viewer(req, env);
+      if (!who.admin && !who.code) return json({ ok: false }, 404);
+      const id = url.searchParams.get("id") || "";
+      if (!id) return json({ ok: false, error: "no id" }, 400);
+      const since = Number(url.searchParams.get("since") || 0) || 0;
+      const r = await queue(env).fetch("https://q/live/get?id=" + encodeURIComponent(id) + "&since=" + since);
+      return new Response(r.body, { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
+    if (url.pathname === "/api/live/push" && req.method === "POST") {
+      // The runner carries the token minted for this one turn; the record in the durable object
+      // holds the same token, so a push for any other id is refused there.
+      const auth = req.headers.get("authorization") || "";
+      const body = await req.text();
+      if (body.length > 200000) return json({ ok: false, error: "too big" }, 413);
+      const r = await queue(env).fetch("https://q/live/push", { method: "POST", body, headers: { authorization: auth } });
+      return new Response(r.body, { status: r.status, headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/api/say" && req.method === "POST") {
       const who = await viewer(req, env);

@@ -28,6 +28,20 @@ jobs:
         with:
           node-version: "20"
 
+      # opencode is installed only for a turn that asks for it, and cached after the first one, so
+      # the default path pays nothing for it.
+      - name: opencode cache
+        if: github.event.client_payload.engine == 'opencode'
+        uses: actions/cache@v4
+        with:
+          path: bot/opencode/node_modules
+          key: opencode-1.19.6-${{ runner.os }}
+
+      - name: install opencode
+        if: github.event.client_payload.engine == 'opencode'
+        working-directory: bot/opencode
+        run: npm install --no-audit --no-fund
+
       - name: turn from a message
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action != 'tick')
         env:
@@ -37,6 +51,14 @@ jobs:
           BOT_APPROVE: ${{ github.event.client_payload.approve }}
           BOT_TRIGGER_KIND: ${{ github.event.client_payload.kind }}
           BOT_ID: ${{ github.event.client_payload.bot || 'main' }}
+          # Empty engine = the loop in bot/agent.mjs, which stays the default.
+          BOT_ENGINE: ${{ github.event.client_payload.engine }}
+          BOT_LIVE: ${{ github.event.client_payload.live }}
+          BOT_API: https://freein-bot-api.zhypixa1.workers.dev
+          # Not the shared secret: a token the worker mints for this one turn. It opens nothing but
+          # this turn's stream, and it dies with the turn.
+          BOT_TOKEN: ${{ github.event.client_payload.live_token }}
+          OC_MODEL: ${{ github.event.client_payload.oc_model || 'deepseek-v4.1-flash' }}
         run: node bot/run.mjs
 
       - name: scheduled tick
