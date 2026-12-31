@@ -216,21 +216,9 @@
   .adslot{display:flex;flex-direction:column;gap:var(--s1)}
   .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .adslot:empty{display:none}
-  /* The Koah line under an answer. The whole section, label included, is hidden until a fill
-     lands, so a no-fill leaves no label and no gap. [hidden] is spelled out because #sponsor
-     sets display, and an id beats the attribute's own display:none. */
-  #sponsor{width:100%;max-width:88%;margin:var(--s2) 0 0;display:flex;flex-direction:column;gap:var(--s1)}
-  #sponsor[hidden]{display:none}
-  #sponsor .sponsor-label{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);
-    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
-  #sponsor #sponsor-slot{min-height:0;overflow:hidden}
-  #sponsor iframe,#sponsor img,#sponsor ins{max-width:100%;display:block}
   .adslot iframe,.adslot img,.adslot ins{max-width:100%;display:block}
   [hidden]{display:none!important}
 </style>
-<!-- Koah: the ad loader. It runs in the browser, so a request to Koah carries this browser's
-     address; the page says so on /privacy. Nothing is requested from Koah until showSponsor runs. -->
-<script async src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
 </head>
 <body>
 <header>
@@ -272,11 +260,6 @@
       </div>
     </div>
     <div class="thread" id="thread" hidden></div>
-    <!-- The sponsored line. Hidden by default and only unhidden on a real fill. -->
-    <section id="sponsor" hidden>
-      <div class="sponsor-label">Sponsored</div>
-      <div id="sponsor-slot"></div>
-    </section>
   </div>
 </main>
 
@@ -332,23 +315,6 @@
   var scroll = $("#scroll"), thread = $("#thread"), empty = $("#empty"), dot = $("#dot"), sttext = $("#statetext");
 
   function save() { try { localStorage.setItem("bot-thread", JSON.stringify(THREAD.slice(-60))); } catch (e) {} }
-
-  // One id per browser, made once and kept. Koah gets it so it can tell one conversation from
-  // another; it carries nothing about the person and is not used anywhere else on the page.
-  var CONV = (function () {
-    try {
-      var v = localStorage.getItem("bot-conv");
-      if (!v) {
-        v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
-        localStorage.setItem("bot-conv", v);
-      }
-      return v;
-    } catch (e) { return ""; }
-  })();
-
-  // This is a coding bot: an answer can hold paths, code, or a key somebody pasted. Koah needs the
-  // gist of it to pick a line, not the whole thing, so both sides are cut to 600 characters.
-  function cut(s, n) { s = String(s || ""); return s.length > n ? s.slice(0, n) + "\u2026" : s; }
 
   // ---- who is this: a free trial, an invite code, or a key ----
   var ME = null, INSIDE = false, foot = $(".foot");
@@ -510,30 +476,6 @@
     } catch (e) { clearTimeout(t); fail(); }
   }
 
-  // One ad per reply, below the answer, never inside it. No fill = nothing, and no gap: the whole
-  // section, label included, stays hidden until Koah actually fills the slot.
-  async function showSponsor(question, answer, conversationId) {
-    if (!window.koah) return;                       // loader blocked or still loading
-    var box = document.getElementById("sponsor");
-    var slot = document.getElementById("sponsor-slot");
-    if (!box || !slot) return;
-    slot.innerHTML = "";
-    box.hidden = true;                              // never reserve space before a fill
-    try {
-      var r = await window.koah.requestAd({
-        target: slot,
-        slot: "bot-console-line",
-        // Measured off the thread, not the slot: the slot is inside the hidden section, so its own
-        // width is 0 until a fill lands.
-        dimensions: { maxWidth: thread.clientWidth || 560, maxHeight: 400 },
-        context: { type: "conversation", question: cut(question, 600), answer: cut(answer, 600), conversationId: conversationId }
-      });
-      box.hidden = !(r && r.filled);
-    } catch (e) {
-      box.hidden = true;                            // fail silent, never leave a gap
-    }
-  }
-
   function poll() {
     fetch("/api/app/last?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
@@ -545,11 +487,6 @@
           try { localStorage.setItem("bot-seen", seen); } catch (e) {}
           waiting = false;
           add({ role: "bot", text: last.text, at: last.at, ad: last.ad || null });
-          var asked = "";
-          for (var qi = THREAD.length - 2; qi >= 0; qi--) {
-            if (THREAD[qi].role === "me") { asked = THREAD[qi].text; break; }
-          }
-          showSponsor(asked, last.text, CONV);
         }
         if (j.photo_at && j.photo_at !== photoSeen) {
           photoSeen = j.photo_at;
@@ -569,8 +506,6 @@
     if (!text) return;
     if (!KEY && ME && ME.left === 0 && !INSIDE) { $("#gate").hidden = false; $("#code").focus(); return; }
     $("#send").disabled = true;
-    var sp = document.getElementById("sponsor");
-    if (sp) { sp.hidden = true; var sl = document.getElementById("sponsor-slot"); if (sl) sl.innerHTML = ""; }
     add({ role: "me", text: text, at: new Date().toISOString() });
     waiting = true;
     render();
