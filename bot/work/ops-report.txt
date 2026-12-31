@@ -1,3 +1,6 @@
-2026-12-31T10:21Z /v1/health: status=operational, storage=ok, degraded_by=[] (HTTP 200)
-/health: status=ok, model=deepseek-v4.1-flash (HTTP 200)
-Gateway health: status=operational, storage=ok
+สรุป health freein (รอบอัตโนมัติทุก 10 นาที)
+
+v1/health: status=operational ok=true degraded_by=[] ไม่มี code
+/health: status=ok model=deepseek-v4.1-flash (default), models=auto, unlimited, deepseek-v4.1-flash
+
+หมายเหตุ: มี incident ongoing class=error สำหรับโมเดล deepseek-v4.1-flash-1214 (ตั้งแต่ 2026-12-29T14:35Z, probes 108) และ gpt-6-luna (ตั้งแต่ 2026-12-29T14:00Z, probes 109) โมเดลในรายการปัจจุบันยัง state=ok ทั้งหมด
