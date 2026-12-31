@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybq5qforr1",
+      "at": "2026-12-31T15:34:44.977Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "reply with the single word ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nok",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 9949
+    },
+    {
       "id": "r-mybq0k0ghx0",
       "at": "2026-12-31T15:30:58.540Z",
       "bot": "main",
@@ -748,24 +762,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 1656
-    },
-    {
-      "id": "r-mya8usbx4lm",
-      "at": "2026-12-30T14:42:26.061Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "แมวฉันชื่ออะไร",
-      "status": "ok",
-      "steps": [],
-      "answer": "แมวของคุณชื่อ Mee ครับ",
-      "model": "unlimited",
-      "person": "code:P62FSX",
-      "ms": 1440
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:30:58.541Z",
+  "updated_at": "2026-12-31T15:34:44.977Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -797,10 +797,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:30:58.540Z",
+      "last_run": "2026-12-31T15:34:44.977Z",
       "last_status": "ok",
-      "last_run_id": "r-mybq0k0ghx0",
-      "count": 181
+      "last_run_id": "r-mybq5qforr1",
+      "count": 182
     }
   }
 }
