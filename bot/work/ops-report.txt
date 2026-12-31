@@ -1,5 +1,2 @@
-freein health check
-/v1/health: status=degraded (HTTP 200), degraded_by=[] 
-/health: status=ok, model=deepseek-v4.1-flash
-success_rate_1h: 64.3% (9/14)
-generated_at: 2026-12-31T12:56:09.785Z
+status=degraded degraded_by=[] code=200 path=/v1/health
+model=deepseek-v4.1-flash code=200 path=/health
