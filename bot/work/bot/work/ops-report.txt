@@ -8,3 +8,4 @@ freein health report (auto, every 10 min)
 
 Note: /health is the model-answering endpoint (returns the model name); /v1/health is the
 gateway status endpoint. Per routine instruction the status quoted is from /v1/health.
+2026-12-31T01:36:21Z status=operational storage=ok ok=true degraded_by=[] success_1h=5/5 models: auto ok, unlimited ok, deepseek-v4.1-flash ok | /health reports status=ok model=deepseek-v4.1-flash
