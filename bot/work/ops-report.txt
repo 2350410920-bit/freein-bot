@@ -1,2 +1,2 @@
-status=degraded degraded_by=[] code=200 path=/v1/health
-model=deepseek-v4.1-flash code=200 path=/health
+Gateway health: status=degraded, ok=false, storage=ok.
+สถานะจริง (/v1/health): degraded (storage ok, degraded_by [], code null). โมเดลที่ตอบ (/health): ok, model auto.
