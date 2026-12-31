@@ -1051,7 +1051,9 @@ export default {
       return json({ ok: true, bots: out });
     }
     // The turn as it happens: the runner pushes batches, the page reads what it has not seen.
-    if (url.pathname === "/api/live" && req.method === "GET") {
+    // Two paths, one route: /api/app/* is what the site on pages.dev already proxies to this
+    // worker, so the console asks there and needs no change on the Pages side.
+    if ((url.pathname === "/api/live" || url.pathname === "/api/app/live") && req.method === "GET") {
       const who = await viewer(req, env);
       if (!who.admin && !who.code) return json({ ok: false }, 404);
       const id = url.searchParams.get("id") || "";

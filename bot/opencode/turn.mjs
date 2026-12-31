@@ -11,6 +11,7 @@
 //      BOT_LIVE (id the page polls), BOT_API (worker base), BOT_TOKEN (this turn's push token).
 
 import { createOpencodeServer, createOpencodeClient } from "@opencode-ai/sdk";
+import path from "node:path";
 import { paths, readJson, writeJson, loadBot } from "../agent.mjs";
 
 const root = process.cwd();
@@ -134,6 +135,11 @@ async function main() {
       },
     },
   };
+
+  // The server binary is this folder's own dependency, so it is found wherever the turn was
+  // started from: without this the runner answers "spawn opencode ENOENT" in six milliseconds.
+  const bin = path.join(root, "bot", "opencode", "node_modules", ".bin");
+  process.env.PATH = bin + path.delimiter + (process.env.PATH || "");
 
   server = await createOpencodeServer({ hostname: "127.0.0.1", port: PORT, config, timeout: 90000 });
   const client = createOpencodeClient({ baseUrl: server.url, directory: root });

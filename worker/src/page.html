@@ -266,13 +266,14 @@ function renderLive() {
   const now = Date.now();
   const quiet = LIVE.done ? 0 : now - LIVE.last;
   const thinking = !LIVE.done && quiet > 3000;
-  const phase = LIVE.done ? (LIVE.status === "ok" ? "done" : "failed") : (LIVE.status === "running" ? "running" : "starting");
+  const phase = LIVE.done ? (LIVE.silent ? "no signal from the runner" : LIVE.status === "ok" ? "done" : "failed") : (LIVE.status === "running" ? "running" : "starting");
   const cls = LIVE.done ? (LIVE.status === "ok" ? "ok" : "err") : "warn";
   const head = '<div class="run-head"><span class="pill">opencode</span><span class="pill ' + cls + '">' + esc(phase) + '</span>' +
     (thinking ? '<span class="pill warn">thinking&hellip;</span>' : '') +
     '<span>' + (LIVE.done ? esc(((now - LIVE.started) / 1000).toFixed(0)) + "s" : esc(((now - LIVE.started) / 1000).toFixed(0)) + "s") + '</span></div>';
   const tools = LIVE.tools.map((t) => '<div class="step"><div class="tool">' + esc(t.name) + '</div><div class="arg">' + esc(t.arg) + '</div>' + (t.out ? '<pre>' + esc(t.out) + '</pre>' : '') + '</div>').join("");
-  box.innerHTML = '<section class="card"><h2>This turn, as it runs</h2>' + head + tools + '<div class="answer">' + md(stripLead(liveText())) + '</div></section>';
+  const bad = LIVE.error ? '<div class="answer err">' + esc(LIVE.error) + '</div>' : "";
+  box.innerHTML = '<section class="card"><h2>This turn, as it runs</h2>' + head + tools + (bad || ('<div class="answer">' + md(stripLead(liveText())) + '</div>')) + '</section>';
 }
 
 // A quiet runner is not a dead one: on a real turn the model took 53 seconds between two events
@@ -286,6 +287,7 @@ function renderLive() {
 const LIVE_POLL = 1500;
 const LIVE_WAIT = 3000;
 const LIVE_MAX_MS = 12 * 60 * 1000;
+const LIVE_SILENT_MS = 4 * 60 * 1000;
 
 function liveTick() {
   if (!LIVE.id || LIVE.done) { LIVE.timer = null; return; }
@@ -293,8 +295,14 @@ function liveTick() {
     LIVE.done = true; LIVE.status = LIVE.status === "queued" ? "error" : LIVE.status;
     renderLive(); LIVE.timer = null; return;
   }
+  // The runner says nothing at all for four minutes: say so and stop, rather than counting to
+  // twelve while the page looks like it is working.
+  if (LIVE.since === 0 && Date.now() - LIVE.started > LIVE_SILENT_MS) {
+    LIVE.done = true; LIVE.status = "error"; LIVE.silent = true;
+    renderLive(); LIVE.timer = null; return;
+  }
   if (document.visibilityState === "hidden") { LIVE.timer = setTimeout(liveTick, LIVE_WAIT); return; }
-  fetch("/api/live?id=" + encodeURIComponent(LIVE.id) + "&since=" + LIVE.since + "&t=" + Date.now(), { cache: "no-store" })
+  fetch("/api/app/live?id=" + encodeURIComponent(LIVE.id) + "&since=" + LIVE.since + "&t=" + Date.now(), { cache: "no-store" })
     .then((r) => r.json())
     .then((j) => {
       if (!j || !j.ok) { LIVE.timer = setTimeout(liveTick, LIVE_WAIT); return; }
@@ -492,6 +500,19 @@ async function load() {
     }
     if (j.state.updated_at !== window.__memFor) { window.__memFor = j.state.updated_at; loadMemory(); }
     const runs = j.state.runs || [];
+    // The run record is the truth about whether the turn worked. When the newest one is a failure
+    // that started after this card opened, the card stops and says so: it must never sit on
+    // STARTING while the history underneath already says FAILED.
+    if (LIVE.id && !LIVE.done && runs.length) {
+      const top = runs[0];
+      const at = Date.parse(top.at || "") || 0;
+      if (top.status === "error" && at >= LIVE.started - 60000) {
+        LIVE.done = true; LIVE.status = "error"; LIVE.error = String(top.answer || "").slice(0, 400);
+        if (LIVE.timer) clearTimeout(LIVE.timer);
+        LIVE.timer = null;
+        renderLive();
+      }
+    }
     const st = $("#status");
     if (j.state.pending) { st.textContent = "waiting for you"; st.className = "pill warn"; }
     else if (!runs.length) { st.textContent = "idle"; st.className = "pill"; }
