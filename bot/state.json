@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybqfxu9sd0",
+      "at": "2026-12-31T15:42:39.960Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "cat game",
+      "status": "ok",
+      "steps": [],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nDo you want me to find or play a cat game on the phone, or make something else?",
+      "model": "unlimited",
+      "person": "code:P62FSX",
+      "ms": 8775
+    },
+    {
       "id": "r-mybqemnyqtd",
       "at": "2026-12-31T15:41:54.916Z",
       "bot": "main",
@@ -755,24 +769,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 8530
-    },
-    {
-      "id": "r-myaau15v6bx",
-      "at": "2026-12-30T15:37:50.854Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตอบสั้นๆ: ยังอยู่ไหม",
-      "status": "ok",
-      "steps": [],
-      "answer": "ยังอยู่ครับ",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 2211
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:41:54.916Z",
+  "updated_at": "2026-12-31T15:42:39.960Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -804,10 +804,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:41:54.916Z",
+      "last_run": "2026-12-31T15:42:39.960Z",
       "last_status": "ok",
-      "last_run_id": "r-mybqemnyqtd",
-      "count": 184
+      "last_run_id": "r-mybqfxu9sd0",
+      "count": 185
     }
   }
 }
