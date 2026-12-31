@@ -162,7 +162,7 @@ async function healthNow(key) {
   return line;
 }
 
-function systemPrompt(bot, extra, health) {
+function systemPrompt(bot, extra) {
   return `You are "${bot.id}", one of several bots that share one computer.
 Your computer is an Ubuntu machine (a GitHub Actions runner): a shell, a filesystem, and the internet.
 The folder bot/work is shared with the other bots and is still there on the next run. Files you write there, they can read.
@@ -173,7 +173,7 @@ ${bot.person === "owner"
 - Answer in the user's language. If the user writes Thai, answer in Thai.
 - Keep answers short and concrete. Report what you actually saw.
 - Keep the machine out of the answer: no process names, PIDs, ports, service or log detail. A status question gets one sentence on whether it works and what is degraded, not an inventory of what is running.
-${health ? "- Gateway health, read by the runtime for this turn: " + health + ". Only when the user asks about health or status, quote this line. If it does not say status=ok, say what is degraded and do not write ok. Never put this line, or a status summary, into an answer that is not about health or status. The model name is a separate fact: you may say which model answered, but it never stands in for this status.\n" : "- When you report health or status, read https://freein-ai.pages.dev/v1/health first and quote its status field and every degraded_by path; never write ok unless that status says ok.\n"}- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
+- When the user asks about health or status, answer in one sentence: whether it works, and what is degraded if anything is. Do not read a health endpoint and do not quote status fields; the runtime puts the status line in front of that kind of answer itself.\n- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
 - Use run_shell when a fact has to be checked on the machine. Never invent command output.
 - Use remember for durable facts about the user or the work.
 - Use hand_off when the work belongs to another bot, and put everything that bot needs into the task.
@@ -292,7 +292,7 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
   else if (!key) { status = "error"; answer = "ไม่มี key ของ freein"; }
   else {
     const health = (healthLine = await healthNow(key));
-    messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra, health) }, { role: "user", content: message }];
+    messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra) }, { role: "user", content: message }];
   }
 
   outer:
@@ -340,12 +340,19 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       // A status answer has to come from the value the runtime read, not from whichever route the
       // model decided to curl: when the question is about health, the line healthNow() returned is
       // put in front of the answer itself, so "ok" cannot appear while the gateway is degraded.
-      // Only when something is actually wrong. A healthy gateway needs no line: a status banner on
-      // every answer reads as an unfinished product, and a person asking a normal question does not
-      // want the plumbing in front of their answer.
+      // The prompt no longer carries the health line, because a line in a prompt gets quoted: Ash
+      // said "สวัสดี" and got the status banner in front of the greeting. So the banner is the whole
+      // status path - it goes in front of an answer only when the user asked about status, or when
+      // the gateway is actually degraded - and any stray copy of it is stripped when it was not
+      // asked for, wherever the model got it from.
+      const HEALTH_PREFIX = "สถานะที่ระบบอ่านได้ตอนนี้";
+      const askedStatus = /health|status|สถานะ|degraded/i.test(String(message || ""));
+      if (answer && !askedStatus && answer.includes(HEALTH_PREFIX)) {
+        answer = answer.split("\n").filter((l) => !l.trim().startsWith(HEALTH_PREFIX)).join("\n").trim();
+      }
       const unhealthy = healthLine && (!/status=ok/i.test(healthLine) || /degraded/i.test(healthLine));
-      if (status === "ok" && answer && unhealthy) {
-        const head = "สถานะที่ระบบอ่านได้ตอนนี้: " + healthLine;
+      if (status === "ok" && answer && healthLine && (askedStatus || unhealthy)) {
+        const head = HEALTH_PREFIX + ": " + healthLine;
         if (!answer.includes(head)) answer = head + "\n\n" + answer;
       }
     } catch (e) { status = "error"; answer = String(e.message || e); }
