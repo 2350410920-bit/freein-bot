@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myb0clwhsj0",
+      "at": "2026-12-31T03:32:09.514Z",
+      "bot": "main",
+      "trigger": "manual",
+      "message": "uname -s in one short line, nothing else",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ uname -s",
+          "result": "Linux\n",
+          "ok": true
+        }
+      ],
+      "answer": "Linux",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 3785
+    },
+    {
       "id": "r-myb0b5n7k0e",
       "at": "2026-12-31T03:31:17.454Z",
       "bot": "ops",
@@ -776,24 +796,10 @@
       "model": "unlimited",
       "person": "web:IBsVYMmInT4d",
       "ms": 5379
-    },
-    {
-      "id": "r-mya6v2tn2y6",
-      "at": "2026-12-30T13:46:53.993Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "one word: ok",
-      "status": "ok",
-      "steps": [],
-      "answer": "ok",
-      "model": "unlimited",
-      "person": "web:IBsVYMmInT4d",
-      "ms": 15006
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T03:31:17.454Z",
+  "updated_at": "2026-12-31T03:32:09.514Z",
   "routines": {
     "issue": {
       "name": "issue",
