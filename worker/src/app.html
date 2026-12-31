@@ -583,6 +583,9 @@
     lastQuestion = text;
     add({ role: "me", text: text, at: new Date().toISOString() });
     waiting = true;
+    // Ask straight away: the slow idle cadence may be a quarter of a minute out, and the answer
+    // should be drawn as soon as it exists.
+    poll();
     render();
     fetch("/api/app/say", {
       method: "POST",
@@ -790,7 +793,14 @@
 
   render();
   poll();
-  setInterval(poll, 3000);
+  // While a message is in flight the page asks every second, so an answer that already exists is
+  // drawn a moment after it lands instead of up to three seconds later. Idle, it asks rarely: an
+  // open page with nothing happening should cost almost nothing. A slow poll still keeps the
+  // online dot honest.
+  function schedulePoll() {
+    setTimeout(function () { poll(); schedulePoll(); }, waiting ? 1000 : 15000);
+  }
+  schedulePoll();
   // The first scroll happens before Mali is in; a fallback face is narrower, so the thread is
   // taller by the time the font lands and the last line would sit under the composer.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { toBottom(); });
