@@ -1,3 +1,5 @@
-/v1/health: status=operational, ok=true, storage=ok, degraded_by=[]
+freein health check
+/v1/health: status=degraded (HTTP 200), degraded_by=[] 
 /health: status=ok, model=deepseek-v4.1-flash
-gateway health: status=operational, storage=ok
+success_rate_1h: 64.3% (9/14)
+generated_at: 2026-12-31T12:56:09.785Z
