@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybrxt1xnej",
+      "at": "2026-12-31T16:24:26.379Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "latency probe v2 2 1798734260 reply with the single word ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 1974
+    },
+    {
       "id": "r-mybrxm0ribl",
       "at": "2026-12-31T16:24:18.368Z",
       "bot": "main",
@@ -666,49 +680,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 15370
-    },
-    {
-      "id": "r-myaggzlgct7",
-      "at": "2026-12-30T18:16:11.378Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "สถานะระบบตอนนี้เป็นยังไง /v1/health ว่าอะไร",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s https://ai-gateway-8hu.pages.dev/v1/health",
-          "result": "{\"error\":{\"message\":\"Invalid or missing API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"}}",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -R bot/work",
-          "result": "ls: cannot access 'bot/work': No such file or directory",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd && ls -la",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\ntotal 756\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 18:09 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Dec 30 18:14 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rwxr--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rwxr--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rwxr--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rwxr--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n",
-          "ok": true
-        },
-        {
-          "tool": "hand_off",
-          "arg": "→ ops: Check the health of freein at https://freein-ai.pages.dev/health and report the status field and any degraded_by paths.",
-          "result": "ส่งงานให้ ops แล้ว (1798654568470-from-main.json)",
-          "ok": true
-        }
-      ],
-      "answer": "ส่งงานให้ ops เพื่อตรวจสอบสถานะที่ /v1/health ครับ",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 33598
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T16:24:18.368Z",
+  "updated_at": "2026-12-31T16:24:26.379Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -740,10 +715,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T16:24:18.368Z",
+      "last_run": "2026-12-31T16:24:26.379Z",
       "last_status": "ok",
-      "last_run_id": "r-mybrxm0ribl",
-      "count": 193
+      "last_run_id": "r-mybrxt1xnej",
+      "count": 194
     }
   }
 }
