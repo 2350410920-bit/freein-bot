@@ -1,9 +1,4 @@
-v1/health: operational
-health: ok
-Model: deepseek-v4.1-flash2026-12-31T10:56:11Z /v1/health -> status=operational ok=true storage=ok degraded_by=[] (models auto/unlimited/deepseek-v4.1-flash all ok)
-2026-12-31T10:56:11Z /health -> status=ok model=deepseek-v4.1-flash http=200
-freein health check 2026-12-31T11:10:57Z
-/v1/health: status=operational ok=true storage=ok degraded_by=[] (http 200)
-/health: status=ok model=deepseek-v4.1-flash (http 200)
-2026-12-31T11:26Z /v1/health: status=operational ok=true storage=ok degraded_by=[] (http 200)
-/health: status=ok model=deepseek-v4.1-flash (http 200)
+freein health check
+gateway /v1/health: status=operational, ok=true, storage=ok
+health /health: status=ok, model answering: auto
+overall status: ok
