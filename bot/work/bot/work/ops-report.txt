@@ -1,4 +1,4 @@
 freein health check
-gateway /v1/health: status=operational, ok=true, storage=ok
+gateway /v1/health: status=operational, ok=true, storage=ok, degraded_by=[]
 health /health: status=ok, model answering: auto
 overall status: ok
