@@ -621,31 +621,7 @@ async function appClaim(req, env) {
     return withCookie(json({ ok: false, code: r.why || "bad", error: why }, 403), ck);
   }
   const rec = await sessPut(env, sid, { gate: { type: "invite", code, at: new Date().toISOString() } });
-  const out = { ok: true, inside: true, code, used: (rec && rec.n) || 0, history: ((rec && rec.msgs) || []).slice(-12) };
-  // A code is the only thing that earns a token. The app sends its install id with the code, the
-  // code is checked above by the Durable Object that owns the codes, and only then does the freein
-  // worker mint anything - through a route that refuses every caller without the shared secret.
-  // The secret is a worker secret and never leaves the server side of this call.
-  const install = String(b.install || "").trim().toLowerCase();
-  if (install && /^[0-9a-f]{16,64}$/.test(install) && env.FREEIN) {
-    try {
-      const r = await env.FREEIN.fetch("https://freein-api/v1/session/mint", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-freein-mint": String(env.SESSION_MINT_SECRET || "") },
-        body: JSON.stringify({ install }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.token) {
-        out.token = j.token;
-        out.expires_in = j.expires_in;
-      } else {
-        out.token_error = (j && j.error && j.error.code) || "mint_failed";
-      }
-    } catch {
-      out.token_error = "mint_unreachable";
-    }
-  }
-  return withCookie(json(out), ck);
+  return withCookie(json({ ok: true, inside: true, code, used: (rec && rec.n) || 0, history: ((rec && rec.msgs) || []).slice(-12) }), ck);
 }
 
 async function appOut(req, env) {
