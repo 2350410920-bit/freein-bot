@@ -15,13 +15,16 @@ on:
 permissions:
   contents: write
   issues: write
-concurrency:
-  group: bot
-  cancel-in-progress: false
 jobs:
   turn:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    # Two groups, not one. GitHub keeps only one pending run per group: with a single group, the
+    # five-minute tick arriving while a person's job was queued cancelled that job before it ever
+    # ran, and the person had no way to tell. A tick can now only ever queue behind another tick.
+    concurrency:
+      group: ${{ github.event_name == 'repository_dispatch' && github.event.action == 'tick' && 'bot-tick' || 'bot-turn' }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

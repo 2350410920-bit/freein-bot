@@ -266,7 +266,7 @@ function renderLive() {
   const now = Date.now();
   const quiet = LIVE.done ? 0 : now - LIVE.last;
   const thinking = !LIVE.done && quiet > 3000;
-  const phase = LIVE.done ? (LIVE.silent ? "no signal from the runner" : LIVE.status === "ok" ? "done" : "failed") : (LIVE.status === "running" ? "running" : "starting");
+  const phase = LIVE.done ? (LIVE.silent ? "no signal from the runner" : LIVE.status === "ok" ? "done" : LIVE.status === "cancelled" ? "cancelled" : "failed") : (LIVE.status === "running" ? "running" : "starting");
   const cls = LIVE.done ? (LIVE.status === "ok" ? "ok" : "err") : "warn";
   const head = '<div class="run-head"><span class="pill">opencode</span><span class="pill ' + cls + '">' + esc(phase) + '</span>' +
     (thinking ? '<span class="pill warn">thinking&hellip;</span>' : '') +
@@ -345,6 +345,11 @@ function startLive(id) {
   LIVE.id = id; LIVE.since = 0; LIVE.map = {}; LIVE.order = []; LIVE.parts = {}; LIVE.tools = [];
   LIVE.status = "queued"; LIVE.started = Date.now(); LIVE.last = Date.now(); LIVE.done = false;
   LIVE.delay = LIVE_WAIT;
+  // A new turn starts clean: the no-signal flag belongs to the card before this one, and leaving
+  // it set is how a finished turn ended up labelled "no signal from the runner" while its own
+  // record said ok.
+  LIVE.silent = false;
+  LIVE.error = "";
   renderLive();
   LIVE.timer = setTimeout(liveTick, LIVE_WAIT);
 }
@@ -506,8 +511,9 @@ async function load() {
     if (LIVE.id && !LIVE.done && runs.length) {
       const top = runs[0];
       const at = Date.parse(top.at || "") || 0;
-      if (top.status === "error" && at >= LIVE.started - 60000) {
-        LIVE.done = true; LIVE.status = "error"; LIVE.error = String(top.answer || "").slice(0, 400);
+      if ((top.status === "error" || top.status === "cancelled") && at >= LIVE.started - 60000) {
+        LIVE.done = true; LIVE.status = top.status === "cancelled" ? "cancelled" : "error";
+        LIVE.error = String(top.answer || (top.status === "cancelled" ? "This turn was cancelled before it ran." : "")).slice(0, 400);
         if (LIVE.timer) clearTimeout(LIVE.timer);
         LIVE.timer = null;
         renderLive();
