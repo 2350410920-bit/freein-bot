@@ -106,6 +106,15 @@
   .hint.err{color:var(--ink);border-left:2px solid var(--ink);padding-left:var(--s3)}
   .run{border-top:1px solid var(--line);padding-top:var(--s4);margin-top:var(--s4)}
   .run:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  /* The Koah line under the newest answer. The whole section, label included, is hidden until a
+     fill lands, so a no-fill leaves no label and no gap. [hidden] is spelled out because #sponsor
+     sets display, and an id beats the attribute's own display:none. */
+  #sponsor{display:flex;flex-direction:column;gap:6px;margin:14px 0 0;max-width:560px}
+  #sponsor[hidden]{display:none}
+  #sponsor .sponsor-label{font-family:var(--mono,monospace);font-size:11px;line-height:1.4;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2,#777)}
+  #sponsor #sponsor-slot{min-height:0;overflow:hidden}
+  #sponsor iframe,#sponsor img,#sponsor ins{max-width:100%;display:block}
   .run-head{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;
     font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2);font-family:var(--mono)}
   .run-msg{font-size:var(--f-body);line-height:var(--l-body);margin:var(--s2) 0 var(--s3)}
@@ -136,6 +145,9 @@
   .empty{margin:0;font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
   .pending{border-style:dashed;border-color:var(--ink-2)}
 </style>
+<!-- Koah: the ad loader. It runs in the browser, so a request to Koah carries this browser's
+     address; /privacy says so. Nothing is requested from Koah until showSponsor runs. -->
+<script async src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
 </head>
 <body>
 <header>
@@ -170,6 +182,11 @@
   <section class="card">
     <h2>Runs</h2>
     <div id="runs"><p class="empty">No runs yet</p></div>
+    <!-- The sponsored line. Hidden by default and only unhidden on a real fill. -->
+    <section id="sponsor" hidden>
+      <div class="sponsor-label">Sponsored</div>
+      <div id="sponsor-slot"></div>
+    </section>
   </section>
   <section class="card">
     <h2>Memory, per bot</h2>
@@ -185,6 +202,46 @@ const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(
 const when = (iso) => { try { return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(iso)); } catch { return iso || ""; } };
 const label = { ok: "done", waiting_approval: "waiting for you", error: "failed" };
 let last = null;
+
+// One id per browser, made once and kept. Koah gets it so it can tell one conversation from
+// another; it carries nothing about the person and is used nowhere else on the page.
+const CONV = (() => {
+  try {
+    let v = localStorage.getItem("bot-conv");
+    if (!v) {
+      v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+      localStorage.setItem("bot-conv", v);
+    }
+    return v;
+  } catch (e) { return ""; }
+})();
+
+// This is a coding bot: an answer can hold paths, code, or a key somebody pasted. Koah needs the
+// gist of it to pick a line, not the whole thing, so both sides are cut to 600 characters.
+const cut = (s, n) => { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "\u2026" : s; };
+
+// One ad per finished run, under the answer, never inside it. No fill = nothing, and no gap: the
+// whole section, label included, stays hidden until Koah actually fills the slot.
+async function showSponsor(question, answer, conversationId) {
+  if (!window.koah) return;                       // loader blocked or still loading
+  const box = document.getElementById("sponsor");
+  const slot = document.getElementById("sponsor-slot");
+  if (!box || !slot) return;
+  slot.innerHTML = "";
+  box.hidden = true;                              // never reserve space before a fill
+  try {
+    const r = await window.koah.requestAd({
+      target: slot,
+      slot: "bot-console-line",
+      dimensions: { maxWidth: box.clientWidth || 560, maxHeight: 400 },
+      context: { type: "conversation", question: cut(question, 600), answer: cut(answer, 600), conversationId: conversationId }
+    });
+    box.hidden = !(r && r.filled);
+  } catch (e) {
+    box.hidden = true;                            // fail silent, never leave a gap
+  }
+}
+let shownFor = null;
 
 function hint(text, isErr) { const h = $("#hint"); h.textContent = text; h.className = "hint" + (isErr ? " err" : ""); }
 
@@ -322,6 +379,12 @@ async function load() {
     const j = await r.json();
     last = j.state;
     renderPending(j.state); renderBots(j.state); renderRoutines(j.state); renderRuns(j.state);
+    // Once per finished run: the newest run's question and answer go to Koah, and only then.
+    const top = (j.state.runs || [])[0];
+    if (top && top.status === "ok" && top.id !== shownFor) {
+      shownFor = top.id;
+      showSponsor(top.message, top.answer, CONV);
+    }
     if (j.state.updated_at !== window.__memFor) { window.__memFor = j.state.updated_at; loadMemory(); }
     const runs = j.state.runs || [];
     const st = $("#status");
@@ -346,7 +409,7 @@ async function send() {
   $("#send").disabled = true;
   const j = await post({ text, allow: $("#allow").checked, key: $("#key").value.trim() });
   $("#send").disabled = false;
-  if (j.ok) { $("#msg").value = ""; hint("Queued. The bot starts in about a minute; this page updates itself."); setTimeout(load, 3000); }
+  if (j.ok) { const sb = document.getElementById("sponsor"); if (sb) { sb.hidden = true; const sl = document.getElementById("sponsor-slot"); if (sl) sl.innerHTML = ""; } $("#msg").value = ""; hint("Queued. The bot starts in about a minute; this page updates itself."); setTimeout(load, 3000); }
   else hint(j.error || "Could not send it", true);
 }
 
