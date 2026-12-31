@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybp1bvceuq",
+      "at": "2026-12-31T15:03:12.358Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Explain DNS in one sentence.",
+      "status": "ok",
+      "steps": [],
+      "answer": "DNS is the system that translates human-readable domain names like example.com into the numeric IP addresses computers use to find each other.",
+      "model": "unlimited",
+      "person": "code:P62FSX",
+      "ms": 2446
+    },
+    {
       "id": "r-mybp14x4246",
       "at": "2026-12-31T15:03:04.546Z",
       "bot": "main",
@@ -763,24 +777,10 @@
       "model": "unlimited",
       "person": "web:tok-wpHr_GYeUDux9wOTWmUKrw",
       "ms": 5213
-    },
-    {
-      "id": "r-mya7ornmc9e",
-      "at": "2026-12-30T14:09:51.142Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "reply with exactly: reverted ok",
-      "status": "ok",
-      "steps": [],
-      "answer": "reverted ok",
-      "model": "unlimited",
-      "person": "web:IBsVYMmInT4d",
-      "ms": 6948
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:03:04.546Z",
+  "updated_at": "2026-12-31T15:03:12.358Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -812,10 +812,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:03:04.546Z",
+      "last_run": "2026-12-31T15:03:12.358Z",
       "last_status": "ok",
-      "last_run_id": "r-mybp14x4246",
-      "count": 168
+      "last_run_id": "r-mybp1bvceuq",
+      "count": 169
     }
   }
 }
