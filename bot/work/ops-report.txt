@@ -1,4 +1,3 @@
-freein health check (scheduled)
-/v1/health: status=operational ok=true storage=ok degraded_by=[] HTTP 200
-/health: status=ok model=auto HTTP 200 (deepseek-v4.1-flash degraded)
-checked_at: 2026-12-31T15:11 UTC
+freein health (v1/health): status=operational, ok=true, degraded_by=[]; success_rate_1h 90.5% (19/21)
+freein /health: status=ok, model=auto; deepseek-v4.1-flash degraded (upstream splices own text into short answers)
+generated: 2026-12-31T15:11 UTC
