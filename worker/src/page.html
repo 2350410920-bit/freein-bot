@@ -150,7 +150,7 @@
 </style>
 <!-- Koah: the ad loader. It runs in the browser, so a request to Koah carries this browser's
      address; /privacy says so. Nothing is requested from Koah until showSponsor runs. -->
-<script async src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
+<script async id="koahsdk" src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
 </head>
 <body>
 <header>
@@ -227,8 +227,39 @@ const cut = (s, n) => { s = String(s == null ? "" : s); return s.length > n ? s.
 
 // One ad per finished run, under the answer, never inside it. No fill = nothing, and no gap: the
 // whole section, label included, stays hidden until Koah actually fills the slot.
+// The loader is async, so on a first visit window.koah does not exist when the first answer lands.
+// Returning here was an installed surface that never fired on a cold cache. Wait for the SDK - its
+// load event plus a bounded poll, 10 s at most - and only the newest answer is ever fired; if it
+// never arrives nothing happens, no error and no gap.
+function koahReady() {
+  return !!(window.koah && typeof window.koah.requestAd === "function");
+}
+function whenKoahReady() {
+  if (koahReady()) return Promise.resolve(true);
+  var tag = document.getElementById("koahsdk");
+  return new Promise(function (resolve) {
+    var done = false, tries = 0, timer = null;
+    function stop(v) {
+      if (done) return;
+      done = true;
+      if (timer) clearInterval(timer);
+      if (tag) { tag.removeEventListener("load", yes); tag.removeEventListener("error", no); }
+      resolve(v);
+    }
+    function yes() { stop(true); }
+    function no() { stop(false); }
+    if (tag) { tag.addEventListener("load", yes); tag.addEventListener("error", no); }
+    timer = setInterval(function () {
+      if (koahReady()) return stop(true);
+      if (++tries > 40) return stop(false);
+    }, 250);
+  });
+}
+var sponsorSeq = 0;
 async function showSponsor(question, answer, conversationId) {
-  if (!window.koah) return;                       // loader blocked or still loading
+  var seq = ++sponsorSeq;
+  if (!(await whenKoahReady())) return;           // blocked or never loaded: nothing, silently
+  if (seq !== sponsorSeq) return;                 // a newer answer took the slot while we waited
   const box = document.getElementById("sponsor");
   const slot = document.getElementById("sponsor-slot");
   if (!box || !slot) return;
