@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybpyjj4wq6",
+      "at": "2026-12-31T15:29:10.405Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "สวัสดี",
+      "status": "ok",
+      "steps": [],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nสวัสดีครับ/ค่ะ ยินดีที่ได้รู้จักครับ วันนี้ให้ช่วยอะไรได้บ้าง?",
+      "model": "unlimited",
+      "person": "code:EASFDK",
+      "ms": 10917
+    },
+    {
       "id": "r-mybpvcmtfyj",
       "at": "2026-12-31T15:26:55.857Z",
       "bot": "main",
@@ -748,31 +762,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 1657
-    },
-    {
-      "id": "r-mya8qr01h6h",
-      "at": "2026-12-30T14:39:23.866Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "revert check: ตอบสั้นๆ ว่า กลับมาแล้ว",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ echo ok",
-          "result": "ok\n",
-          "ok": true
-        }
-      ],
-      "answer": "กลับมาแล้ว",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 7593
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:26:55.857Z",
+  "updated_at": "2026-12-31T15:29:10.405Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -804,10 +797,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:26:55.857Z",
+      "last_run": "2026-12-31T15:29:10.405Z",
       "last_status": "ok",
-      "last_run_id": "r-mybpvcmtfyj",
-      "count": 179
+      "last_run_id": "r-mybpyjj4wq6",
+      "count": 180
     }
   }
 }
