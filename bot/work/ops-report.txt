@@ -1,5 +1,3 @@
-freein health check
-v1/health: status=operational, ok=true, storage=ok, degraded_by=[] (http 200)
-/health: status=ok, model=deepseek-v4.1-flash (http 200)
-gateway: status=operational, storage=ok
-checked: 2026-12-31T12:11 UTC
+/v1/health: status=operational, ok=true, storage=ok, degraded_by=[]
+/health: status=ok, model=deepseek-v4.1-flash
+gateway health: status=operational, storage=ok
