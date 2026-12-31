@@ -269,6 +269,16 @@ function newCode(len = 6) {
   return Array.from(b, (x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join("");
 }
 const normCode = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 24);
+// Ash pasted the admin key into the invite field on his phone, which is the most natural mistake
+// there is: both are "the key for this thing". The field cannot accept it, but it can say where it
+// belongs instead of "that code is not one of ours" and a dead end.
+function looksLikeAdminKey(raw) {
+  const v = String(raw || "").trim();
+  if (!v) return false;
+  if (/^adm[_-]/i.test(v)) return true;
+  if (v.length > 10 && /[^A-Za-z0-9]/.test(v)) return true;
+  return v.length > 24;
+}
 function adminToken(env) { return env.ADMIN_SECRET || env.BOT_SHARED || ""; }
 async function adminOk(req, env) {
   const u = new URL(req.url);
@@ -614,7 +624,9 @@ async function appClaim(req, env) {
     method: "POST", body: JSON.stringify({ code, who: (req.headers.get("cf-connecting-ip") || "") }),
   })).json();
   if (!r.ok) {
-    const why = r.why === "unknown" ? "That code is not one of ours."
+    const why = r.why === "unknown" && looksLikeAdminKey(b.code)
+      ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+      : r.why === "unknown" ? "That code is not one of ours."
       : r.why === "revoked" ? "That code was switched off."
       : r.why === "used" ? "That code has been used already."
       : "That code did not work.";
@@ -676,7 +688,12 @@ async function botEnter(req, env) {
   if (!code) return json({ ok: false, error: "Type your code first." }, 400);
   let rec = null;
   try { rec = (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec; } catch {}
-  if (!rec || rec.revoked) return json({ ok: false, error: "That code is not one of ours." }, 403);
+  if (!rec || rec.revoked) {
+    const msg = looksLikeAdminKey(b.code)
+      ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+      : "That code is not one of ours.";
+    return json({ ok: false, error: msg }, 403);
+  }
   const res = json({ ok: true, code });
   res.headers.append("set-cookie", await codeCookie(env, code));
   return res;
