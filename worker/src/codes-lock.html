@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>freein bot · invite codes</title>
+<title>__TITLE__</title>
 <style>
   :root{--bg:#0b0b0c;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--dim:#9a9aa2}
   *{box-sizing:border-box}
@@ -21,10 +21,10 @@
 </head>
 <body>
 <div class="box">
-  <h1>Invite codes</h1>
-  <p>Type the admin key once. This device remembers it.</p>
+  <h1>__HEAD__</h1>
+  <p>__SUB__</p>
   <form id="f">
-    <input id="k" type="password" autocomplete="off" spellcheck="false" placeholder="admin key" aria-label="Admin key" autofocus>
+    <input id="k" type="password" autocomplete="off" spellcheck="false" placeholder="__PH__" aria-label="__PH__" autofocus>
     <button type="submit">Open</button>
   </form>
   <p id="msg"></p>
@@ -34,10 +34,10 @@ var K0 = "__K__";
 document.getElementById("f").onsubmit = function (e) {
   e.preventDefault();
   var v = document.getElementById("k").value;
-  fetch("/api/codes/key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: v }) })
+  fetch("__ACTION__", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: v }) })
     .then(function (r) { return r.json(); })
     .then(function (j) {
-      if (j.ok) location.replace("/codes" + (K0 ? "?k=" + K0 : ""));
+      if (j.ok) location.replace("__NEXT__" + (K0 ? "?k=" + K0 : ""));
       else document.getElementById("msg").textContent = j.error || "That key is not right.";
     })
     .catch(function () { document.getElementById("msg").textContent = "Could not reach the worker."; });
