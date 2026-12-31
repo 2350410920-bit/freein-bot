@@ -23,6 +23,7 @@ document.getElementById("m").textContent=j.ok?("Saved. "+j.len+" characters."):"
 .catch(function(){document.getElementById("m").textContent="Could not reach the worker.";});};
 </script></body></html>`;
 import APP from "./app.html";
+import APP_LOCK from "./app-lock.html";
 import SW from "./sw.mjs";
 import { ICON192, ICON512 } from "./icons.mjs";
 import { MALI_THAI_400, MALI_THAI_600, MALI_THAI_700 } from "./fonts.mjs";
@@ -1104,11 +1105,19 @@ export default {
     // the two hosts cannot bounce a request between them.
     if (url.pathname === "/bot") return consolePage(req, env);
     if (url.pathname === "/app") {
-      if (req.headers.get("x-freein-proxy")) {
-        const body = APP;
-        return new Response(body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      if (!req.headers.get("x-freein-proxy")) {
+        return Response.redirect("https://freein-ai.pages.dev" + url.pathname + url.search, 302);
       }
-      return Response.redirect("https://freein-ai.pages.dev" + url.pathname + url.search, 302);
+      // The console is served only to a session that is inside it: a code, or a key. The page used
+      // to be handed to anyone and to draw its own gate over content already in the HTML, which is
+      // not a gate - the model list, the composer and the whole console were in the source. What a
+      // request without a session gets now is the code page, and nothing from the console at all.
+      const sid = await readSid(req, env);
+      const rec = sid ? await sessGet(env, sid) : null;
+      const inside = !!(rec && (rec.gate || rec.uid));
+      return new Response(inside ? APP : APP_LOCK, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
     }
     if (url.pathname === "/manifest.webmanifest") return new Response(JSON.stringify(MANIFEST), { headers: { "content-type": "application/manifest+json", "cache-control": "no-store" } });
     if (url.pathname === "/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
