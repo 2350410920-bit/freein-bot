@@ -1,3 +1,18 @@
 freein health check 2026-12-31T02:16:21Z
 v1/health: status=operational ok=True storage=ok degraded_by=[]
 health: status=ok model=deepseek-v4.1-flash
+time: 2026-12-31T02:31:18Z
+/v1/health: status=operational True ok [] ok=ok deepseek-v4.1-flash storage= degraded_by=
+/health: status= model=
+2026-12-31T02:31:20Z
+v1/health: {"status": null, "ok": null, "storage": null, "degraded_by": null}
+/health: {"status": null, "model": null}
+2026-12-31T02:31:22Z
+v1/health: {"status": null, "ok": null, "storage": null, "degraded_by": null}
+/health: {"status": null, "model": null}
+2026-12-31T02:31:29Z
+v1/health: {"error": "HTTP Error 403: Forbidden"}
+/health: {"error": "HTTP Error 403: Forbidden"}
+2026-12-31T02:31:31Z
+v1/health: {"error": "HTTP Error 403: Forbidden", "http": 403}
+/health: {"error": "HTTP Error 403: Forbidden", "http": 403}
