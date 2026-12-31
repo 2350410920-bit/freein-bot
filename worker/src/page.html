@@ -130,6 +130,9 @@
     overflow:auto;max-height:320px;white-space:pre-wrap;word-break:break-word}
   .answer{border-left:2px solid var(--ink);padding:0 0 0 var(--s3);margin-top:var(--s3);white-space:pre-wrap}
   .answer.err{border-left-style:dashed;border-left-color:var(--line-2);color:var(--ink-2)}
+  /* The strip is hidden until a unit is configured; without this the id-less class's own
+     display wins over [hidden] and an empty AD box sits at the bottom of the page. */
+  .adstrip[hidden]{display:none}
   .adstrip{display:flex;flex-direction:column;align-items:center;gap:var(--s1);
     padding:var(--s2) var(--s4);border-top:1px solid var(--line);background:var(--bg-2)}
   .adstrip .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
