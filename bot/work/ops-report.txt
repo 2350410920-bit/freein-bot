@@ -1,3 +1,2 @@
 v1/health: status=operational, ok=true, storage=ok
 /health: status=ok, model=deepseek-v4.1-flash
-สรุป: status=ok, โมเดลที่ตอบ deepseek-v4.1-flash
