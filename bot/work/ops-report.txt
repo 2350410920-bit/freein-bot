@@ -1,2 +1,4 @@
-status=operational, storage=ok, degraded_by=[], code=200 (path /v1/health)
-model=auto, status=ok; deepseek-v4.1-flash degraded (path /health, code=200)
+freein health check (scheduled)
+/v1/health: status=operational ok=true storage=ok degraded_by=[] HTTP 200
+/health: status=ok model=auto HTTP 200 (deepseek-v4.1-flash degraded)
+checked_at: 2026-12-31T15:11 UTC
