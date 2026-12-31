@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybp47qdrnt",
+      "at": "2026-12-31T15:05:32.156Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "คุณควบคุมได้อิสระไหม",
+      "status": "ok",
+      "steps": [],
+      "answer": "ไม่ใช่ \"ควบคุมอิสระ\" แบบไม่มีขอบเขต ผมเป็นผู้ช่วยที่ทำงานตามคำสั่งของคุณ ใช้เครื่องมือที่มี (เชลล์, ไฟล์, โทรศัพท์) ตามที่อนุญาต และรายงานผลที่เห็นจริง\n\nสถานะゲートウェイ: status=operational, storage=ok.",
+      "model": "unlimited",
+      "person": "code:6RMD5X",
+      "ms": 7639
+    },
+    {
       "id": "r-mybp3etkgi2",
       "at": "2026-12-31T15:04:53.320Z",
       "bot": "main",
@@ -763,24 +777,10 @@
       "model": "unlimited",
       "person": "code:P62FSX",
       "ms": 3398
-    },
-    {
-      "id": "r-mya86mb6zpz",
-      "at": "2026-12-30T14:23:39.646Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "are you awake? answer with one short line",
-      "status": "ok",
-      "steps": [],
-      "answer": "Yes, I'm awake. What do you need?",
-      "model": "unlimited",
-      "person": "web:tok-6xLA5HJalKFxCOrBmgRLhg",
-      "ms": 2572
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:04:53.320Z",
+  "updated_at": "2026-12-31T15:05:32.156Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -812,10 +812,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:04:53.320Z",
+      "last_run": "2026-12-31T15:05:32.156Z",
       "last_status": "ok",
-      "last_run_id": "r-mybp3etkgi2",
-      "count": 171
+      "last_run_id": "r-mybp47qdrnt",
+      "count": 172
     }
   }
 }
