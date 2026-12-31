@@ -1,4 +1,4 @@
-2026-12-31T21:16Z
-/v1/health: status=operational, ok=true, degraded_by=[]
-/health: status=ok, model=auto
-model: deepseek-v4.1-flash degraded (upstream splices its own text into short answers); auto, unlimited ok
+freein health check
+v1/health: status=operational, HTTP 200, degraded_by=[]
+/health: status=ok, HTTP 200, model=auto; deepseek-v4.1-flash degraded (upstream splices its own text into short answers)
+generated 2026-12-31T21:31 UTC
