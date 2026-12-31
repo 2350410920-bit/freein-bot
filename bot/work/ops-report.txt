@@ -1,4 +1,3 @@
-checked_at: 2026-12-31T06:21:47Z
-v1_health: status=operational ok=true storage=ok degraded_by=[]
-health_model: status=ok model=deepseek-v4.1-flash
-gateway_runtime: status=operational, storage=ok
+v1/health: status=operational, ok=true, storage=ok
+/health: status=ok, model=deepseek-v4.1-flash
+สรุป: status=ok, โมเดลที่ตอบ deepseek-v4.1-flash
