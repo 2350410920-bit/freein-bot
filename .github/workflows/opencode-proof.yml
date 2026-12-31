@@ -1,0 +1,84 @@
+name: opencode-proof
+
+# Runs opencode's engine on a plain Ubuntu runner, driven by @opencode-ai/sdk,
+# with the model pointed at freein's own endpoint. It creates a file, edits it,
+# and commits what it saw into bot/work/opencode-proof/ so the evidence can be
+# read without opening the run.
+#
+# Deliberately not on main: a push here does not touch the page or the worker.
+# Every step appends to bot/work/opencode-proof/run.log and the log is committed
+# even when a step fails, so a failed run still leaves its reason behind.
+on:
+  push:
+    branches: [opencode-proof]
+    paths:
+      - "bot/opencode/**"
+      - ".github/workflows/opencode-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opencode-proof
+  cancel-in-progress: false
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LOG: bot/work/opencode-proof/run.log
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: start the log
+        run: |
+          mkdir -p bot/work/opencode-proof
+          {
+            echo "=== machine"
+            uname -a
+            echo "node $(node -v) npm $(npm -v)"
+            echo "runner ${RUNNER_OS} ${ImageOS:-} job ${GITHUB_RUN_ID} ref ${GITHUB_REF}"
+            date -u
+          } > "$LOG"
+
+      - name: install opencode and its sdk
+        working-directory: bot/opencode
+        run: |
+          set -o pipefail
+          npm init -y >/dev/null 2>&1
+          npm i --no-audit --no-fund opencode-ai@1.19.6 @opencode-ai/sdk@1.19.6 2>&1 | tee -a "$GITHUB_WORKSPACE/$LOG"
+          npx opencode --version 2>&1 | tee -a "$GITHUB_WORKSPACE/$LOG"
+
+      - name: run the proof
+        env:
+          FREEIN_KEY: ${{ secrets.FREEIN_KEY }}
+          FREEIN_BASE: https://freein-ai.pages.dev/v1
+          OC_MODEL: deepseek-v4.1-flash
+        run: |
+          set -o pipefail
+          export PATH="$PWD/bot/opencode/node_modules/.bin:$PATH"
+          node bot/opencode/proof.mjs 2>&1 | tee -a "$LOG"
+
+      - name: show the evidence in the run log
+        if: always()
+        run: |
+          echo "===== timeline"; cat bot/work/opencode-proof/timeline.txt 2>/dev/null || echo "(no timeline)"
+          echo "===== create.txt"; cat bot/work/opencode-proof/create.txt 2>/dev/null || echo "(no create diff)"
+          echo "===== diff.txt"; cat bot/work/opencode-proof/diff.txt 2>/dev/null || echo "(no edit diff)"
+          echo "===== summary.json"; cat bot/work/opencode-proof/summary.json 2>/dev/null || echo "(no summary)"
+
+      - name: commit the evidence
+        if: always()
+        run: |
+          git config user.name "opencode proof"
+          git config user.email "proof@users.noreply.github.com"
+          git add -A bot/work/opencode-proof
+          if git diff --staged --quiet; then echo "no evidence to commit"; exit 0; fi
+          git commit -m "opencode proof: evidence from run ${{ github.run_id }}"
+          git push
