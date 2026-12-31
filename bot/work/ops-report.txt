@@ -1,2 +1,4 @@
-v1/health: status=operational (ok=true, storage=ok, degraded_by=[])
+freein health check
+/v1/health: status=operational, ok=true, storage=ok, degraded_by=[]
 /health: status=ok, model=deepseek-v4.1-flash
+generated_at: 2026-12-31T05:20:58Z
