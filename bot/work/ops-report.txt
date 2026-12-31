@@ -1,2 +1,4 @@
-freein health: /v1/health status=degraded (ok=false, storage=ok, degraded_by=[])
-model: /health status=ok, model=auto; deepseek-v4.1-flash degraded
+freein health check (routine 10 นาที)
+/v1/health: status=operational (ถือเป็น ok), HTTP 200, storage=ok, degraded_by ว่าง
+/health: status=ok, model=auto, HTTP 200
+สรุป: ปกติ ไม่มี degradation
