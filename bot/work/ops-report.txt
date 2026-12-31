@@ -1,3 +1,4 @@
-สถานะจริง: operational (ok=true, degraded_by=[])
-โมเดล: ok (model=auto); deepseek-v4.1-flash degraded (upstream splices text into short answers)
-checked: 2026-12-31T19:55:55Z
+checked_at: 2026-12-31T20:06 UTC
+v1/health (real status): status=operational, ok=true, storage=ok, degraded_by=[] (HTTP 200)
+/health (model): status=ok (HTTP 200)
+summary: operational, no degraded paths; model endpoint ok
