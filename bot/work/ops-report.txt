@@ -1,2 +1,2 @@
-/v1/health status operational (ไม่ใช่ ok) degraded_by ว่าง ไม่มี path หรือ code
-/health status ok แต่มอเดล deepseek-v4.1-flash degraded
+สถานะจริง: operational (ok, degraded_by: [])
+โมเดลที่ตอบ: ok (deepseek-v4.1-flash degraded)
