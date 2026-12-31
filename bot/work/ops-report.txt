@@ -1,3 +1,5 @@
-v1/health: status=operational ok=true storage=ok degraded_by=[]
-/health: status=ok model=deepseek-v4.1-flash
-generated 2026-12-31T05:36Z
+freein health check (routine 10 นาที)
+/v1/health: status=operational, ok=true, storage=ok, degraded_by=[]
+models: auto=ok, unlimited=ok, deepseek-v4.1-flash=ok (มี ongoing incident error ของ deepseek-v4.1-flash-1214 และ gpt-6-luna)
+/health: status=ok, model=deepseek-v4.1-flash
+สรุป: สถานะ ok, โมเดลที่ตอบคือ deepseek-v4.1-flash
