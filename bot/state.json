@@ -2,6 +2,26 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myb1qgy10dz",
+      "at": "2026-12-31T04:10:57.937Z",
+      "bot": "main",
+      "trigger": "manual",
+      "message": "สร้างไฟล์ bot/work/live-check.txt ใส่ข้อความว่า production live works แล้วบอกว่าเสร็จ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "write_file",
+          "arg": "bot/work/live-check.txt",
+          "result": "เขียน bot/work/live-check.txt (21 ตัวอักษร)",
+          "ok": true
+        }
+      ],
+      "answer": "เสร็จแล้วครับ นาย สร้างไฟล์ bot/work/live-check.txt ใส่ข้อความ \"production live works\" เรียบร้อย",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 5832
+    },
+    {
       "id": "r-myb1jbs8i25",
       "at": "2026-12-31T04:06:17.911Z",
       "bot": "main",
@@ -815,24 +835,10 @@
       "model": "unlimited",
       "person": "web:tok-gp1pj2ZjL2WFfFjFVinUFQ",
       "ms": 2056
-    },
-    {
-      "id": "r-mya7s1fryos",
-      "at": "2026-12-30T14:12:22.052Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Hi",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hi! What can I help you with?",
-      "model": "unlimited",
-      "person": "web:tok-wpHr_GYeUDux9wOTWmUKrw",
-      "ms": 5213
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T04:06:17.911Z",
+  "updated_at": "2026-12-31T04:10:57.937Z",
   "routines": {
     "issue": {
       "name": "issue",
