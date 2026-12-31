@@ -1,4 +1,2 @@
-freein health check (ทุก 10 นาที)
-/v1/health: status=operational, storage=ok, ok=true, degraded_by=[]
-/health: status=ok, model=deepseek-v4.1-flash
-สรุป: freein ปกติ โมเดลที่ตอบคือ deepseek-v4.1-flash (สถานะ ok)
+status=ok, degraded_by: none
+model=deepseek-v4.1-flash (models: auto, unlimited, deepseek-v4.1-flash)
