@@ -1,49 +1,60 @@
-# opencode engine proof
+# opencode, as one engine behind a flag
 
-Runs [opencode](https://opencode.ai)'s agent engine on the same Ubuntu runner the bot uses,
-driven from Node with `@opencode-ai/sdk`, with the model pointed at freein's own endpoint
-(`https://freein-ai.pages.dev/v1`). It is a proof, not the bot: the bot's own loop in
-`bot/agent.mjs` is untouched and still the default.
+opencode's engine, in place of the hand-written loop in `bot/agent.mjs`, for one turn at a time.
+It is **off by default**: the loop in `bot/agent.mjs` still runs every turn unless a message asks
+for `engine: "opencode"`, and the console has a checkbox for exactly that.
 
-What it does: starts `opencode serve` where the files are, creates a session, sends a prompt
-that creates `hello.txt`, then a second prompt in the same session that edits it, and reads the
-event stream the whole time.
+Two scripts live here:
 
-## Run it
+- `proof.mjs` — the standalone proof. Starts a server, creates a file, edits it, records the
+  streamed events and both diffs. No bot, no worker, no state.
+- `turn.mjs` — one bot turn through the engine: same run record in `bot/state.json` as the old
+  loop, plus a live event stream pushed to the worker for the console.
+
+## How a turn flows
+
+1. The console posts `/api/say` with `engine: "opencode"`. The worker makes a live id and sends
+   it in the `repository_dispatch` payload as `live`, with `engine: "opencode"`.
+2. `bot/run.mjs` sees `BOT_ENGINE=opencode` and imports `turn.mjs` instead of running the loop.
+3. `turn.mjs` starts `opencode serve` in the repo, creates a session, and sends the message with
+   the bot's own instructions and memory as the system prompt.
+4. While it runs, every delta, tool call and tool result is batched and POSTed to
+   `/api/live/push` with `BOT_SHARED`. The console reads `/api/live?id=…&since=…` and shows it.
+5. At the end the run record is written to `bot/state.json` like any other turn, and the existing
+   workflow step commits it. The history, routines and memory files are unchanged.
+
+## Turning it on
+
+- Console: tick **opencode** next to the message box. Nothing else changes.
+- By hand: `BOT_ENGINE=opencode BOT_MESSAGE="…" node bot/run.mjs`.
+- The runner installs the two packages only for these turns, from `package.json`, with a cache.
+
+## What is not done yet
+
+- **Approvals.** The engine path does not stop and ask before a command. With "Allow commands"
+  off it denies `bash` and `edit` instead of waiting for an answer the console cannot give yet.
+  The old loop's approval flow is untouched and still the one that asks.
+- **Memory writes.** The engine has no `remember` tool, so a turn through it reads the bot's
+  memory but cannot add to it. The old loop still owns that.
+- **Reloads.** The live id lives in the page, not in storage: a reload during a turn loses the
+  live card, and the finished run still shows up in the history.
+
+## Two findings worth keeping
+
+- **A quiet runner is not a dead one.** On a real run the model took 53 seconds between two
+  events while everything else took one to three. The console therefore says `thinking…` after
+  three seconds of silence instead of looking frozen.
+- **`session.diff` came back empty** (`[]`) on both the local run and the runner run, while the
+  files were definitely written. The proof uses `git diff` for its evidence; the engine path does
+  not depend on `session.diff` at all.
+
+## Reproduce the proof
 
 ```sh
 cd bot/opencode
-npm init -y
-npm i opencode-ai@1.19.6 @opencode-ai/sdk@1.19.6
+npm install
 export PATH="$PWD/node_modules/.bin:$PATH"
-FREEIN_KEY=fi_... node proof.mjs        # or leave FREEIN_KEY empty and it mints a free key itself
+FREEIN_KEY=fi_... node proof.mjs      # no key needed: it mints a free one from POST /v1/keys
 ```
 
-On GitHub: push to the `opencode-proof` branch, or run the `opencode-proof` workflow by hand.
-The workflow installs the two packages, runs this script, and commits the evidence.
-
-## What it leaves behind, in `bot/work/opencode-proof/`
-
-| file | what it is |
-| --- | --- |
-| `timeline.txt` | every streamed event with the millisecond it arrived: prompts, tool calls, tool results, text, disk state |
-| `events.jsonl` | the same events, whole, one JSON object per line |
-| `turn1.json`, `turn2.json` | the assistant message each turn returned, with its tool calls |
-| `messages.json` | the session's whole message history, as the server reports it |
-| `before.txt`, `after.txt` | `hello.txt` on disk after turn 1 and after turn 2 |
-| `create.txt` | the git diff of turn 1 (the file being created) |
-| `diff.txt` | the git diff of turn 2 (the edit) |
-| `session-diff.json` | opencode's own diff for the session |
-| `summary.json` | machine-readable result: machine, versions, model, event counts, tool calls, before/after, diff |
-| `machine.json` | what box it ran on, which models freein said it serves, where the key came from |
-| `run.log` | the workflow's own log, committed even when a step fails |
-
-## Notes
-
-- `permission` is `allow` for edit and bash so the run does not stop for approvals; webfetch and
-  external directories are denied, so the proof stays inside its own workspace.
-- The workspace is `/tmp/opencode-proof-ws`, outside the repo, so the evidence folder stays plain
-  files instead of a nested git repo.
-- The freein key is never printed or written to disk. The workflow passes `secrets.FREEIN_KEY`;
-  with no key the script mints a throwaway one from `POST /v1/keys`, which is free and needs no account.
-- opencode 1.19.6 is pinned on purpose: the SDK and the server must be the same version.
+The evidence lands in `bot/work/opencode-proof/`; `timeline.txt` is the one to read first.

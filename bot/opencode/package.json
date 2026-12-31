@@ -1,0 +1,10 @@
+{
+  "name": "freein-bot-opencode",
+  "private": true,
+  "type": "module",
+  "description": "opencode's engine, for one bot turn. Pinned: the sdk and the server must be the same version.",
+  "dependencies": {
+    "@opencode-ai/sdk": "1.19.6",
+    "opencode-ai": "1.19.6"
+  }
+}
