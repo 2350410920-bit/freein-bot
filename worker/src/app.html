@@ -6,6 +6,9 @@
 <title>freein bot</title>
 <meta name="description" content="A bot with its own computer: shell, files, memory.">
 <link rel="manifest" href="/manifest.webmanifest">
+<!-- Koah: one ad under an answer, never over the composer. Async, so every call is gated on
+     window.koah existing rather than assuming it loaded first. -->
+<script async src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
@@ -358,6 +361,11 @@
     });
   }
 
+  // One conversation id per page load: the console is one ongoing chat, and Koah wants the same
+  // id across its answers so a chat is not read as a series of strangers.
+  var CONV_ID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("c" + Date.now());
+  var lastQuestion = "";
+
   function bubble(m) {
     var row = document.createElement("div");
     row.className = "row " + (m.role === "me" ? "me" : "bot");
@@ -365,6 +373,28 @@
     b.className = "msg" + (m.err ? " err" : "");
     fill(b, m.text);
     row.appendChild(b);
+    // Koah asks per answer, not per page load, and the target has to be an element that already
+    // exists. It is empty and has no reserved height: a false fill removes it and leaves nothing,
+    // which is the common case outside the US, so nothing moves.
+    if (m.role !== "me" && !m.err && m.text) {
+      var kslot = document.createElement("div");
+      kslot.className = "koahslot";
+      row.appendChild(kslot);
+      if (window.koah && window.koah.requestAd) {
+        try {
+          window.koah.requestAd({
+            target: kslot,
+            context: { type: "conversation", question: lastQuestion, answer: m.text },
+            slot: "bot-console-line",
+            external_conversation_id: CONV_ID,
+          }).then(function (r) {
+            if (!r || !r.filled) kslot.remove();
+          }).catch(function () { kslot.remove(); });
+        } catch (e) { kslot.remove(); }
+      } else {
+        kslot.remove();
+      }
+    }
     // The sponsor is its own line under the answer. It is never part of the answer text.
     if (m.ad && m.ad.headline) {
       var sp = document.createElement("div");
@@ -504,6 +534,7 @@
     if (!text) return;
     if (!KEY && ME && ME.left === 0 && !INSIDE) { $("#gate").hidden = false; $("#code").focus(); return; }
     $("#send").disabled = true;
+    lastQuestion = text;
     add({ role: "me", text: text, at: new Date().toISOString() });
     waiting = true;
     render();
