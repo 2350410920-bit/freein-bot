@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myb1dkm0ysk",
+      "at": "2026-12-31T04:00:50.334Z",
+      "bot": "main",
+      "trigger": "manual",
+      "message": "สร้างไฟล์ bot/work/live-check.txt ใส่ข้อความว่า production live works แล้วบอกว่าเสร็จ",
+      "status": "error",
+      "steps": [],
+      "answer": "spawn opencode ENOENT",
+      "model": "deepseek-v4.1-flash",
+      "engine": "opencode",
+      "person": "owner",
+      "ms": 6
+    },
+    {
       "id": "r-myb0ugunzq2",
       "at": "2026-12-31T03:46:22.417Z",
       "bot": "ops",
@@ -807,24 +821,10 @@
       "model": "unlimited",
       "person": "web:IBsVYMmInT4d",
       "ms": 6948
-    },
-    {
-      "id": "r-mya7mvcy1j7",
-      "at": "2026-12-30T14:08:15.889Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "gw test: reply with exactly ok",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "web:IBsVYMmInT4d",
-      "ms": 207
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T03:46:22.417Z",
+  "updated_at": "2026-12-31T04:00:50.334Z",
   "routines": {
     "issue": {
       "name": "issue",
