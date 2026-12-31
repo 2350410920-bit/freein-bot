@@ -1,4 +1,10 @@
-freein health check 2026-12-31T01:11Z
-v1/health status=operational ok=true storage=ok degraded_by=[] (no degraded path, no code)
-health (model) status=ok model=deepseek-v4.1-flash
-models auto=ok unlimited=ok deepseek-v4.1-flash=ok; success_rate_1h 12/12 (100%)
+freein health report (auto, every 10 min)
+
+/v1/health: status="operational" ok=true storage=ok degraded_by=[] 
+  models: auto=ok, unlimited=ok, deepseek-v4.1-flash=ok
+  success_rate_1h: 5/5 ok (100%), capacity_refusals=0
+  incidents: none ongoing
+/health: status="ok", model=deepseek-v4.1-flash, HTTP 200
+
+Note: /health is the model-answering endpoint (returns the model name); /v1/health is the
+gateway status endpoint. Per routine instruction the status quoted is from /v1/health.
