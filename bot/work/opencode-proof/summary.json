@@ -1,0 +1,63 @@
+{
+  "machine": "github actions, Linux , job 52895296724",
+  "uname": "Linux ip-10-0-142-12 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux",
+  "opencode": "1.19.6",
+  "node": "v20.20.2",
+  "model": "freein/deepseek-v4.1-flash",
+  "base": "https://freein-ai.pages.dev/v1",
+  "key_source": "FREEIN_KEY",
+  "session": "ses_d35d22c02ffeolipIrW18AQkdp",
+  "events": 175,
+  "event_types": [
+    "catalog.updated",
+    "file.edited",
+    "file.watcher.updated",
+    "integration.updated",
+    "message.part.delta",
+    "message.part.updated",
+    "message.updated",
+    "plugin.added",
+    "reference.updated",
+    "server.connected",
+    "server.heartbeat",
+    "session.created",
+    "session.diff",
+    "session.idle",
+    "session.status",
+    "session.updated"
+  ],
+  "deltas": 18,
+  "tool_calls": [
+    {
+      "tool": "write",
+      "status": "completed",
+      "input": {
+        "filePath": "/tmp/opencode-proof-ws/hello.txt",
+        "content": "hello from opencode v1\n"
+      },
+      "output": "Wrote file successfully."
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "filePath": "/tmp/opencode-proof-ws/hello.txt"
+      },
+      "output": "<path>/tmp/opencode-proof-ws/hello.txt</path>\n<type>file</type>\n<content>\n1: hello from opencode v1\n\n(End of file - total 1 lines)\n</content>"
+    },
+    {
+      "tool": "edit",
+      "status": "completed",
+      "input": {
+        "filePath": "/tmp/opencode-proof-ws/hello.txt",
+        "oldString": "hello from opencode v1",
+        "newString": "hello from opencode v2\nsecond line added by the edit"
+      },
+      "output": "Edit applied successfully."
+    }
+  ],
+  "file_before": "hello from opencode v1\n",
+  "file_after": "hello from opencode v2\nsecond line added by the edit\n",
+  "diff": "diff --git a/hello.txt b/hello.txt\nindex 886ccd5..28f6308 100644\n--- a/hello.txt\n+++ b/hello.txt\n@@ -1 +1,2 @@\n-hello from opencode v1\n+hello from opencode v2\n+second line added by the edit",
+  "ms": 62660
+}

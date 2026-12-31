@@ -1,0 +1,51 @@
++0.8s workspace /tmp/opencode-proof-ws
++0.8s machine Linux ip-10-0-142-12 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux
++0.8s opencode 1.19.6 node v20.20.2 github actions, Linux , job 52895296724
++0.8s freein models ["auto","unlimited","deepseek-v4.1-flash"]
++1.5s server up http://127.0.0.1:4599
++1.7s server config model freein/deepseek-v4.1-flash providers freein
++1.7s session ses_d35d22c02ffeolipIrW18AQkdp
++1.7s PROMPT turn1 "Create a file named hello.txt in the current directory. Its exact contents must be one line: hello from opencode v1. Then reply with the word done."
++1.7s TEXT "Create a file named hello.txt in the current directory. Its exact contents must be one line: hello from opencode v1. Then reply with the word done."
++4.6s DELTA "> Sponsored: This ad slot is for sale. Put your product in front of developers who use AI tools every day, and keep fre
++4.6s TEXT "> Sponsored: This ad slot is for sale. Put your product in front of developers who use AI tools every day, and keep freein free. https://freein-ai.pages.dev/sponsors\n\n"
++58.1s TOOL write running {"filePath":"/tmp/opencode-proof-ws/hello.txt","content":"hello from opencode v1\n"}
++58.1s FILE.EDITED {"file":"/tmp/opencode-proof-ws/hello.txt"}
++58.1s TOOL write completed {"filePath":"/tmp/opencode-proof-ws/hello.txt","content":"hello from opencode v1\n"}
++58.1s TOOL_RESULT "Wrote file successfully."
++58.9s DELTA "done"
++58.9s TEXT "done"
++58.9s SESSION.IDLE
++58.9s DONE turn1 messages=4 tools=["write"]
++58.9s DISK hello.txt "hello from opencode v1\n"
++58.9s PROMPT turn2 "Now edit hello.txt: change the version in that line from v1 to v2, and add a second line that says second line added by the edit. Then reply with the word done."
++59.0s TEXT "Now edit hello.txt: change the version in that line from v1 to v2, and add a second line that says second line added by the edit. Then reply with the word done."
++60.1s DELTA "Read"
++60.1s DELTA " file first"
++60.1s DELTA " (already"
++60.1s DELTA " wrote"
++60.1s DELTA " it"
++60.1s DELTA ", but edit"
++60.1s DELTA " requires read)."
++60.1s DELTA " I did write"
++60.1s DELTA " it—"
++60.1s DELTA "edit"
++60.1s DELTA " tool requires Read"
++60.1s DELTA " tool at"
++60.1s DELTA " least once. Let me read"
++60.1s DELTA " it"
++60.1s DELTA "."
++60.1s TOOL read running {"filePath":"/tmp/opencode-proof-ws/hello.txt"}
++60.1s TOOL read completed {"filePath":"/tmp/opencode-proof-ws/hello.txt"}
++60.1s TOOL_RESULT "<path>/tmp/opencode-proof-ws/hello.txt</path>\n<type>file</type>\n<content>\n1: hello from opencode v1\n\n(End of file - total 1 lines)\n</content>"
++61.7s TOOL edit running {"filePath":"/tmp/opencode-proof-ws/hello.txt","oldString":"hello from opencode v1","newString":"hello from opencode v2\nsecond line added by the edit"}
++61.7s FILE.EDITED {"file":"/tmp/opencode-proof-ws/hello.txt"}
++61.7s TOOL edit running {"filePath":"/tmp/opencode-proof-ws/hello.txt","oldString":"hello from opencode v1","newString":"hello from opencode v2\nsecond line added by the edit"}
++61.7s TOOL edit completed {"filePath":"/tmp/opencode-proof-ws/hello.txt","oldString":"hello from opencode v1","newString":"hello from opencode v2\nsecond line added by the edit"}
++61.7s TOOL_RESULT "Edit applied successfully."
++62.6s DELTA "done"
++62.6s TEXT "done"
++62.6s SESSION.IDLE
++62.6s DONE turn2 messages=4 tools=["read","edit"]
++62.6s DISK hello.txt "hello from opencode v2\nsecond line added by the edit\n"
++62.7s SUMMARY {"events":175,"deltas":18,"tools":["write","read","edit"]}

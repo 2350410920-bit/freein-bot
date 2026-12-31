@@ -1,0 +1,2 @@
+hello from opencode v2
+second line added by the edit

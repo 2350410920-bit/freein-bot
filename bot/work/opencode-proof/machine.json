@@ -1,0 +1,17 @@
+{
+  "uname": "Linux ip-10-0-142-12 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux",
+  "node": "v20.20.2",
+  "npm": "10.8.2",
+  "opencode": "1.19.6",
+  "cwd": "/home/runner/work/freein-bot/freein-bot",
+  "runner": "github actions, Linux , job 52895296724",
+  "freein_models": [
+    "auto",
+    "unlimited",
+    "deepseek-v4.1-flash"
+  ],
+  "model": "freein/deepseek-v4.1-flash",
+  "base": "https://freein-ai.pages.dev/v1",
+  "key_source": "FREEIN_KEY",
+  "opencode_version": "1.19.6"
+}

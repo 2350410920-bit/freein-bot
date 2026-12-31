@@ -1,0 +1,8 @@
+diff --git a/hello.txt b/hello.txt
+index 886ccd5..28f6308 100644
+--- a/hello.txt
++++ b/hello.txt
+@@ -1 +1,2 @@
+-hello from opencode v1
++hello from opencode v2
++second line added by the edit
