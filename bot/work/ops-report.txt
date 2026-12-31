@@ -1,2 +1,4 @@
-/v1/health: status=degraded, degraded_by: storage (d1_reads_unavailable)
-/health: status=ok, model=deepseek-v4.1-flash
+freein health check
+/v1/health (status จริง): status=operational, ok=true, storage=ok, degraded_by=[] (HTTP 200)
+/health (โมเดลที่ตอบ): status=ok, model=deepseek-v4.1-flash (HTTP 200)
+checked: 2026-12-31T02:45:59Z
