@@ -3,3 +3,5 @@ Gateway health (runtime turn): status=operational, storage=ok
 /v1/health: status=operational ok=true storage=ok degraded_by=[] models=[auto:ok, unlimited:ok, deepseek-v4.1-flash:ok]
 /health: status=ok model=deepseek-v4.1-flash
 สรุป: ปกติ ไม่พบ degraded
+status=ok
+model=deepseek-v4.1-flash (models: auto, unlimited, deepseek-v4.1-flash; state ทุกตัว ok)
