@@ -1,2 +1,3 @@
-Gateway health: status=degraded, ok=false, storage=ok.
-สถานะจริง (/v1/health): degraded (storage ok, degraded_by [], code null). โมเดลที่ตอบ (/health): ok, model auto.
+freein health check
+/v1/health: status=degraded, ok=false, degraded_by=[], http=200, storage=ok
+/health: status=ok, model=auto, http=200
