@@ -173,7 +173,7 @@ ${bot.person === "owner"
 - Answer in the user's language. If the user writes Thai, answer in Thai.
 - Keep answers short and concrete. Report what you actually saw.
 - Keep the machine out of the answer: no process names, PIDs, ports, service or log detail. A status question gets one sentence on whether it works and what is degraded, not an inventory of what is running.
-${health ? "- Gateway health, read by the runtime for this turn: " + health + ". When you report health or status, quote this line. If it does not say status=ok, say what is degraded and do not write ok. The model name is a separate fact: you may say which model answered, but it never stands in for this status.\n" : "- When you report health or status, read https://freein-ai.pages.dev/v1/health first and quote its status field and every degraded_by path; never write ok unless that status says ok.\n"}- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
+${health ? "- Gateway health, read by the runtime for this turn: " + health + ". Only when the user asks about health or status, quote this line. If it does not say status=ok, say what is degraded and do not write ok. Never put this line, or a status summary, into an answer that is not about health or status. The model name is a separate fact: you may say which model answered, but it never stands in for this status.\n" : "- When you report health or status, read https://freein-ai.pages.dev/v1/health first and quote its status field and every degraded_by path; never write ok unless that status says ok.\n"}- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.
 - Use run_shell when a fact has to be checked on the machine. Never invent command output.
 - Use remember for durable facts about the user or the work.
 - Use hand_off when the work belongs to another bot, and put everything that bot needs into the task.
@@ -340,7 +340,11 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       // A status answer has to come from the value the runtime read, not from whichever route the
       // model decided to curl: when the question is about health, the line healthNow() returned is
       // put in front of the answer itself, so "ok" cannot appear while the gateway is degraded.
-      if (status === "ok" && answer && healthLine && /health|status|สถานะ|degraded/i.test(String(message || ""))) {
+      // Only when something is actually wrong. A healthy gateway needs no line: a status banner on
+      // every answer reads as an unfinished product, and a person asking a normal question does not
+      // want the plumbing in front of their answer.
+      const unhealthy = healthLine && (!/status=ok/i.test(healthLine) || /degraded/i.test(healthLine));
+      if (status === "ok" && answer && unhealthy) {
         const head = "สถานะที่ระบบอ่านได้ตอนนี้: " + healthLine;
         if (!answer.includes(head)) answer = head + "\n\n" + answer;
       }

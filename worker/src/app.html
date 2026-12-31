@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- Koah: one ad under an answer, never over the composer. Async, so every call is gated on
      window.koah existing rather than assuming it loaded first. -->
-<script async src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
+<script async id="koahsdk" src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
@@ -371,8 +371,35 @@
   // arrives after its answer has gone is dropped rather than rendered over the wrong turn.
   var koahSlot = null;
   var koahSeq = 0;
-  function mountKoah(row, answer) {
-    if (!window.koah || !window.koah.requestAd) return;
+  var koahPending = null;   // the newest answer, waiting for the SDK if it is not there yet
+  var koahTimer = null;
+  var koahTries = 0;
+  function koahReady() {
+    return !!(window.koah && typeof window.koah.requestAd === "function");
+  }
+  // The snippet is async, so on a first visit window.koah does not exist yet when the first answer
+  // lands. The old code returned here and never asked at all: an installed surface that never
+  // fires. Now the answer is queued and the SDK is waited for - its load event plus a bounded
+  // poll, 10 s at most - and only the newest answer is ever fired. If the SDK never arrives
+  // nothing happens: no error, no placeholder, no reserved height.
+  function koahWait() {
+    if (koahTimer) return;
+    koahTries = 0;
+    var kick = function () {
+      if (!koahReady()) return false;
+      if (koahTimer) { clearInterval(koahTimer); koahTimer = null; }
+      koahRender(koahPending);
+      return true;
+    };
+    var s = document.getElementById("koahsdk");
+    if (s) { s.addEventListener("load", kick); s.addEventListener("error", function () { koahPending = null; }); }
+    koahTimer = setInterval(function () {
+      if (kick()) return;
+      if (++koahTries > 40) { clearInterval(koahTimer); koahTimer = null; koahPending = null; }
+    }, 250);
+  }
+  function koahRender(p) {
+    if (!p || p.seq !== koahSeq || !koahReady() || !p.row || !p.row.isConnected) return;
     if (!koahSlot) {
       koahSlot = document.createElement("div");
       koahSlot.className = "koahslot";
@@ -380,12 +407,13 @@
     }
     if (koahSlot.parentNode) koahSlot.parentNode.removeChild(koahSlot);
     koahSlot.innerHTML = "";
-    row.appendChild(koahSlot);
-    var seq = ++koahSeq;
+    p.row.appendChild(koahSlot);
+    var seq = p.seq;
+    koahPending = null;
     try {
       window.koah.requestAd({
         target: koahSlot,
-        context: { type: "conversation", question: lastQuestion, answer: answer },
+        context: { type: "conversation", question: lastQuestion, answer: p.answer },
         slot: "bot-console-line",
         external_conversation_id: CONV_ID,
       }).then(function (r) {
@@ -396,6 +424,12 @@
         koahSlot.innerHTML = "";
       });
     } catch (e) { koahSlot.innerHTML = ""; }
+  }
+  function mountKoah(row, answer) {
+    var p = { row: row, answer: answer, seq: ++koahSeq };
+    koahPending = p;
+    if (!koahReady()) { koahWait(); return; }
+    koahRender(p);
   }
 
   function bubble(m) {
