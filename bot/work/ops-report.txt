@@ -1,3 +1,2 @@
-/v1/health: status=degraded ok=false storage=ok degraded_by=[] code=200
-/health: status=ok model=auto
-checked: 2026-12-31T13:56:03Z
+freein /v1/health: status=degraded, HTTP 200, degraded_by=[]
+freein /health: status=ok, model=auto
