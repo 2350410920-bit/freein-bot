@@ -2,6 +2,39 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myawqiar0j3",
+      "at": "2026-12-31T01:51:13.223Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/v1/health; echo; echo \"---\"; curl -s -m 20 https://freein-ai.pages.dev/health; echo",
+          "result": "{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":5,\"generated_epoch\":1798681856,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2026-12-31T01:50:56.659Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":5,\"ok\":5,\"failed\":0,\"success_rate\":100,\"capacity_refusals\":0,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 5 of 5 real requests succeeded (100%).\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2026-12-30T04:40:03.000Z\",\"last_check_at\":\"2026-12-31T01:50:03.000Z\",\"last_latency_ms\":3891,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":100,\"probes_24h\":6,\"probes_7d\":6},{\"id\":\"unlimited\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"unlimited\",\"class\":\"ok\",\"since\":\"2026-12-31T00:05:03.000Z\",\"last_check_at\":\"2026-12-31T01:50:03.000Z\",\"last_latency_ms\":2202,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":100,\"probes_24h\":6,\"probes_7d\":6},{\"id\":\"deepseek-v4.1-flash\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"deepseek-v4.1-flash\",\"class\":\"ok\",\"since\":\"2026-12-30T04:40:03.000Z\",\"last_check_at\":\"2026-12-31T01:50:03.000Z\",\"last_latency_ms\":765,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":100,\"probes_24h\":6,\"probes_7d\":6}],\"incidents\":[{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"2026-12-30T00:50:03.000Z\",\"probes\":3,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T20:40:03.000Z\",\"ended\":\"2026-12-29T21:10:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-29T20:25:03.000Z\",\"ended\":\"2026-12-29T21:40:03.000Z\",\"probes\":5,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T19:25:03.000Z\",\"ended\":\"2026-12-29T19:40:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2026-12-29T18:55:03.000Z\",\"ended\":\"2026-12-29T19:10:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-29T17:40:03.000Z\",\"ended\":\"2026-12-29T19:55:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-29T16:55:03.000Z\",\"ended\":\"2026-12-29T17:25:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"capacity\",\"started\":\"2026-12-29T\n… (ตัด 3600 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/health | head -c 400; echo; echo \"---\"; curl -s -m 20 https://freein-ai.pages.dev/v1/health | python3 -c \"import sys,json;d=json.load(sys.stdin);print(d['status'],d['storage'],d['degraded_by'],d['success_rate_1h']['success_rate'])\"",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\n---\noperational ok [] 100\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd bot/work 2>/dev/null || cd \"$HOME\"; cat >> ops-report.txt <<'EOF'\n2026-12-31T01:51Z schedule check: /v1/health status=operational storage=ok degraded_by=[] success_1h=100% (5/5); /health status=ok model=deepseek-v4.1-flash\nEOF\ntail -n 2 ops-report.txt",
+          "result": "2026-12-31T01:36:21Z status=operational storage=ok ok=true degraded_by=[] success_1h=5/5 models: auto ok, unlimited ok, deepseek-v4.1-flash ok | /health reports status=ok model=deepseek-v4.1-flash\n2026-12-31T01:51Z schedule check: /v1/health status=operational storage=ok degraded_by=[] success_1h=100% (5/5); /health status=ok model=deepseek-v4.1-flash\n",
+          "ok": true
+        }
+      ],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nstatus=operational (storage=ok), degraded_by ว่าง, ช่วง 1 ชั่วโมงผ่าน 5/5 คำขอ\n/health ตอบ status=ok โมเดลที่ตอบ: deepseek-v4.1-flash\nบันทึกลง bot/work/ops-report.txt แล้ว",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 17444
+    },
+    {
       "id": "r-myaw7kh4b78",
       "at": "2026-12-31T01:36:24.212Z",
       "bot": "ops",
@@ -820,37 +853,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 35596
-    },
-    {
-      "id": "r-myagjv5rfvz",
-      "at": "2026-12-30T18:18:07.369Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "ตอบเองเลย ไม่ต้อง hand off: ตอนนี้ /v1/health status อะไร ok หรือ degraded และ degraded เพราะอะไร",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sS https://ai-gateway-8hu.pages.dev/v1/health",
-          "result": "{\"error\":{\"message\":\"Invalid or missing API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"}}",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -sS -w \"\\nHTTP_CODE:%{http_code}\" https://ai-gateway-8hu.pages.dev/v1/health",
-          "result": "{\"error\":{\"message\":\"Invalid or missing API key.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"}}\nHTTP_CODE:401",
-          "ok": true
-        }
-      ],
-      "answer": "อ่าน https://ai-gateway-8hu.pages.dev/v1/health แล้วได้ HTTP 401 ไม่ใช่ JSON health ตามปกติ\n- status: ไม่มีฟิลด์ status (ตอบกลับมาเป็น error)\n- error.message: \"Invalid or missing API key.\"\n- error.type: authentication_error\n- error.code: invalid_api_key\n- degraded_by: ไม่มีข้อมูล (เพราะ endpoint ไม่ได้คืน health payload)\n\nสรุป: เช็คไม่ได้ว่า ok หรือ degraded เพราะ health endpoint ถูกบล็อกด้วย auth (401)",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 15370
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T01:36:24.212Z",
+  "updated_at": "2026-12-31T01:51:13.223Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -864,10 +870,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-31T01:36:24.212Z",
+      "last_run": "2026-12-31T01:51:13.223Z",
       "last_status": "ok",
-      "last_run_id": "r-myaw7kh4b78",
-      "count": 44
+      "last_run_id": "r-myawqiar0j3",
+      "count": 45
     },
     "handoff": {
       "name": "handoff",
