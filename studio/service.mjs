@@ -16,7 +16,9 @@ const SECRET = CFG.secret || process.env.STUDIO_SECRET || "";
 const GW = CFG.gw_base && CFG.gw_key ? { base: String(CFG.gw_base).replace(/\/+$/, ""), key: CFG.gw_key } : null;
 if (GW) process.env.FREEIN_API = GW.base;
 const POLL_MS = Number(CFG.poll_ms || 1000);
-const BEAT_MS = 20000;
+// A liveness signal, not a heartbeat the page shows: 60 s is enough and costs a third of the
+// Worker requests 20 s did (4,320 a day became 1,440, against a 100,000 a day free cap).
+const BEAT_MS = Number(CFG.beat_ms || 20000);
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 if (!WORKER || !SECRET) { console.error("no worker/secret in " + path.join(ROOT, "config.json")); process.exit(1); }
