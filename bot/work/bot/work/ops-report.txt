@@ -3,3 +3,4 @@ model=deepseek-v4.1-flash (models: auto, unlimited, deepseek-v4.1-flash)
 time=2026-12-31T09:37:00Z
 /v1/health: status=operational ok=true storage=ok degraded_by=[]
 /health: status=ok model=deepseek-v4.1-flash
+
