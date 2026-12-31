@@ -1,2 +1,2 @@
-Gateway health: status=operational, storage=ok.
-Model endpoint: /health status=ok, model=deepseek-v4.1-flash.
+/v1/health: status=operational, storage=ok, degraded_by=[] (HTTP 200)
+/health: status=ok, model=deepseek-v4.1-flash (HTTP 200)
