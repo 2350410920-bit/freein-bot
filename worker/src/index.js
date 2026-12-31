@@ -824,6 +824,9 @@ async function sponsorLine(env, surface, lang, capMs) {
     if (!r.ok) return fallback();
     const j = await r.json();
     const ad = j && j.ad;
+    // The unsold house line is drawn per request now, about one answer in five, so it is never
+    // cached: a cached draw would be the same line on every answer for the next fifteen minutes.
+    const sold = !!(j && !j.unsold);
     if (!ad || !ad.headline) return fallback();
     let line = (ad.label || "Sponsored") + " \u00b7 " + ad.headline;
     const link = ad.click_url || ad.link || "";
@@ -836,7 +839,9 @@ async function sponsorLine(env, surface, lang, capMs) {
     const head = String(ad.headline || "").trim().replace(/^(sponsored|sponsor)\s*[:\u00b7-]\s*/i, "");
     const out = { line, token: ad.impression_token, surface: ad.surface, min: ad.min_visible_ms || 0,
       label: ad.label || "Sponsored", headline: head, link: link || null };
-    try { await queue(env).fetch("https://q/ad", { method: "POST", body: JSON.stringify({ key: surface + "|" + lang, ad: out, at: Date.now() }) }); } catch {}
+    if (sold) {
+      try { await queue(env).fetch("https://q/ad", { method: "POST", body: JSON.stringify({ key: surface + "|" + lang, ad: out, at: Date.now() }) }); } catch {}
+    }
     return out;
   } catch { return fallback(); }
 }
