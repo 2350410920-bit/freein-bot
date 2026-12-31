@@ -1,3 +1,3 @@
-freein health check
-/v1/health: status=degraded, ok=false, degraded_by=[], http=200, storage=ok
-/health: status=ok, model=auto, http=200
+/v1/health: status=degraded ok=false storage=ok degraded_by=[] code=200
+/health: status=ok model=auto
+checked: 2026-12-31T13:56:03Z
