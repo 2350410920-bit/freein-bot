@@ -273,7 +273,14 @@ function renderLive() {
     '<span>' + (LIVE.done ? esc(((now - LIVE.started) / 1000).toFixed(0)) + "s" : esc(((now - LIVE.started) / 1000).toFixed(0)) + "s") + '</span></div>';
   const tools = LIVE.tools.map((t) => '<div class="step"><div class="tool">' + esc(t.name) + '</div><div class="arg">' + esc(t.arg) + '</div>' + (t.out ? '<pre>' + esc(t.out) + '</pre>' : '') + '</div>').join("");
   const bad = LIVE.error ? '<div class="answer err">' + esc(LIVE.error) + '</div>' : "";
-  box.innerHTML = '<section class="card"><h2>This turn, as it runs</h2>' + head + tools + (bad || ('<div class="answer">' + md(stripLead(liveText())) + '</div>')) + '</section>';
+  // Only the last thing the model said is the answer. What came before it is the model talking to
+  // itself, which reads as the bot arguing with itself if it is left in the answer; it stays one
+  // click away instead of on the page.
+  const ids = LIVE.order.slice();
+  const finalText = ids.length ? (LIVE.map[ids[ids.length - 1]] || "") : "";
+  const before = ids.slice(0, -1).map((k) => LIVE.map[k] || "").join("\n").trim();
+  const folded = before ? '<details><summary class="arg">earlier in this turn</summary><pre>' + esc(before) + '</pre></details>' : "";
+  box.innerHTML = '<section class="card"><h2>This turn, as it runs</h2>' + head + tools + folded + (bad || ('<div class="answer">' + md(stripLead(finalText)) + '</div>')) + '</section>';
 }
 
 // A quiet runner is not a dead one: on a real turn the model took 53 seconds between two events
@@ -312,6 +319,7 @@ function liveTick() {
         LIVE.last = Date.now();
         if (e.k === "status") LIVE.status = e.s || LIVE.status;
         else if (e.k === "text" || e.k === "part") {
+          if (e.r === "user") continue;   // the question, echoed back by the stream
           const k = e.id || "one";
           // A whole part is kept aside, not shown: it can be the question itself, and the deltas
           // are what the answer actually streamed as.

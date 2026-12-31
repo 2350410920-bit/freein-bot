@@ -89,6 +89,14 @@ function systemPrompt() {
     "- Plain short lines. No markdown tables, no headings, no bold: the page shows them as raw text.",
     "- Use the bash tool when a fact has to be checked on the machine. Never invent command output.",
     "- Work inside this repository. Never touch .git, never commit, never push.",
+    "Tools you have here: bash, read, write, edit, glob, grep, list. There is no hand_off tool, no",
+    "remember tool and no phone tools in this engine, so do not look for them or reason about them.",
+    "  - run_shell and write_file and read_file in your instructions mean bash, write and read.",
+    "  - To hand work to another bot, write the file bot/bots/<bot>/inbox/<epoch-ms>-from-" + bot.id + ".json",
+    "    holding {\"from\":\"" + bot.id + "\",\"to\":\"<bot>\",\"task\":\"<the whole task>\",\"at\":\"<ISO time>\",\"status\":\"pending\"}.",
+    "    The run that follows starts that bot; do not try to do its work as well.",
+    "  - To remember a fact, append one object to bot/bots/" + bot.id + "/memory.json with the same shape",
+    "    the file already uses: {\"at\":\"<ISO time>\",\"fact\":\"<the fact>\"}. Read the file first, keep the JSON valid.",
     triggerNote ? triggerNote : "",
     "What you remember:",
     bot.memory.length ? bot.memory.map((m, i) => `${i + 1}. ${m.fact}`).join("\n") : "(ยังไม่มีอะไร)",
@@ -102,6 +110,9 @@ let steps = [];
 let sessionId = "";
 let server = null;
 let toolArg = new Map();
+// Which message each part belongs to and whether it was the model or the person: the card shows
+// the model's last words as the answer, and never the question folded in with them.
+const roleOf = new Map();
 
 async function main() {
   if (!message) throw new Error("ไม่มีข้อความ");
@@ -147,9 +158,12 @@ async function main() {
   const { stream } = await client.event.subscribe({ query: { directory: root } });
   const watching = (async () => {
     for await (const ev of stream) {
-      if (ev.type === "message.part.delta") {
+      if (ev.type === "message.updated") {
+        const info = (ev.properties && ev.properties.info) || {};
+        if (info.id && info.role) roleOf.set(info.id, info.role);
+      } else if (ev.type === "message.part.delta") {
         const pr = ev.properties || {};
-        if (pr.delta) push({ k: "text", id: pr.partID || "one", d: pr.delta });
+        if (pr.delta) push({ k: "text", id: pr.partID || "one", d: pr.delta, r: roleOf.get(pr.messageID) || "?" });
       } else if (ev.type === "message.part.updated") {
         const part = (ev.properties && ev.properties.part) || {};
         if (part.type === "tool") {
@@ -164,7 +178,7 @@ async function main() {
           }
         } else if (part.type === "text" && part.text) {
           // The whole part, not a delta: only used by the page when a provider never streamed one.
-          push({ k: "part", id: part.id || "one", d: part.text, m: part.messageID });
+          push({ k: "part", id: part.id || "one", d: part.text, m: part.messageID, r: roleOf.get(part.messageID) || "?" });
         }
       } else if (ev.type === "file.edited") {
         push({ k: "file", f: ev.properties && ev.properties.file });
