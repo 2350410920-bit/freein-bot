@@ -1,2 +1,2 @@
-/v1/health: status=operational, storage=ok, degraded_by=[] (HTTP 200)
-/health: status=ok, model=deepseek-v4.1-flash (HTTP 200)
+v1/health: status=operational (ok=true, storage=ok, degraded_by=[])
+/health: status=ok, model=deepseek-v4.1-flash
