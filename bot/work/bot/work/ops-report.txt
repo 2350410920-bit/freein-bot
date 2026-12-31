@@ -1,6 +1,4 @@
-freein health check — latest run (2026-12-31T07:50Z)
-GET /v1/health: status=operational, ok=true, storage=ok, degraded_by=[]
-  models: auto=ok, unlimited=ok, deepseek-v4.1-flash=ok (100% uptime 24h/7d, 30 probes each)
-  success_rate_1h: 2/2 ok, 0 failed
-  incidents: none ongoing (all past)
-GET /health: status=ok, model=deepseek-v4.1-flash
+freein health check (ทุก 10 นาที)
+/v1/health: status=operational, storage=ok, ok=true, degraded_by=[]
+/health: status=ok, model=deepseek-v4.1-flash
+สรุป: freein ปกติ โมเดลที่ตอบคือ deepseek-v4.1-flash (สถานะ ok)
