@@ -685,6 +685,11 @@ async function botEnter(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   const code = normCode(b.code);
+  // This door no longer takes invite codes at all: the console is the operator's. The app's door
+  // (/api/app/claim) is where a code is redeemed.
+  if (code) {
+    return json({ ok: false, code: "operator_only", error: "This page is for the operator. An invite code opens the app, at /app." }, 403);
+  }
   if (!code) return json({ ok: false, error: "Type your code first." }, 400);
   let rec = null;
   try { rec = (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec; } catch {}
@@ -711,10 +716,13 @@ async function consolePage(req, env) {
   const k = new URL(req.url).searchParams.get("k") || "";
   const headers = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
   const who = await viewer(req, env);
-  if (!who.admin && !who.code) {
+  // The admin key only. An invite code used to open this page too, which handed whoever redeemed
+  // one the run machinery, every bot's memory and the approvals: not what an invite is for. Ash,
+  // 31 Dec: keep the console for debugging, let no visitor reach it.
+  if (!who.admin) {
     return new Response(lockPage(k, "Bot console", "/bot", {
-      action: "/api/codes/enter", placeholder: "invite code",
-      sub: "Type your invite code once. This device remembers it, and you see only your own."
+      action: "/api/codes/key", placeholder: "admin key",
+      sub: "This page is for the operator. Enter the admin key. An invite code opens the app, at /app."
     }), { status: 200, headers });
   }
   return new Response(PAGE, { headers });
