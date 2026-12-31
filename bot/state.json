@@ -2,6 +2,28 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myb1s9h3d88",
+      "at": "2026-12-31T04:13:18.346Z",
+      "bot": "main",
+      "trigger": "manual",
+      "message": "สร้างไฟล์ bot/work/live-check.txt ใส่ข้อความว่า production live works แล้วบอกว่าเสร็จ",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "bash",
+          "arg": "$ mkdir -p bot/work && printf 'production live works\\n' > bot/work/live-check.txt && cat bot/work/live-check.txt",
+          "result": "production live works\n",
+          "ok": true
+        }
+      ],
+      "answer": "เสร็จแล้ว สร้าง bot/work/live-check.txt ใส่ข้อความ \"production live works\" แล้ว",
+      "model": "deepseek-v4.1-flash",
+      "engine": "opencode",
+      "session": "ses_d35b390eaffe9wewzYGnPqd7JI",
+      "person": "owner",
+      "ms": 62611
+    },
+    {
       "id": "r-myb1qgy10dz",
       "at": "2026-12-31T04:10:57.937Z",
       "bot": "main",
@@ -821,24 +843,10 @@
       "model": "unlimited",
       "person": "web:tok-6xLA5HJalKFxCOrBmgRLhg",
       "ms": 2572
-    },
-    {
-      "id": "r-mya84uejuo8",
-      "at": "2026-12-30T14:22:16.307Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "queued while asleep test A",
-      "status": "ok",
-      "steps": [],
-      "answer": "The message \"queued while asleep test A\" doesn't give me anything to act on. What would you like me to do?",
-      "model": "unlimited",
-      "person": "web:tok-gp1pj2ZjL2WFfFjFVinUFQ",
-      "ms": 2056
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T04:10:57.937Z",
+  "updated_at": "2026-12-31T04:13:18.346Z",
   "routines": {
     "issue": {
       "name": "issue",
