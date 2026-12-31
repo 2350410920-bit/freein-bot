@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybpuvhfhvl",
+      "at": "2026-12-31T15:26:14.979Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nGot it. What do you need?",
+      "model": "unlimited",
+      "person": "code:2M8M9N",
+      "ms": 6624
+    },
+    {
       "id": "r-mybpt42fhi4",
       "at": "2026-12-31T15:24:51.551Z",
       "bot": "main",
@@ -742,24 +756,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 225
-    },
-    {
-      "id": "r-mya8om1cyu1",
-      "at": "2026-12-30T14:37:36.717Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "gateway test: say OK",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 189
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T15:24:51.551Z",
+  "updated_at": "2026-12-31T15:26:14.979Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -791,10 +791,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T15:24:51.551Z",
+      "last_run": "2026-12-31T15:26:14.979Z",
       "last_status": "ok",
-      "last_run_id": "r-mybpt42fhi4",
-      "count": 177
+      "last_run_id": "r-mybpuvhfhvl",
+      "count": 178
     }
   }
 }
