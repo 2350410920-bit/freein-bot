@@ -1,2 +1,3 @@
-สถานะจริง: operational (ok, degraded_by: [])
-โมเดลที่ตอบ: ok (deepseek-v4.1-flash degraded)
+/v1/health: status=operational, ok=true, degraded_by=[]
+/health: status=ok, model=auto; deepseek-v4.1-flash degraded (upstream splices own text into short answers)
+generated_at=2026-12-31T16:11:27Z
