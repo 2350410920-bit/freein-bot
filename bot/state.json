@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mybrxm0ribl",
+      "at": "2026-12-31T16:24:18.368Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "latency probe v2 1 1798734251 reply with the single word ok",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 3077
+    },
+    {
       "id": "r-mybrv5x3wzy",
       "at": "2026-12-31T16:22:26.365Z",
       "bot": "main",
@@ -691,31 +705,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 33598
-    },
-    {
-      "id": "r-myagbk1ob5a",
-      "at": "2026-12-30T18:11:30.572Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "รัน grep -c v1/health /teamspace/studios/this_studio/freein-bot/bot/agent.mjs แล้วบอกแค่ตัวเลข",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ grep -c 'v1/health' /teamspace/studios/this_studio/freein-bot/bot/agent.mjs",
-          "result": "1\n",
-          "ok": true
-        }
-      ],
-      "answer": "1",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 6224
     }
   ],
   "pending": null,
-  "updated_at": "2026-12-31T16:22:26.365Z",
+  "updated_at": "2026-12-31T16:24:18.368Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -747,10 +740,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2026-12-31T16:22:26.365Z",
+      "last_run": "2026-12-31T16:24:18.368Z",
       "last_status": "ok",
-      "last_run_id": "r-mybrv5x3wzy",
-      "count": 192
+      "last_run_id": "r-mybrxm0ribl",
+      "count": 193
     }
   }
 }
