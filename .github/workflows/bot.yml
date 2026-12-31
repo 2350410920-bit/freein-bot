@@ -55,7 +55,9 @@ jobs:
           BOT_ENGINE: ${{ github.event.client_payload.engine }}
           BOT_LIVE: ${{ github.event.client_payload.live }}
           BOT_API: https://freein-bot-api.zhypixa1.workers.dev
-          BOT_SHARED: ${{ secrets.BOT_SHARED }}
+          # Not the shared secret: a token the worker mints for this one turn. It opens nothing but
+          # this turn's stream, and it dies with the turn.
+          BOT_TOKEN: ${{ github.event.client_payload.live_token }}
           OC_MODEL: ${{ github.event.client_payload.oc_model || 'deepseek-v4.1-flash' }}
         run: node bot/run.mjs
 

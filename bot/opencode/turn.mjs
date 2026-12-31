@@ -8,7 +8,7 @@
 // It is only reached when BOT_ENGINE=opencode. bot/run.mjs keeps the old loop as the default.
 //
 // Env: FREEIN_KEY, BOT_MESSAGE, BOT_ALLOW, BOT_ID, BOT_TRIGGER_*, OC_MODEL, FREEIN_API,
-//      BOT_LIVE (id the page polls), BOT_API (worker base), BOT_SHARED (push auth).
+//      BOT_LIVE (id the page polls), BOT_API (worker base), BOT_TOKEN (this turn's push token).
 
 import { createOpencodeServer, createOpencodeClient } from "@opencode-ai/sdk";
 import { paths, readJson, writeJson, loadBot } from "../agent.mjs";
@@ -23,7 +23,9 @@ const triggerId = (process.env.BOT_TRIGGER_ID || "").trim();
 const triggerNote = (process.env.BOT_TRIGGER_NOTE || "").trim();
 const live = (process.env.BOT_LIVE || "").trim();
 const apiBase = (process.env.BOT_API || "").replace(/\/+$/, "");
-const shared = (process.env.BOT_SHARED || "").trim();
+// A token for this one turn, minted by the worker and handed over with the dispatch. It opens
+// nothing else: the worker keeps its own shared secret.
+const token = (process.env.BOT_TOKEN || "").trim();
 const model = (process.env.OC_MODEL || "deepseek-v4.1-flash").trim();
 const FREEIN = (process.env.FREEIN_API || "https://freein-ai.pages.dev/v1").replace(/\/+$/, "");
 const PORT = Number(process.env.OC_PORT || 4599);
@@ -42,20 +44,20 @@ let timer = null;
 let pushing = false;
 
 function push(ev) {
-  if (!live || !apiBase || !shared) return;
+  if (!live || !apiBase || !token) return;
   queue.push(Object.assign({ seq: ++seq, t: Date.now() - started }, ev));
   if (!timer) timer = setTimeout(flush, 600);
 }
 
 async function flush() {
   timer = null;
-  if (pushing || !queue.length || !live || !apiBase || !shared) return;
+  if (pushing || !queue.length || !live || !apiBase || !token) return;
   pushing = true;
   const batch = queue.splice(0, queue.length);
   try {
     await fetch(apiBase + "/api/live/push", {
       method: "POST",
-      headers: { authorization: "Bearer " + shared, "content-type": "application/json" },
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
       body: JSON.stringify({ id: live, events: batch }),
     });
   } catch (e) {

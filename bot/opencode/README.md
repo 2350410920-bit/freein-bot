@@ -19,7 +19,9 @@ Two scripts live here:
 3. `turn.mjs` starts `opencode serve` in the repo, creates a session, and sends the message with
    the bot's own instructions and memory as the system prompt.
 4. While it runs, every delta, tool call and tool result is batched and POSTed to
-   `/api/live/push` with `BOT_SHARED`. The console reads `/api/live?id=…&since=…` and shows it.
+   `/api/live/push` with `BOT_TOKEN`, a token the worker mints for that one turn and registers
+   against the live id. It opens nothing else, and it dies with the turn; the worker's own shared
+   secret never reaches the runner. The console reads `/api/live?id=…&since=…` and shows it.
 5. At the end the run record is written to `bot/state.json` like any other turn, and the existing
    workflow step commits it. The history, routines and memory files are unchanged.
 
@@ -38,6 +40,10 @@ Two scripts live here:
   memory but cannot add to it. The old loop still owns that.
 - **Reloads.** The live id lives in the page, not in storage: a reload during a turn loses the
   live card, and the finished run still shows up in the history.
+- **Polling cost.** The live card asks for events every 1.5 s while text is arriving, every 3 s
+  while the runner is still starting, never once the turn is done, never while the tab is in the
+  background, and stops for good after 12 minutes. A ten-second turn measured 6 requests; a real
+  turn of about 72 seconds comes to roughly 60, and the 12-minute cap bounds it at about 480.
 
 ## Two findings worth keeping
 
