@@ -665,7 +665,10 @@ function lockPage(k, head, next, o) {
     .replace("__HEAD__", head)
     .replace("__NEXT__", next)
     .replace("__ACTION__", opts.action || "/api/codes/key")
-    .replace("__PH__", opts.placeholder || "admin key")
+    // replaceAll, not replace: the placeholder appears twice in the template (the placeholder
+    // attribute and the aria-label), and a string replace only fills the first, which is why the
+    // lock page's field announced itself as "__PH__".
+    .replaceAll("__PH__", opts.placeholder || "admin key")
     .replace("__SUB__", opts.sub || "Type the admin key once. This device remembers it.");
 }
 
