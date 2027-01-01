@@ -310,6 +310,10 @@ async function codeGet(env, code) {
   try { return (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec || null; } catch { return null; }
 }
 
+// The anonymous allowance. One constant, so the number the page prints and the number the
+// server enforces cannot drift apart.
+const TRIAL_MESSAGES = 3;
+
 async function appSay(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
@@ -329,13 +333,15 @@ async function appSay(req, env) {
     const inside = !!(rec && (rec.gate || rec.uid));
     if (!inside) {
       const used = (rec && rec.n) || 0;
-      if (used >= 20) {
+      // Three, not twenty: a stranger gets a taste of the answer, not twenty runs on the only
+      // machine we have. Ash's design is try three, then sign in.
+      if (used >= TRIAL_MESSAGES) {
         return withCookie(json({ ok: false, code: "code", need_code: true, left: 0,
           error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 20 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
       }
       // No code, no key: the count goes up, the words are not kept. Nothing to recall later.
       rec = await sessPut(env, sid, { n: used + 1 }, []);
-      left = Math.max(0, 20 - ((rec && rec.n) || used + 1));
+      left = Math.max(0, TRIAL_MESSAGES - ((rec && rec.n) || used + 1));
     } else {
       await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
     }
@@ -609,7 +615,7 @@ async function appMe(req, env) {
     ok: true, inside, anon: !inside,
     code: rec && rec.gate ? rec.gate.code : null,
     email: rec && rec.uid ? rec.email : null,
-    used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, 20 - ((rec && rec.n) || 0)),
+    used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, TRIAL_MESSAGES - ((rec && rec.n) || 0)),
     // History is only ever a code's or a key's. A free trial starts every page with nothing.
     history: inside ? ((rec && rec.msgs) || []).slice(-12) : [],
   });

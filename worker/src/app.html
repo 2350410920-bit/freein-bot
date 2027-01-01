@@ -265,7 +265,7 @@
 <div class="banner" id="offline" hidden>Offline. A message you send now waits until the bot is back.</div>
 
 <div class="gate" id="gate" hidden>
-  <p id="gatetext">Your 20 free messages are used. Enter your invite code to keep going.</p>
+  <p id="gatetext">Your 3 free messages are used. Enter your invite code to keep going.</p>
   <div class="line">
     <input id="code" placeholder="Invite code" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Invite code">
     <button id="codebtn" type="button">Use code</button>
@@ -334,7 +334,7 @@
     foot.textContent = "Free because a sponsor pays for one line. No account, no email, no card.";
     if (ME && ME.left === 0) {
       g.hidden = false;
-      $("#gatetext").textContent = "Your 20 free messages are used. Enter your invite code to keep going.";
+      $("#gatetext").textContent = "Your 3 free messages are used. Enter your invite code to keep going.";
     } else { g.hidden = true; }
   }
   function refreshMe() {
