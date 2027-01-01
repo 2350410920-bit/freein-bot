@@ -1,3 +1,3 @@
-/v1/health: status=operational, ok=true, degraded_by=[] (HTTP 200)
-/health: status=ok, model=auto (HTTP 200)
-models: auto ok; unlimited slow; deepseek-v4.1-flash ok (probe) but /health marks degraded (upstream splices text into short answers)
+freein health check (scheduled)
+/v1/health: status=operational, ok=true, degraded_by=[], storage=ok; routes: 6 upstream_rejected refusals/15m, 0 capacity refusals
+/health: status=ok, model=auto; deepseek-v4.1-flash degraded (upstream splices its own text into short answers)
