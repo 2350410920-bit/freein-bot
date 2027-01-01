@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mychfclrcba",
+      "at": "2027-01-01T04:17:54.338Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 1043
+    },
+    {
       "id": "r-mycheqwe33t",
       "at": "2027-01-01T04:17:27.462Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:6RMD5X",
       "ms": 3642
-    },
-    {
-      "id": "r-mybovkfe7b1",
-      "at": "2026-12-31T14:58:44.466Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "In one short sentence, what is a rate limiter?",
-      "status": "ok",
-      "steps": [],
-      "answer": "A rate limiter caps how many requests a client can make in a given time window.",
-      "model": "unlimited",
-      "person": "code:P62FSX",
-      "ms": 3400
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:17:27.462Z",
+  "updated_at": "2027-01-01T04:17:54.338Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:17:27.462Z",
+      "last_run": "2027-01-01T04:17:54.338Z",
       "last_status": "ok",
-      "last_run_id": "r-mycheqwe33t",
-      "count": 206
+      "last_run_id": "r-mychfclrcba",
+      "count": 207
     }
   }
 }
