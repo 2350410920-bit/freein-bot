@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mychhldkj2n",
+      "at": "2027-01-01T04:19:39.159Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello.",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 1183
+    },
+    {
       "id": "r-mychh0rlwry",
       "at": "2027-01-01T04:19:12.234Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:6RMD5X",
       "ms": 7639
-    },
-    {
-      "id": "r-mybp3etkgi2",
-      "at": "2026-12-31T15:04:53.320Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "คุณทำอะไรได้บ้าง",
-      "status": "ok",
-      "steps": [],
-      "answer": "ทำได้หลายอย่าง:\n\n- รันคำสั่ง shell / จัดการไฟล์ใน bot/work\n- จำข้อมูลที่ durable ไว้ให้คุณ (remember)\n- ใช้ cloud Android phone (เริ่ม phone, ดูหน้าจอ, แตะ, พิมพ์, screenshot) — เสียนาทีจากแผน 60 นาที/เดือน ใช้เฉพาะเมื่อถูกขอ\n- ส่งงานให้ bot อื่น (hand_off)\n- ตอบคำถามทั่วไป\n\nGateway health: status=operational, storage=ok\n\nคุณอยากให้ทำอะไรครับ?",
-      "model": "unlimited",
-      "person": "code:6RMD5X",
-      "ms": 6272
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:19:12.234Z",
+  "updated_at": "2027-01-01T04:19:39.159Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:19:12.234Z",
+      "last_run": "2027-01-01T04:19:39.159Z",
       "last_status": "ok",
-      "last_run_id": "r-mychh0rlwry",
-      "count": 210
+      "last_run_id": "r-mychhldkj2n",
+      "count": 211
     }
   }
 }
