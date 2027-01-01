@@ -1,2 +1,2 @@
-v1/health: operational (ok=true, degraded_by=[])
-health: ok, model=auto; deepseek-v4.1-flash degraded (upstream splices text into short answers)
+/v1/health: degraded — degraded_by model:unlimited (probe_failed)
+/health: ok (model auto; deepseek-v4.1-flash degraded note)
