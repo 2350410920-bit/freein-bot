@@ -681,11 +681,25 @@ async function appClaim(req, env) {
   // itself is idempotent (the install id is a hash of the code), so a re-claim spends nothing.
   const held = await sessGet(env, sid);
   const heldCode = held && held.gate && held.gate.type === "invite" ? held.gate.code : null;
+  let tok = null;
   if (heldCode !== code) {
     const r = await (await queue(env).fetch("https://q/code-use", {
       method: "POST", body: JSON.stringify({ code, who: (req.headers.get("cf-connecting-ip") || "") }),
     })).json();
-    if (!r.ok) {
+    if (r.ok) {
+      tok = await inviteToken(env, code);
+      // The credential is stored against the code so a second claim can return it rather than a
+      // refusal: a lost response must not cost a person their only invite.
+      if (tok && tok.token) {
+        try { await queue(env).fetch("https://q/code-token", { method: "POST", body: JSON.stringify({ code, token: tok.token }) }); } catch {}
+      }
+    } else if (r.why === "used" && r.rec && r.rec.token && Date.now() - Number(r.rec.token_at || 0) < 15 * 60 * 1000) {
+      // The same code, within fifteen minutes of the claim that spent it: the credential it
+      // issued, returned again. After the window the code is spent for good, so it cannot be
+      // handed to a second person.
+      tok = { token: r.rec.token, expires_in: 3600 };
+    }
+    if (!tok) {
       const why = r.why === "unknown" && looksLikeAdminKey(b.code)
         ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
         : r.why === "unknown" ? "That code is not one of ours."
@@ -699,8 +713,9 @@ async function appClaim(req, env) {
     }
   }
   // The claim issues the credential: a session token the API's gate already accepts, so the
-  // client stores the token and never sends the code again.
-  const tok = await inviteToken(env, code);
+  // client stores the token and never sends the code again. A session that already holds this
+  // code re-claims it here without touching the code store at all.
+  if (!tok) tok = await inviteToken(env, code);
   const rec = await sessPut(env, sid, {
     gate: { type: "invite", code, at: new Date().toISOString() },
     token: tok.token || undefined,
@@ -1317,10 +1332,24 @@ export class Queue {
       const rec = (await this.state.storage.get(k)) || null;
       if (!rec) return json({ ok: false, why: "unknown" });
       if (rec.revoked) return json({ ok: false, why: "revoked" });
-      if ((rec.used || 0) >= (rec.max || 1)) return json({ ok: false, why: "used" });
+      if ((rec.used || 0) >= (rec.max || 1)) {
+        // A spent code still reports the credential it issued, so the claim can hand it back to
+        // someone whose first response was lost instead of refusing them with nothing.
+        return json({ ok: false, why: "used", rec: { token: rec.token || null, token_at: rec.token_at || null } });
+      }
       rec.used = (rec.used || 0) + 1; rec.last_at = Date.now(); rec.last_who = b.who || null;
       await this.state.storage.put(k, rec);
       return json({ ok: true, rec });
+    }
+    if (url.pathname === "/code-token" && req.method === "POST") {
+      const b = await req.json();
+      const k = "code:" + b.code;
+      const rec = (await this.state.storage.get(k)) || null;
+      if (!rec) return json({ ok: false });
+      rec.token = b.token;
+      rec.token_at = Date.now();
+      await this.state.storage.put(k, rec);
+      return json({ ok: true });
     }
     if (url.pathname === "/codes") {
       const all = await this.state.storage.list({ prefix: "code:" });
