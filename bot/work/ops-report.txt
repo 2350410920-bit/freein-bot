@@ -1,5 +1,2 @@
-v1/health: status=operational ok=true degraded_by=[]
-/health: status=ok
-model: auto (deepseek-v4.1-flash degraded)=== 2027-01-01T20:01:39Z
-/v1/health -> status: operational, ok: true, degraded_by: []
-/health -> status: ok, model: auto, degraded: deepseek-v4.1-flash
+/v1/health: operational (ok=true, degraded_by=none)
+/health: ok, model=auto
