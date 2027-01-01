@@ -808,7 +808,11 @@ async function appClaim(req, env) {
       // lost response and has no way to prove it is them until Google sign-in exists. One code
       // still admits one identity: whoever holds it gets that same install, never a second one.
       // Once a code is bound to a verified Google subject, this narrows to that subject only.
-      tok = { token: r.rec.token, expires_in: 3600 };
+      // Re-minted rather than handed back as it was stored: the mint is a hash of the code, so
+      // this spends no use and gives the returning device a token with the full life instead of
+      // the one that was about to expire.
+      const again = await inviteToken(env, code);
+      tok = again && again.token ? again : { token: r.rec.token, expires_in: null };
     }
     if (!tok) {
       const why = r.why === "unknown" && looksLikeAdminKey(b.code)
