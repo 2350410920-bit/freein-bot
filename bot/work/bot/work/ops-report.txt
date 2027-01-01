@@ -1,6 +1,2 @@
-freein health check (both endpoints, read live)
-
-/v1/health -> status: operational, ok: true, degraded_by: [], models: auto ok (uptime24h 97.9, latency 794ms)
-/health -> status: ok, model: auto, degraded models: unlimited, deepseek-v4.1-flash (degraded: upstream splices its own text into short answers)
-
-Note: /v1/health status vocabulary is "operational" not ok/degraded/down; interpreted as healthy. /health is the model-status endpoint and reports 2 degraded models.
+/v1/health -> status: operational, ok: true, degraded_by: []
+/health -> status: ok, model: auto, degraded: deepseek-v4.1-flash
