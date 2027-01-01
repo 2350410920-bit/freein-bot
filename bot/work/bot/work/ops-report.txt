@@ -1,3 +1,4 @@
 freein health check 2027-01-01T16:31:58Z
 /v1/health: status=operational ok=True storage=ok degraded_by=[]
 /health (model): status=ok model=auto degraded=deepseek-v4.1-flash
+[2027-01-01T17:31:31Z] /v1/health status=operational ok=true degraded_by=[] | /health status=ok model=auto (deepseek-v4.1-flash degraded: upstream splice)
