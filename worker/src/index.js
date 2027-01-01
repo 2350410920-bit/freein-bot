@@ -929,7 +929,22 @@ async function appClaim(req, env) {
   if (idToken) {
     const v = await verifyIdToken(env, idToken);
     if (v.error) {
-      return json({ ok: false, code: "google", error: "Google sign-in could not be verified (" + v.error + ")." }, 401);
+      // The person sees what went wrong in words, and the app gets the same thing as a token it can
+      // branch on. A sign-in that fails silently is a person who thinks the app is broken.
+      const why = {
+        not_configured: "Google sign-in is not switched on for this build yet. Nothing is wrong with your account.",
+        malformed: "That sign-in did not arrive complete. Try again.",
+        alg: "That sign-in was signed in a way we do not accept.",
+        unknown_key: "Google's signing key for that sign-in is not one we know yet. Try again in a moment.",
+        keys_unreachable: "We could not reach Google to check the sign-in. Try again in a moment.",
+        bad_signature: "That sign-in could not be confirmed as coming from Google.",
+        issuer: "That sign-in did not come from Google.",
+        audience: "That sign-in was made for a different app. This build of freein is out of date.",
+        expired: "That sign-in expired before it reached us. Try again.",
+        email_unverified: "Google has not verified the email address on that account.",
+        no_subject: "That Google account did not identify itself.",
+      }[v.error] || "That sign-in could not be confirmed.";
+      return json({ ok: false, code: "google", reason: v.error, error: why }, 401);
     }
     acct = { sub: v.sub, email: v.email, name: v.name };
   }
