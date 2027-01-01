@@ -1,12 +1,3 @@
-=== freein health 2027-01-01T21:31:18Z ===
--- /v1/health (status source)
-status: operational
-ok: True
-degraded_by: []
-models: [('auto', 'ok')]
-ongoing_incidents: ['deepseek-v4.1-flash-1214:error', 'gpt-6-luna:error']
-
--- /health (model answer)
-status: ok
-model: auto
-[('deepseek-v4.1-flash', True, "degraded; the upstream splices its own text into this model's short answers")]
+2027-01-01T21:46Z freein health check
+/v1/health: status=operational ok=true storage=ok degraded_by=[] (impression_buffer error: D1_ERROR too many SQL variables at offset 432; buffered 24, flushed 3)
+/health: status=ok model=auto; deepseek-v4.1-flash degraded=true (upstream splices its own text into short answers)
