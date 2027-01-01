@@ -618,10 +618,38 @@ async function appSession(req, env) {
 async function appDelete(req, env) {
   const sid = await readSid(req, env);
   const rec = sid ? await sessGet(env, sid) : null;
-  if (!rec) return json({ ok: false, error: "there is nothing signed in here to delete" }, 401);
-  const sub = rec.uid ? String(rec.uid) : "";
-  const code = rec.gate && rec.gate.code ? String(rec.gate.code) : "";
-  const tok = sub ? await accountToken(env, sub) : code ? await inviteToken(env, code) : null;
+  const bearer = ((/^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "") || [, ""])[1] || "").trim();
+  // The app holds the credential the claim handed it, which is a freein session token and not one
+  // of this worker's own sessions. It is checked at the API, which is the only place that can say
+  // whether it is real, and the scope it deletes is the one the token itself carries.
+  const apiToken = !rec && /^fi_s_[A-Za-z0-9_.-]+$/.test(bearer) ? bearer : "";
+  let sub = rec && rec.uid ? String(rec.uid) : "";
+  let code = rec && rec.gate && rec.gate.code ? String(rec.gate.code) : "";
+  let tok = null;
+  if (apiToken) {
+    try {
+      const meUrl = "https://freein-api/v1/me";
+      const meInit = { headers: { authorization: "Bearer " + apiToken } };
+      const me = env.FREEIN ? await env.FREEIN.fetch(meUrl, meInit) : await fetch(API_BASE + "/me", meInit);
+      const j = await me.json();
+      if (!me.ok || !j || j.object !== "me") return json({ ok: false, error: "that credential was not accepted" }, 401);
+      const install = String(j.unit || "").replace(/^install:/, "");
+      tok = { token: apiToken };
+      if (install) {
+        try {
+          const r = await queue(env).fetch("https://q/acct-by-install?install=" + encodeURIComponent(install));
+          const k = await r.json();
+          if (k && k.sub) sub = String(k.sub);
+        } catch {}
+      }
+    } catch {
+      return json({ ok: false, error: "the credential could not be checked, so nothing was deleted" }, 502);
+    }
+  } else if (!rec) {
+    return json({ ok: false, error: "there is nothing signed in here to delete" }, 401);
+  } else {
+    tok = sub ? await accountToken(env, sub) : code ? await inviteToken(env, code) : null;
+  }
   let counts = { messages: 0, facts: 0, fact_history: 0 };
   let receipt = null;
   let failure = "";
@@ -656,10 +684,12 @@ async function appDelete(req, env) {
         failure = "the sign-in record could not be removed";
       }
     }
-    try { await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(sid), { method: "DELETE" }); } catch {}
+    if (sid) {
+      try { await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(sid), { method: "DELETE" }); } catch {}
+    }
   }
   if (failure) return json({ ok: false, error: failure, deleted: counts, receipt }, 502);
-  return withCookie(json({ ok: true, deleted: counts, receipt, account }), sidCookie("", 0));
+  return withCookie(json({ ok: true, deleted: counts, receipt, account }), sid ? sidCookie("", 0) : "");
 }
 
 async function appMe(req, env) {
@@ -708,11 +738,16 @@ async function inviteToken(env, code) {
 async function accountToken(env, sub) {
   return mintSession(env, "freein-acct|" + String(sub));
 }
+// The install id a credential is minted from. Deterministic, so the same account always maps to
+// the same install, which is what lets a delete find the account from the token the app holds.
+async function installFor(env, label) {
+  const seed = label + "|" + String(env.AUTH_SECRET || env.BOT_SHARED || "freein");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
 async function mintSession(env, label) {
   try {
-    const seed = label + "|" + String(env.AUTH_SECRET || env.BOT_SHARED || "freein");
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
-    const install = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    const install = await installFor(env, label);
     // Through the service binding: a worker fetching a sibling worker on workers.dev is refused
     // with error 1042, which is what made the first version of this silently return no token.
     // A claim's credential must outlive the app's use of it. The API's default is an hour, and a
@@ -1539,9 +1574,21 @@ export class Queue {
         // presenting it is refused before it gets this far.
         const rec = Object.assign({}, cur, b, { sub, updated_at: Date.now() });
         await this.state.storage.put(k, rec);
+        // The account's install id is a hash of its subject, and the app only ever holds the
+        // credential minted from it. This is the one way back from that credential to the account,
+        // so a delete can find the record to remove without the person signing in again.
+        try {
+          const install = await installFor(this.env, "freein-acct|" + sub);
+          await this.state.storage.put("accti:" + install, sub);
+        } catch {}
         return json({ ok: true, acct: rec });
       }
       return json({ ok: true, acct: (await this.state.storage.get(k)) || null });
+    }
+    if (url.pathname === "/acct-by-install") {
+      const install = url.searchParams.get("install") || "";
+      const sub = install ? (await this.state.storage.get("accti:" + install)) || "" : "";
+      return json({ ok: true, sub });
     }
     if (url.pathname === "/code-token" && req.method === "POST") {
       const b = await req.json();
