@@ -1,4 +1,11 @@
-2027-01-01 21:46:04
-Health: operational (status: ok)
-Model: ok (model: auto)
-Note: dsh ตอบสำเร็จทั้ง 2 endpoint
+2027-01-01 22:05:13 UTC - freein health check
+
+/v1/health: ok
+  storage: ok
+  models: auto ok (97.9% 24h uptime)
+  note: no real requests in last hour, capacity shared
+
+/health: ok
+  service: freein
+  model: auto
+  models: auto (default), unlimited, deepseek-v4.1-flash (degraded)
