@@ -1,5 +1,2 @@
-freein health check 2027-01-01T05:31:58
-/v1/health: status='operational' ok=True degraded_by=[]
-  models: auto=ok, unlimited=ok, deepseek-v4.1-flash=ok
-/health: status='ok' model='auto'
-  degraded models: deepseek-v4.1-flash (degraded=true, degraded; the upstream splices its own text into this model's short answers)
+v1/health: status=ok (degraded_by=none)
+health: status=ok, model=auto (deepseek-v4.1-flash degraded: upstream splices its own text)
