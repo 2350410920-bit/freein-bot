@@ -1,1 +1,2 @@
-freein status: /v1/health operational (degraded_by: []); /health ok model=auto; deepseek-v4.1-flash degraded (upstream splices text into short answers)
+/v1/health status=operational degraded_by=[]
+/health status=ok model=auto
