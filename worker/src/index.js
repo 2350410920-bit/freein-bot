@@ -612,8 +612,22 @@ async function appSession(req, env) {
 
 async function appMe(req, env) {
   const sid = await readSid(req, env);
-  const rec = sid ? await sessGet(env, sid) : null;
+  let rec = sid ? await sessGet(env, sid) : null;
   const inside = !!(rec && (rec.gate || rec.uid));
+  // The credential the claim issued, re-minted when it is close to expiring: it used to be handed
+  // back unchanged even after it had died, so a client asking again got a token that could not
+  // work and had no way to know. The mint is a hash of the code, so this spends no use.
+  if (rec && rec.gate && rec.gate.type === "invite" && rec.gate.code) {
+    const life = (Number(rec.token_expires_in) || 3600) * 1000;
+    const left = rec.token_at ? rec.token_at + life - Date.now() : 0;
+    // At most one mint attempt a minute per session: if the API is refusing, a page that asks
+    // again on every poll must not turn into a retry loop against it.
+    if ((!rec.token || left < 5 * 60 * 1000) && Date.now() - Number(rec.mint_try_at || 0) > 60 * 1000) {
+      rec = (await sessPut(env, sid, { mint_try_at: Date.now() })) || rec;
+      const t = await inviteToken(env, rec.gate.code);
+      if (t.token) rec = (await sessPut(env, sid, { token: t.token, token_expires_in: t.expires_in, token_at: Date.now() })) || rec;
+    }
+  }
   return json({
     ok: true, inside, anon: !inside,
     code: rec && rec.gate ? rec.gate.code : null,
@@ -660,20 +674,29 @@ async function appClaim(req, env) {
   if (!code) return json({ ok: false, code: "empty", error: "Enter the code first." }, 400);
   let sid = await readSid(req, env), ck = null;
   if (!sid) { const n = await newSid(env); sid = n.id; ck = n.cookie; }
-  const r = await (await queue(env).fetch("https://q/code-use", {
-    method: "POST", body: JSON.stringify({ code, who: (req.headers.get("cf-connecting-ip") || "") }),
-  })).json();
-  if (!r.ok) {
-    const why = r.why === "unknown" && looksLikeAdminKey(b.code)
-      ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
-      : r.why === "unknown" ? "That code is not one of ours."
-      : r.why === "revoked" ? "That code was switched off."
-      : r.why === "used" ? "That code has been used already."
-      : "That code did not work.";
-    // A failed claim issues nothing. It used to answer 403 and still set a session cookie, which
-    // handed a session to a caller whose code was wrong and made "was this person let in?" a
-    // question you could not answer from the response.
-    return json({ ok: false, code: r.why || "bad", error: why }, 403);
+  // A session that already holds this code is re-claiming, not claiming. The token a claim issues
+  // lives an hour and the contract the clients implement is "re-claim once with the stored code
+  // and retry" - but the claim spent the code's one use before minting, so that retry came back
+  // "used already" and a single-use invite became a credential that died after an hour. The mint
+  // itself is idempotent (the install id is a hash of the code), so a re-claim spends nothing.
+  const held = await sessGet(env, sid);
+  const heldCode = held && held.gate && held.gate.type === "invite" ? held.gate.code : null;
+  if (heldCode !== code) {
+    const r = await (await queue(env).fetch("https://q/code-use", {
+      method: "POST", body: JSON.stringify({ code, who: (req.headers.get("cf-connecting-ip") || "") }),
+    })).json();
+    if (!r.ok) {
+      const why = r.why === "unknown" && looksLikeAdminKey(b.code)
+        ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+        : r.why === "unknown" ? "That code is not one of ours."
+        : r.why === "revoked" ? "That code was switched off."
+        : r.why === "used" ? "That code has been used already."
+        : "That code did not work.";
+      // A failed claim issues nothing. It used to answer 403 and still set a session cookie, which
+      // handed a session to a caller whose code was wrong and made "was this person let in?" a
+      // question you could not answer from the response.
+      return json({ ok: false, code: r.why || "bad", error: why }, 403);
+    }
   }
   // The claim issues the credential: a session token the API's gate already accepts, so the
   // client stores the token and never sends the code again.
@@ -682,6 +705,7 @@ async function appClaim(req, env) {
     gate: { type: "invite", code, at: new Date().toISOString() },
     token: tok.token || undefined,
     token_expires_in: tok.expires_in || undefined,
+    token_at: tok.token ? Date.now() : undefined,
   });
   return withCookie(
     json({
