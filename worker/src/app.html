@@ -284,7 +284,8 @@
 <div class="pick" id="pick" hidden>
   <label for="model">Model</label>
   <select id="model" aria-label="Model">
-    <option value="unlimited" selected>unlimited (no quota)</option>
+    <option value="auto" selected>auto (pick a free model)</option>
+    <option value="freein-coder">freein-coder</option>
   </select>
   <span class="locknote" id="locknote">A key unlocks the other models.</span>
 </div>
@@ -754,7 +755,9 @@
     // The models behind a key are not in this page. An ungated page that lists them tells a
     // visitor what the gate is for before they are through it; the list arrives from
     // /api/app/key, which returns it only after it has checked the key.
-    var LABELS = { unlimited: "unlimited (no quota)", auto: "auto (pick a free model)" };
+    // Only the ids the API serves. `unlimited` and `deepseek-v4.1-flash` are retired, and a
+    // picker that offers one is a button that returns 429 every time it is pressed.
+    var LABELS = { auto: "auto (pick a free model)", "freein-coder": "freein-coder" };
     function addModels(models) {
       if (!models || !models.length) return;
       models.forEach(function (id) {
@@ -768,7 +771,7 @@
       sel.value = PICK;
     }
     window.__addModels = addModels;
-    // No key: unlimited is the only one that will be served.
+    // No key: every served model is available to a trial and to a key alike.
     function lock() {
       var hasKey = !!KEY;
       Array.prototype.forEach.call(sel.querySelectorAll("[data-keyonly]"), function (o) {
