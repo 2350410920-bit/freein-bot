@@ -1,2 +1,3 @@
-v1/health: status=operational ok=true degraded_by=[] (open_incidents=5, impression_buffer error: D1_ERROR too many SQL variables)
-/health: status=ok model=auto; model deepseek-v4.1-flash degraded (upstream splices text into short answers)
+/v1/health: operational (ok=true, degraded_by=[])
+/health: ok (model=auto)
+note: impression_buffer D1_ERROR last_error but degraded_by empty
