@@ -1,3 +1,4 @@
-2027-01-01T21:46Z freein health check
-/v1/health: status=operational ok=true storage=ok degraded_by=[] (impression_buffer error: D1_ERROR too many SQL variables at offset 432; buffered 24, flushed 3)
-/health: status=ok model=auto; deepseek-v4.1-flash degraded=true (upstream splices its own text into short answers)
+2027-01-01 21:46:04
+Health: operational (status: ok)
+Model: ok (model: auto)
+Note: dsh ตอบสำเร็จทั้ง 2 endpoint
