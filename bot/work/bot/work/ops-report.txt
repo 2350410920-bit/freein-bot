@@ -3,3 +3,6 @@ v1/health: status=operational ok=true degraded_by=[] HTTP 200
 /health: status=ok model=auto; deepseek-v4.1-flash degraded (upstream splices its own text into short answers)
 models: auto ok, unlimited ok, deepseek-v4.1-flash ok (probe) but degraded in model endpoint
 HTTP 200 both
+freein health check 2027-01-01T10:21:14Z
+/v1/health status=operational ok=true degraded_by=[]
+/health status=ok degraded_models=["deepseek-v4.1-flash"]
