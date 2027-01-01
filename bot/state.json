@@ -2,17 +2,18 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-myceg6glu56",
-      "at": "2027-01-01T02:54:39.962Z",
+      "id": "r-mycei943nbm",
+      "at": "2027-01-01T02:56:12.198Z",
       "bot": "main",
-      "trigger": "manual",
-      "message": "console audit: reply with the single word ack and nothing else",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "สวัสดี",
       "status": "ok",
       "steps": [],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=degraded, ok=false, storage=ok; degraded by: traffic (success_rate_low)\n\nack",
+      "answer": "สวัสดีครับ มีอะไรให้ช่วยไหมครับ",
       "model": "auto",
-      "person": "owner",
-      "ms": 6822
+      "person": "code:UU2SVP",
+      "ms": 2307
     },
     {
       "id": "r-mycefcln544",
@@ -648,7 +649,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T02:54:40.281Z",
+  "updated_at": "2027-01-01T02:56:12.199Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -680,10 +681,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T02:53:55.546Z",
+      "last_run": "2027-01-01T02:56:12.198Z",
       "last_status": "ok",
-      "last_run_id": "r-mycefcln544",
-      "count": 198
+      "last_run_id": "r-mycei943nbm",
+      "count": 199
     }
   }
 }
