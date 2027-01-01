@@ -366,7 +366,7 @@ async function appSay(req, env) {
     : codeOn ? (codeOn === OWNER_CODE(env) ? "owner" : "code:" + codeOn)
     : ("web:" + (convKey || "unknown"));
   const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: chatId, who: "app", person,
-    model: MODELS_OK.includes(want) ? want : "unlimited", at: new Date().toISOString() };
+    model: MODELS_OK.includes(want) ? want : "auto", at: new Date().toISOString() };
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
   // answered when it wakes instead of being handed to GitHub, which never answered one.

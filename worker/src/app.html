@@ -306,7 +306,10 @@
   var seen = localStorage.getItem("bot-seen") || "";
   var photoSeen = null;
   var waiting = false;
-  var PICK = localStorage.getItem("freein-model") || "unlimited";
+  // The default model, and it is auto: auto picks a pool that is answering, while unlimited is one
+  // shared pool that refuses for capacity in bursts (three probe refusals in a row on 1 Jan 2027).
+  // A default that points at the pool most likely to be out is a broken default, not a preference.
+  var PICK = localStorage.getItem("freein-model") || "auto";
   var waitNote = "";
   var $ = function (s) { return document.querySelector(s); };
   var scroll = $("#scroll"), thread = $("#thread"), empty = $("#empty"), dot = $("#dot"), sttext = $("#statetext");
@@ -771,7 +774,7 @@
       Array.prototype.forEach.call(sel.querySelectorAll("[data-keyonly]"), function (o) {
         o.disabled = !hasKey;
       });
-      if (!hasKey && PICK !== "unlimited") { PICK = "unlimited"; try { localStorage.setItem("freein-model", PICK); } catch (e) {} }
+      if (!hasKey && PICK !== "auto") { PICK = "auto"; try { localStorage.setItem("freein-model", PICK); } catch (e) {} }
       sel.value = PICK;
       var n = $("#locknote");
       if (n) n.hidden = hasKey;
