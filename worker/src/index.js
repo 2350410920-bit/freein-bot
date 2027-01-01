@@ -663,7 +663,12 @@ async function mintSession(env, label) {
     const install = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
     // Through the service binding: a worker fetching a sibling worker on workers.dev is refused
     // with error 1042, which is what made the first version of this silently return no token.
-    const init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ install }) };
+    // A claim's credential must outlive the app's use of it. The API's default is an hour, and a
+    // token that dies in an hour signs a signed-in person out mid-conversation: their next send is
+    // refused with session_expired, the app re-claims, and the code it already spent says it is
+    // used. Ask for the API's longest life instead (30 days), bounded by the install row that
+    // revoking the account or the code still turns off.
+    const init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ install, ttl: 2592000 }) };
     const r = env.FREEIN ? await env.FREEIN.fetch("https://freein-api/v1/session", init) : await fetch(API_BASE + "/session", init);
     const j = await r.json();
     if (j && j.token) return { token: j.token, expires_in: Number(j.expires_in) || null };
