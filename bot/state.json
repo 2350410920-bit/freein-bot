@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mychglj25wn",
+      "at": "2027-01-01T04:18:53.700Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "ok",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 2182
+    },
+    {
       "id": "r-mychfywjmru",
       "at": "2027-01-01T04:18:23.737Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:6RMD5X",
       "ms": 11900
-    },
-    {
-      "id": "r-mybp1bvceuq",
-      "at": "2026-12-31T15:03:12.358Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Explain DNS in one sentence.",
-      "status": "ok",
-      "steps": [],
-      "answer": "DNS is the system that translates human-readable domain names like example.com into the numeric IP addresses computers use to find each other.",
-      "model": "unlimited",
-      "person": "code:P62FSX",
-      "ms": 2446
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:18:23.737Z",
+  "updated_at": "2027-01-01T04:18:53.700Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:18:23.737Z",
+      "last_run": "2027-01-01T04:18:53.700Z",
       "last_status": "ok",
-      "last_run_id": "r-mychfywjmru",
-      "count": 208
+      "last_run_id": "r-mychglj25wn",
+      "count": 209
     }
   }
 }
