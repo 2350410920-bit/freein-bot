@@ -1,2 +1,3 @@
-/v1/health: degraded — degraded_by model:unlimited (probe_failed)
-/health: ok (model auto; deepseek-v4.1-flash degraded note)
+/v1/health: degraded (degraded_by: model:unlimited, probe_failed)
+/health: ok (model: auto)
+summary: overall degraded due to unlimited model probe failure; auto model ok
