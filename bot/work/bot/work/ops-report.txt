@@ -1,2 +1,1 @@
-/v1/health -> status: operational, ok: true, degraded_by: []
-/health -> status: ok, model: auto, degraded: deepseek-v4.1-flash
+/v1/health status=operational (ok=true, degraded_by=[]) ; /health status=ok (model=auto)
