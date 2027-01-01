@@ -1,3 +1,5 @@
-freein health check 2027-01-01T03:01:19Z
-/v1/health: status=degraded ok=false storage=ok degraded_by=[path=traffic code=success_rate_low detail='4 of 10 real requests succeeded in the last hour (40%)']
-/health (model): status=ok model=auto ok; deepseek-v4.1-flash degraded (upstream splices its own text into short answers)
+freein health check 2027-01-01T05:31:58
+/v1/health: status='operational' ok=True degraded_by=[]
+  models: auto=ok, unlimited=ok, deepseek-v4.1-flash=ok
+/health: status='ok' model='auto'
+  degraded models: deepseek-v4.1-flash (degraded=true, degraded; the upstream splices its own text into this model's short answers)
