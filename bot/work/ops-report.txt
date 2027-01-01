@@ -1,2 +1,2 @@
-/v1/health: degraded (degraded_by: traffic/success_rate_low)
-/health: ok
+/v1/health: status=operational, ok=true, degraded_by=[]; models: auto ok, unlimited failing (capacity), deepseek-v4.1-flash ok
+/health: status=ok, model=auto; deepseek-v4.1-flash degraded (upstream splices text into short answers)
