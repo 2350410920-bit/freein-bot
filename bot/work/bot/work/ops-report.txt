@@ -1,4 +1,3 @@
-time: 2027-01-01T00:06:23Z
-v1/health: {"status":"operational","ok":true,"storage":"ok","state_age_seconds":327,"generated_epoch":1798761657,"uptime_source":"kv","uptime_since":"2026-12-31T00:35:03.000Z","uptime_note":"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed","generated_at":"2027-01-01T00:00:58.305
-
-health: {"service":"freein","status":"ok","model":"auto","models":[{"id":"auto","label":"auto","default":true},{"id":"unlimited","label":"unlimited","default":false},{"id":"deepseek-v4.1-flash","label":"DeepSeek V4.1 Flash","default":false,"degraded":true,"note":"degraded; the upstream splices its own text 
+freein health check 2027-01-01T02:16:33Z
+/v1/health: status=operational ok=true HTTP 200 degraded_by=[]
+/health: status=ok model=auto (deepseek-v4.1-flash degraded; unlimited failing capacity)
