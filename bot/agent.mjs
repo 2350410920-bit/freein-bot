@@ -350,13 +350,12 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       if (answer && !askedStatus && answer.includes(HEALTH_PREFIX)) {
         answer = answer.split("\n").filter((l) => !l.trim().startsWith(HEALTH_PREFIX)).join("\n").trim();
       }
-      // Two ways this gate was wrong. The healthy value is "operational", which /status=ok/ never
-      // matched, so a healthy gateway read as unhealthy. And any line naming a degraded route
-      // counted, including a pool that is not even offered, which is how the banner came back on
-      // every ordinary answer. The gateway's own status is the thing to trust: it only says
-      // "degraded" when something it actually serves is failing.
-      const unhealthy = healthLine && (!/status=(ok|operational)\b/i.test(healthLine) || /status=(degraded|down)\b/i.test(healthLine));
-      if (status === "ok" && answer && healthLine && (askedStatus || unhealthy)) {
+      // The banner is for a status question and nothing else. It used to ride on an "unhealthy"
+      // check as well, and that check put the line in front of ordinary answers twice in one day
+      // for two different reasons: a pool we do not offer was failing, then live traffic dipped.
+      // A banner that appears whenever some figure looks bad is a banner on every answer, which is
+      // the thing Ash asked to stop. The status is still read and still shown when he asks for it.
+      if (status === "ok" && answer && healthLine && askedStatus) {
         const head = HEALTH_PREFIX + ": " + healthLine;
         if (!answer.includes(head)) answer = head + "\n\n" + answer;
       }
