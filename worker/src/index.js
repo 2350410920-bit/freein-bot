@@ -103,7 +103,7 @@ async function dispatch(env, eventType, payload) {
   return res.status;
 }
 
-async function say(req, env) {
+async function say(req, env, who) {
   let body = {};
   try { body = await req.json(); } catch {}
   const text = String(body.text || "").slice(0, 800).trim();
@@ -116,7 +116,10 @@ async function say(req, env) {
   if (await limited(env, "g", 8)) return json({ ok: false, error: "มีงานเข้าคิวอยู่ รอสักครู่" }, 429);
   if (await limited(env, "ip:" + ip, 20)) return json({ ok: false, error: "ช้าไปนิด รอ 20 วินาที" }, 429);
 
-  const payload = { text, key, allow: body.allow ? "1" : "0" };
+  // "Allow commands" is off unless an authenticated operator asked for it. The form ships with the
+  // box ticked, so the default has to live here: a client that sends allow=true without the admin
+  // key gets a run with commands off, not a run with the machine's shell open.
+  const payload = { text, key, allow: who && who.admin && body.allow ? "1" : "0" };
   if (body.model) payload.model = String(body.model).slice(0, 40);
   if (approve) payload.approve = approve;
 
@@ -1284,9 +1287,11 @@ export default {
       return new Response(r.body, { status: r.status, headers: { "content-type": "application/json" } });
     }
     if (url.pathname === "/api/say" && req.method === "POST") {
-      const who = await viewer(req, env);
-      if (!who.admin && !who.code) return json({ ok: false }, 404);
-      return say(req, env);
+      // Starting a run on the machine is the operator's alone. A code session used to pass this
+      // door, which made an invite code enough to drive the Studio: the console page was behind
+      // the admin key, but the endpoint behind the page was not.
+      if (!(await adminOk(req, env))) return json({ ok: false }, 404);
+      return say(req, env, { admin: true });
     }
     if (url.pathname === "/telegram/webhook" && req.method === "POST") return telegram(req, env);
     if (url.pathname === "/api/tg-reply" && req.method === "POST") {
