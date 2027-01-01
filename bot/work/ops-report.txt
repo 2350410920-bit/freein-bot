@@ -1,2 +1,4 @@
-v1/health: status=operational, ok=true, degraded_by=[]
-/health: status=ok, model=auto; models: auto ok, unlimited ok, deepseek-v4.1-flash degraded (upstream splices text into short answers)
+v1/health=operational (ok=true, degraded_by=[])
+/health=ok
+model: auto ok; deepseek-v4.1-flash degraded (upstream splices text into short answers)
+checked 2027-01-01T13:00:58Z
