@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mychlgpu9hu",
+      "at": "2027-01-01T04:22:39.708Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 1146
+    },
+    {
       "id": "r-mychkw60e4u",
       "at": "2027-01-01T04:22:13.349Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:FME6WF",
       "ms": 5586
-    },
-    {
-      "id": "r-mybpfr7xitf",
-      "at": "2026-12-31T15:14:35.160Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "h",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hi. What can I help you with?",
-      "model": "unlimited",
-      "person": "code:6RMD5X",
-      "ms": 12171
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:22:13.349Z",
+  "updated_at": "2027-01-01T04:22:39.708Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:22:13.349Z",
+      "last_run": "2027-01-01T04:22:39.708Z",
       "last_status": "ok",
-      "last_run_id": "r-mychkw60e4u",
-      "count": 214
+      "last_run_id": "r-mychlgpu9hu",
+      "count": 215
     }
   }
 }
