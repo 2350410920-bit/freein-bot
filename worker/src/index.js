@@ -679,6 +679,27 @@ async function appDelete(req, env) {
   } else {
     failure = "there was no credential to delete the conversation with";
   }
+  // The thread may have been carried in from a device that claimed with a code, and that copy
+  // still exists under the code's own scope. Deleting only the account scope would leave a copy
+  // behind and make "everything gone" a lie, so each carried source is deleted too.
+  if (!failure && sub) {
+    try {
+      const acct = (await (await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub))).json()).acct || {};
+      for (const c of Array.isArray(acct.carried) ? acct.carried : []) {
+        if (!c || !c.code) continue;
+        const t = await inviteToken(env, c.code);
+        if (!t || !t.token) continue;
+        const init = { method: "POST", headers: { authorization: "Bearer " + t.token, "content-type": "application/json" }, body: "{}" };
+        const r = env.FREEIN ? await env.FREEIN.fetch("https://freein-api/v1/memory/delete", init) : await fetch(API_BASE + "/memory/delete", init);
+        const j = await r.json();
+        if (j && j.object === "deleted") {
+          counts.messages += j.msg_rows || 0;
+          counts.facts += j.fact_rows || 0;
+          counts.fact_history += j.hist_rows || 0;
+        }
+      }
+    } catch {}
+  }
   // Only once the conversation is gone does the account record go: a failed delete must not leave
   // a person with no account and their history still there.
   let account = "none";
@@ -713,7 +734,7 @@ async function apiCall(env, path, init) {
 // install and an account writes under the account's, so without this the chat would look empty at
 // the exact moment someone signs in - the failure Ash would call "history หาย". Copied once per
 // source install, originals left where they are, and a failure here never blocks the sign-in.
-async function carryThread(env, fromToken, toToken, sub) {
+async function carryThread(env, fromToken, toToken, sub, code) {
   const me = await (await apiCall(env, "/v1/me", { headers: { authorization: "Bearer " + fromToken } })).json();
   const srcInstall = String((me && me.unit) || "").replace(/^install:/, "");
   if (!srcInstall) return 0;
@@ -735,9 +756,12 @@ async function carryThread(env, fromToken, toToken, sub) {
   }
   // The mark that makes a second bind a no-op. Kept on the account record, which is the only
   // thing both devices share.
+  // The source scope is recorded with the code that made it, because the only way back into that
+  // scope is the credential minted from the code - and a delete has to be able to reach it too.
+  const carried = Array.isArray(held.carried) ? held.carried.filter((c) => c && c.install !== srcInstall) : [];
   await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub), {
     method: "POST",
-    body: JSON.stringify({ migrated_from: [...done, srcInstall].slice(-8) }),
+    body: JSON.stringify({ migrated_from: [...done, srcInstall].slice(-8), carried: [...carried, { install: srcInstall, code }].slice(-8) }),
   });
   return n;
 }
@@ -984,7 +1008,7 @@ async function appClaim(req, env) {
     try {
       const srcToken = code ? (await inviteToken(env, code)).token : (held && held.token) || "";
       if (srcToken && tok && tok.token) {
-        const carried = await carryThread(env, srcToken, tok.token, acct.sub);
+        const carried = await carryThread(env, srcToken, tok.token, acct.sub, code);
         if (carried) console.log("freein bot: carried " + carried + " messages into the account");
       }
     } catch (e) {
