@@ -797,10 +797,12 @@ async function appClaim(req, env) {
       if (tok && tok.token) {
         try { await queue(env).fetch("https://q/code-token", { method: "POST", body: JSON.stringify({ code, token: tok.token }) }); } catch {}
       }
-    } else if (r.why === "used" && r.rec && r.rec.token && Date.now() - Number(r.rec.token_at || 0) < 15 * 60 * 1000) {
-      // The same code, within fifteen minutes of the claim that spent it: the credential it
-      // issued, returned again. After the window the code is spent for good, so it cannot be
-      // handed to a second person.
+    } else if (r.why === "used" && r.rec && r.rec.token) {
+      // A code that is bound hands back the credential it issued, with no window. Refusing it
+      // later only breaks the person whose code it is - the app re-claims after an update or a
+      // lost response and has no way to prove it is them until Google sign-in exists. One code
+      // still admits one identity: whoever holds it gets that same install, never a second one.
+      // Once a code is bound to a verified Google subject, this narrows to that subject only.
       tok = { token: r.rec.token, expires_in: 3600 };
     }
     if (!tok) {
