@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mycf0wfd489",
+      "at": "2027-01-01T03:10:43.220Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "◌้",
+      "status": "ok",
+      "steps": [],
+      "answer": "ไม่แน่ใจว่าคุณหมายถึงอะไร ขอให้บอกอีกครั้งได้ไหมครับ/คะ",
+      "model": "auto",
+      "person": "owner",
+      "ms": 3307
+    },
+    {
       "id": "r-mycezqt9koa",
       "at": "2027-01-01T03:10:32.624Z",
       "bot": "main",
@@ -642,37 +656,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 2468
-    },
-    {
-      "id": "r-myaxukcrofy",
-      "at": "2026-12-31T02:22:11.975Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "uname -a, and tell me what this machine is",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ uname -a",
-          "result": "Linux cs-01mb4qzgqsz9qj4gkx8m7zvqng 6.8.0-1071-gcp #79-Ubuntu SMP Wed Sep 30 13:21:49 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cat /etc/os-release; echo ---; hostnamectl 2>/dev/null | head -20",
-          "result": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n---\n Static hostname: cs-01mb4qzgqsz9qj4gkx8m7zvqng\n       Icon name: computer-container\n         Chassis: container ☐\n      Machine ID: 2e900d9bd9585662ec087dca6b2bd274\n         Boot ID: 7cdd9990c5084f63bef83125b22c9953\n  Virtualization: docker\nOperating System: Ubuntu 24.04.5 LTS\n          Kernel: Linux 6.8.0-1071-gcp\n    Architecture: x86-64\n",
-          "ok": true
-        }
-      ],
-      "answer": "uname -a:\n\nLinux cs-01mb4qzgqsz9qj4gkx8m7zvqng 6.8.0-1071-gcp #79-Ubuntu SMP Wed Sep 30 13:21:49 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n\nWhat it is: an Ubuntu 24.04.5 LTS container (Docker containerized, kernel 6.8.0-1071 from Google Cloud), running on x86-64 with the hostname cs-01mb4qzgqsz9qj4gkx8m7zvqng.",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 7292
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T03:10:32.624Z",
+  "updated_at": "2027-01-01T03:10:43.220Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -704,10 +691,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T03:10:32.624Z",
+      "last_run": "2027-01-01T03:10:43.220Z",
       "last_status": "ok",
-      "last_run_id": "r-mycezqt9koa",
-      "count": 201
+      "last_run_id": "r-mycf0wfd489",
+      "count": 202
     }
   }
 }
