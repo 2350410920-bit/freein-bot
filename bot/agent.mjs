@@ -310,10 +310,18 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       state.pending = null;
     }
   } else if (!message) { status = "error"; answer = "ไม่มีข้อความ"; }
-  else if (!key) { status = "error"; answer = "ไม่มี key ของ freein"; }
   else {
-    const health = (healthLine = await healthNow(key));
-    messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra) }, { role: "user", content: message }];
+    // No key is a valid configuration now: the runner mints its own session token at the gate.
+    // Mint it before the turn starts, so a machine that cannot get a credential fails with a
+    // sentence a person can read, instead of a 401 halfway through an answer.
+    if (!key) {
+      const t = await runnerToken();
+      if (!t) { status = "error"; answer = "freein did not issue a session for this machine; the API did not answer POST /v1/session."; }
+    }
+    if (status === "ok") {
+      const health = (healthLine = await healthNow(key));
+      messages = [{ role: "system", content: systemPrompt(bot, trigger && trigger.extra) }, { role: "user", content: message }];
+    }
   }
 
   outer:
