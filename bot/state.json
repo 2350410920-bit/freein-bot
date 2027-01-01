@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myciymsytpl",
+      "at": "2027-01-01T05:01:19.837Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "error",
+      "steps": [],
+      "answer": "ตอนนี้โมเดลไม่ว่างทั้งหมด อีกสักครู่ค่อยลองใหม่",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 27243
+    },
+    {
       "id": "r-mycifcgofey",
       "at": "2027-01-01T04:46:11.002Z",
       "bot": "ops",
@@ -628,31 +642,10 @@
       "model": "unlimited",
       "person": "code:P62FSX",
       "ms": 8775
-    },
-    {
-      "id": "r-mybqemnyqtd",
-      "at": "2026-12-31T15:41:54.916Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "what is the status",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null; echo \"---\"; df -h / 2>/dev/null | tail -1; echo \"---\"; uptime",
-          "result": "---\noverlay         369G   49G  301G  14% /\n---\n 15:41:49 up  1:13,  0 user,  load average: 2.43, 5.32, 6.71\n",
-          "ok": true
-        }
-      ],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nEverything looks fine — machine is up, disk at 14% used, load has settled down. Your workspace under bot/work is currently empty, so nothing has been saved there yet. Nothing degraded.",
-      "model": "unlimited",
-      "person": "code:P62FSX",
-      "ms": 24870
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:46:11.424Z",
+  "updated_at": "2027-01-01T05:01:20.220Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -666,10 +659,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2027-01-01T04:46:11.002Z",
+      "last_run": "2027-01-01T05:01:19.837Z",
       "last_status": "error",
-      "last_run_id": "r-mycifcgofey",
-      "count": 6
+      "last_run_id": "r-myciymsytpl",
+      "count": 7
     },
     "handoff": {
       "name": "handoff",
