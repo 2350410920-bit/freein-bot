@@ -1,2 +1,2 @@
-v1/health: status=ok (degraded_by=none)
-health: status=ok, model=auto (deepseek-v4.1-flash degraded: upstream splices its own text)
+v1/health: status=operational ok=true degraded_by=[]
+/health: status=ok model=auto degraded_models=[deepseek-v4.1-flash]
