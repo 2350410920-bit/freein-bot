@@ -1,2 +1,2 @@
-v1/health: degraded (degraded_by: traffic / success_rate_low)
-/health: ok, model auto
+/v1/health: degraded (degraded_by: traffic/success_rate_low)
+/health: ok
