@@ -610,6 +610,58 @@ async function appSession(req, env) {
   return res;
 }
 
+// One action, everything gone (Ash, 1 Jan 2027). The conversation first, through the API's own
+// delete, which removes the messages, the answers, the search index built from them and the facts
+// written down, and leaves a receipt of counts and a hash. Then the sign-in record, which holds the
+// only copy of the email address and the Google subject. Then the session itself, so the device
+// that asked is signed out rather than left holding a key to nothing.
+async function appDelete(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  if (!rec) return json({ ok: false, error: "there is nothing signed in here to delete" }, 401);
+  const sub = rec.uid ? String(rec.uid) : "";
+  const code = rec.gate && rec.gate.code ? String(rec.gate.code) : "";
+  const tok = sub ? await accountToken(env, sub) : code ? await inviteToken(env, code) : null;
+  let counts = { messages: 0, facts: 0, fact_history: 0 };
+  let receipt = null;
+  let failure = "";
+  if (tok && tok.token) {
+    try {
+      const url = "https://freein-api/v1/memory/delete";
+      const init = { method: "POST", headers: { authorization: "Bearer " + tok.token, "content-type": "application/json" }, body: "{}" };
+      const r = env.FREEIN ? await env.FREEIN.fetch(url, init) : await fetch(API_BASE + "/memory/delete", init);
+      const j = await r.json();
+      if (j && j.object === "deleted") {
+        counts = { messages: j.msg_rows || 0, facts: j.fact_rows || 0, fact_history: j.hist_rows || 0 };
+        receipt = j.sub_hash || null;
+      } else {
+        failure = "the conversation could not be deleted: " + (r.status || "");
+      }
+    } catch (e) {
+      failure = "the conversation could not be deleted: " + String((e && e.message) || e).slice(0, 120);
+    }
+  } else {
+    failure = "there was no credential to delete the conversation with";
+  }
+  // Only once the conversation is gone does the account record go: a failed delete must not leave
+  // a person with no account and their history still there.
+  let account = "none";
+  if (!failure) {
+    if (sub) {
+      try {
+        await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub), { method: "DELETE" });
+        account = "removed";
+      } catch {
+        account = "kept";
+        failure = "the sign-in record could not be removed";
+      }
+    }
+    try { await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(sid), { method: "DELETE" }); } catch {}
+  }
+  if (failure) return json({ ok: false, error: failure, deleted: counts, receipt }, 502);
+  return withCookie(json({ ok: true, deleted: counts, receipt, account }), sidCookie("", 0));
+}
+
 async function appMe(req, env) {
   const sid = await readSid(req, env);
   let rec = sid ? await sessGet(env, sid) : null;
@@ -1411,6 +1463,10 @@ export class Queue {
     }
     if (url.pathname === "/sess") {
       const sid = url.searchParams.get("sid");
+      if (req.method === "DELETE") {
+        await this.state.storage.delete("sess:" + sid);
+        return json({ ok: true, deleted: true });
+      }
       if (req.method === "POST") {
         const b = await req.json();
         const k = "sess:" + b.sid;
@@ -1469,6 +1525,13 @@ export class Queue {
       const sub = url.searchParams.get("sub") || "";
       if (!sub) return json({ ok: false });
       const k = "acct:" + sub;
+      // Deleting the account means deleting this record, which is the only place the email
+      // address and the Google subject are held. Nothing here is kept to prove it happened: the
+      // API's receipt, which holds a hash and three counts, is the proof.
+      if (req.method === "DELETE") {
+        await this.state.storage.delete(k);
+        return json({ ok: true, deleted: true });
+      }
       if (req.method === "POST") {
         const b = await req.json();
         const cur = (await this.state.storage.get(k)) || { created_at: Date.now() };
@@ -1753,6 +1816,7 @@ export default {
     if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
+    if (url.pathname === "/api/app/delete" && req.method === "POST") return appDelete(req, env);
     if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);
     if (url.pathname === "/api/app/hello") return appHello(req, env);
     if (url.pathname === "/api/app/hello/set" && req.method === "POST") {
