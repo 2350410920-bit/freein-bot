@@ -2,6 +2,39 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mycdlp3byz5",
+      "at": "2027-01-01T02:31:18.150Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s https://freein-ai.pages.dev/v1/health; echo; echo \"---\"; curl -s https://freein-ai.pages.dev/health; echo",
+          "result": "{\"status\":\"degraded\",\"ok\":false,\"storage\":\"ok\",\"state_age_seconds\":10,\"generated_epoch\":1798770651,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-01T02:30:51.726Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"per_address_per_window\":3,\"window_seconds\":600,\"per_address_per_day\":10,\"on_refusal\":\"429 mint_rate_limited with retry-after\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":10,\"ok\":8,\"failed\":2,\"success_rate\":80,\"capacity_refusals\":0,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 8 of 10 real requests succeeded (80%).\",\"degraded_by\":[{\"path\":\"traffic\",\"code\":\"success_rate_low\",\"detail\":\"8 of 10 real requests succeeded in the last hour (80%)\"}],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T00:20:03.000Z\",\"last_check_at\":\"2027-01-01T02:20:03.000Z\",\"last_latency_ms\":906,\"probe_interval_minutes\":15,\"uptime_24h\":99,\"uptime_7d\":99,\"probes_24h\":98,\"probes_7d\":104},{\"id\":\"unlimited\",\"state\":\"failing\",\"state_source\":\"probe\",\"probed_gateway_model\":\"unlimited\",\"class\":\"capacity\",\"since\":\"2027-01-01T00:50:03.000Z\",\"last_check_at\":\"2027-01-01T02:20:03.000Z\",\"last_latency_ms\":1861,\"probe_interval_minutes\":15,\"uptime_24h\":92.9,\"uptime_7d\":93.3,\"probes_24h\":98,\"probes_7d\":104},{\"id\":\"deepseek-v4.1-flash\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"deepseek-v4.1-flash\",\"class\":\"ok\",\"since\":\"2026-12-30T04:40:03.000Z\",\"last_check_at\":\"2027-01-01T02:20:03.000Z\",\"last_latency_ms\":545,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":100,\"probes_24h\":98,\"probes_7d\":104}],\"incidents\":[{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":null,\"probes\":7,\"ongoing\":true},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"2026-12-30T00:50:03.000Z\",\"probes\":3,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T20:40:03.000Z\",\"ended\":\"2026-12-29T21:10:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-29T20:25:03.000Z\",\"ended\":\"2026-12-29T21:40:03.000Z\",\"probes\":5,\"ongoing\"\n… (ตัด 4032 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s https://freein-ai.pages.dev/health; echo",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"auto\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":true},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":false,\"degraded\":true,\"note\":\"degraded; the upstream splices its own text into this model's short answers\"}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n",
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arg": "ops-report.txt",
+          "result": "เขียน ops-report.txt (85 ตัวอักษร)",
+          "ok": true
+        }
+      ],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=degraded, ok=false, storage=ok; degraded by: traffic (success_rate_low)\n\nv1/health: degraded (traffic, success_rate_low)\n/health: ok, model auto (deepseek-v4.1-flash degraded)",
+      "model": "auto",
+      "person": "owner",
+      "ms": 27199
+    },
+    {
       "id": "r-mycd2ed1h0x",
       "at": "2027-01-01T02:16:40.558Z",
       "bot": "ops",
@@ -669,37 +702,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 10168
-    },
-    {
-      "id": "r-myau69ncpju",
-      "at": "2026-12-31T00:39:23.153Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "สถานะระบบตอนนี้เป็นยังไง",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && git log --oneline -5 2>/dev/null; echo ---; tail -20 service.log 2>/dev/null",
-          "result": "---\n2026-12-30T13:41:37.012Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T13:43:24.430Z update app-1798638203703 from app : ping: are you awake?\n2026-12-30T13:43:40.678Z run r-mya6qwpqbrg ok 16248ms\n2026-12-30T13:43:40.939Z reply {} 16509ms total\n2026-12-30T13:46:38.977Z update app-1798638398291 from app : one word: ok\n2026-12-30T13:46:53.995Z run r-mya6v2tn2y6 ok 15018ms\n2026-12-30T13:46:54.331Z reply {} 15354ms total\n2026-12-30T14:05:25.631Z phone key loaded from worker\n2026-12-30T14:05:25.793Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T14:05:30.243Z update app-1798639529499 from app : reply with exactly: back online\n2026-12-30T14:05:35.766Z run r-mya7jbtcnkb ok 5523ms\n2026-12-30T14:05:36.165Z reply {} 5922ms total\n2026-12-30T18:09:39.682Z phone key loaded from worker\n2026-12-30T18:09:39.810Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 1000 ms\n2026-12-30T18:10:12.731Z update app-1798654211909 from app : รัน grep -c v1/health bot/agent.mjs แล้วบอกแค่ตัวเลข\n2026-12-30T18:10:24.492Z run r-myaga0um6g1 ok 11761ms\n2026-12-30T18:10:24.898Z reply {} 12167ms total\n2026-12-31T00:34:23.205Z phone key loaded from worker\n2026-12-31T00:34:23.547Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 5000 ms\n2026-12-31T00:39:12.208Z update app-1798677551608 from app : สถานะระบบตอนนี้เป็นยังไง\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/freein-bot && ls -la; echo ---; ps aux | grep -i service.mjs | grep -v grep; echo ---; curl -s -m 10 https://freein-ai.pages.dev/health; echo; echo ---; tail -3 service.log",
-          "result": "total 128\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 31 00:34 .\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 31 00:35 ..\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 31 00:34 bot\n-rwxr--r-- 1 nli421013 nli421013   345 Dec 31 00:32 config.json\n-rwxr--r-- 1 nli421013 nli421013   168 Dec 30 13:35 config.json.bak\n-rwxr--r-- 1 nli421013 nli421013   325 Dec 30 19:47 config.json.bak1\n-rwxr--r-- 1 nli421013 nli421013   325 Dec 31 00:32 config.json.bak2\n-rwxr--r-- 1 nli421013 nli421013   306 Dec 30 14:41 config.json.bak5\n-rwxr--r-- 1 nli421013 nli421013  4030 Dec 30 05:15 loadtest.mjs\n-rwxr--r-- 1 nli421013 nli421013 25318 Dec 31 00:39 service.log\n-rwxr--r-- 1 nli421013 nli421013  5337 Dec 31 00:31 service.mjs\n-rwxr--r-- 1 nli421013 nli421013  4608 Dec 30 13:39 service.mjs.bak\n-rwxr--r-- 1 nli421013 nli421013  4638 Dec 31 00:31 service.mjs.bak1\n-rwxr--r-- 1 nli421013 nli421013  4608 Dec 30 14:07 service.mjs.bak2\n-rwxr--r-- 1 nli421013 nli421013  4608 Dec 30 14:26 service.mjs.bak3\n-rwxr--r-- 1 nli421013 nli421013  4638 Dec 30 14:36 service.mjs.bak4\ndrwxr-xr-x 1 nli421013 nli421013  4096 Dec 31 00:34 studio\n---\nnli4210+    7675  0.3  0.3 11811780 60824 ?      Ssl  00:32   0:01 /teamspace/studios/this_studio/.nvm/versions/node/v22.23.5/bin/node service.mjs\nnli4210+   19763  0.3  0.3 11810672 59104 pts/3  Sl+  00:34   0:00 node /teamspace/studios/this_studio/freein-bot/service.mjs\n---\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n---\n2026-12-31T00:34:23.205Z phone key loaded from worker\n2026-12-31T00:34:23.547Z freein bot service up on /teamspace/studios/this_studio/freein-bot polling https://freein-bot-api.zhypixa1.workers.dev every 5000 ms\n2026-12-31T00:39:12.208Z update app-1798677551608 from app : สถานะระบบตอนนี้เป็นยังไง\n",
-          "ok": true
-        }
-      ],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nสถานะตอนนี้ (ผ่านการเช็คเองบนเครื่อง):\n\n- service.mjs กำลังรันอยู่ 2 ตัว (PID 7675 และ 19763) กำลัง poll worker ทุก 5 วินาที ไม่มี error ใน log ล่าสุด\n- freein health endpoint: status=ok, model=deepseek-v4.1-flash (quoting: status=operational, storage=ok — ส่วนนี้เป็นค่าที่ runtime แจกมาให้ ไม่ใช่ผลเช็คของฉัน)\n- log ล่าสุดมีคิวข้อความของคุณคือ \"สถานะระบบตอนนี้เป็นยังไง\" (18:10) ยังไม่มี run ที่ตอบกลับในช่วงนั้น\n\nถ้าอยากให้ ops ดู health/จำนวนการใช้งานรายละเอียด บอกได้เลย",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 10937
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T02:16:40.842Z",
+  "updated_at": "2027-01-01T02:31:18.520Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -713,10 +719,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2027-01-01T02:16:40.558Z",
+      "last_run": "2027-01-01T02:31:18.150Z",
       "last_status": "ok",
-      "last_run_id": "r-mycd2ed1h0x",
-      "count": 6
+      "last_run_id": "r-mycdlp3byz5",
+      "count": 7
     },
     "handoff": {
       "name": "handoff",

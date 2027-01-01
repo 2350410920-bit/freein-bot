@@ -1,4 +1,2 @@
-/v1/health: operational (ok=true, degraded_by=[])
-/health: ok
-model: auto (deepseek-v4.1-flash degraded: upstream splices its own text into short answers)
-checked: 2027-01-01T02:00 UTC
+v1/health: degraded (degraded_by: traffic / success_rate_low)
+/health: ok, model auto
