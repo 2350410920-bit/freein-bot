@@ -636,17 +636,18 @@ async function inviteToken(env, code) {
     const seed = "freein-invite|" + String(code).toUpperCase() + "|" + String(env.AUTH_SECRET || env.BOT_SHARED || "freein");
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
     const install = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
-    const r = await fetch(API_BASE + "/session", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ install }),
-    });
+    // Through the service binding: a worker fetching a sibling worker on workers.dev is refused
+    // with error 1042, which is what made the first version of this silently return no token.
+    const init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ install }) };
+    const r = env.FREEIN ? await env.FREEIN.fetch("https://freein-api/v1/session", init) : await fetch(API_BASE + "/session", init);
     const j = await r.json();
     if (j && j.token) return { token: j.token, expires_in: Number(j.expires_in) || null };
+    return { token: "", expires_in: null, error: "session " + r.status + " " + JSON.stringify(j).slice(0, 160) };
   } catch (e) {
-    try { console.error("freein bot: could not mint an invite session: " + String((e && e.message) || e).slice(0, 160)); } catch {}
+    const msg = String((e && e.message) || e).slice(0, 200);
+    try { console.error("freein bot: could not mint an invite session: " + msg); } catch {}
+    return { token: "", expires_in: null, error: msg };
   }
-  return { token: "", expires_in: null };
 }
 
 async function appClaim(req, env) {
@@ -690,6 +691,8 @@ async function appClaim(req, env) {
       // and if it is ever rejected, re-claim once with the stored code and retry.
       token: tok.token,
       token_expires_in: tok.expires_in,
+      // Temporary, until the mint is proven: the reason, in the response, so it does not need a tail.
+      token_error: tok.error || null,
     }),
     ck
   );
@@ -915,11 +918,15 @@ async function adStat(env, k) {
 async function sponsorImpression(env, ad) {
   if (!ad || !ad.token) return;
   try {
-    await fetch("https://freein-api.zhypixa1.workers.dev/v1/ad/impression", {
+    // Through the binding, like the ad read: a sibling worker on workers.dev refuses a plain
+    // fetch with error 1042, so this impression was being thrown away silently.
+    const url = "https://freein-api.zhypixa1.workers.dev/v1/ad/impression";
+    const init = {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ token: ad.token, surface: ad.surface, fit: "text", visible_ms: ad.min }),
-    });
+    };
+    await (env.FREEIN ? env.FREEIN.fetch(url, init) : fetch(url, init));
   } catch {}
 }
 
