@@ -1,1 +1,1 @@
-/v1/health status=operational (ok=true, degraded_by=[]) ; /health status=ok (model=auto)
+/v1/health status=operational ok=true degraded_by=[] storage=ok state_age=33s ; /health status=ok model=auto degraded_model=deepseek-v4.1-flash note="upstream splices its own text into this model's short answers"; ongoing probe errors: deepseek-v4.1-flash-1214, gpt-6-luna
