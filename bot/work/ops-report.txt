@@ -1,2 +1,5 @@
-/v1/health status=operational degraded_by=[]
+2027-01-01T16:46Z
+/v1/health status=operational ok=true degraded_by=[] storage=ok
 /health status=ok model=auto
+degraded model: deepseek-v4.1-flash (upstream splices text into short answers)
+note: impression_buffer backed up (24 buffered, 49 tries, D1_ERROR too many SQL variables) - not counted as degraded by the endpoint
