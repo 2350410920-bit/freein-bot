@@ -856,8 +856,42 @@ async function studioBeat(req, env) {
   // The Durable Object is the one place a write is readable everywhere at once; KV lags up to a
   // minute across colos, and that minute is exactly how long a slept Studio looked alive.
   try { await queue(env).fetch("https://q/beat", { method: "POST", body: JSON.stringify({ at: now }) }); } catch {}
-  await env.BOTKV.put("studio_beat", String(now), { expirationTtl: 600 });
+  // No KV write here any more: the beat lives in the Durable Object, which is readable everywhere
+  // at once and costs nothing against the 1,000 KV writes a day the account was running out of.
   return json({ ok: true });
+}
+
+// The answer cache, in Cloudflare's Cache API rather than KV: a cache write costs nothing against
+// the 1,000 KV writes a day this account was running out of. The Durable Object still holds the
+// authoritative copy - this is only the second read for a page whose poll lands on an instance
+// that is not the one that wrote it. The KV read stays for an entry written before the move.
+const APP_LAST_ORIGIN = "https://freein-bot-api.zhypixa1.workers.dev/_app_last/";
+async function appLastPut(conv, item) {
+  try {
+    await caches.default.put(
+      new Request(APP_LAST_ORIGIN + encodeURIComponent(conv)),
+      new Response(JSON.stringify(item), {
+        headers: { "content-type": "application/json", "cache-control": "max-age=604800" },
+      })
+    );
+  } catch {}
+}
+async function appLastGet(env, conv) {
+  try {
+    const r = await caches.default.match(new Request(APP_LAST_ORIGIN + encodeURIComponent(conv)));
+    if (r) return await r.json();
+  } catch {}
+  try { return JSON.parse((await env.BOTKV.get("app_last:" + conv)) || "null"); } catch { return null; }
+}
+
+// The cron's own record, read from the Durable Object. The KV read stays for a value written
+// before the move, so nothing reads as "the cron never ran" on the deploy boundary.
+async function lastCron(env) {
+  try {
+    const j = await (await queue(env).fetch("https://q/cron")).json();
+    if (j && j.last_cron) return JSON.stringify(j.last_cron);
+  } catch {}
+  try { return await env.BOTKV.get("last_cron"); } catch { return null; }
 }
 
 async function studioAlive(env) {
@@ -1002,7 +1036,7 @@ async function studioReply(req, env) {
       await anonPut(env, convKey.slice(4), item);
     } else {
       await queue(env).fetch("https://q/last?k=" + encodeURIComponent(convKey), { method: "POST", body: JSON.stringify(item) });
-      await env.BOTKV.put("app_last:" + convKey, JSON.stringify(item), { expirationTtl: 60 * 60 * 24 * 7 });
+      await appLastPut(convKey, item);
     }
     await sponsorImpression(env, ad);
     return json({ ok: true, app: true, ad: !!ad });
@@ -1178,6 +1212,14 @@ export class Queue {
       if (c && age < 6 * 3600 * 1000) return json({ ok: true, ad: Object.assign({}, c.ad, { stale: true }) });
       return json({ ok: true, ad: null });
     }
+    if (url.pathname === "/cron") {
+      if (req.method === "POST") {
+        const b = await req.json();
+        await this.state.storage.put("last_cron", b);
+        return json({ ok: true });
+      }
+      return json({ ok: true, last_cron: (await this.state.storage.get("last_cron")) || null });
+    }
     if (url.pathname === "/beat") {
       if (req.method === "POST") {
         const b = await req.json();
@@ -1331,7 +1373,9 @@ export default {
           }
         }
       } catch {}
-      await env.BOTKV.put("last_cron", JSON.stringify({ at: new Date().toISOString(), status, err, drained }));
+      // In the Durable Object, not KV: 288 writes a day of the 1,000 the free plan allows, for a
+      // value one reader asks for. The DO is the same store the rest of the bot's state uses.
+      try { await queue(env).fetch("https://q/cron", { method: "POST", body: JSON.stringify({ at: new Date().toISOString(), status, err, drained }) }); } catch {}
     })());
   },
   async fetch(req, env) {
@@ -1412,7 +1456,7 @@ export default {
       try { lastReply = JSON.parse((await env.BOTKV.get("tg_last_reply")) || "null"); } catch {}
       return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [], last_reply: lastReply });
     }
-    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await env.BOTKV.get("last_cron"), studio_alive: await studioAlive(env) });
+    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await lastCron(env), studio_alive: await studioAlive(env) });
     // The page now lives on the public host. Old links keep working: a browser is sent there,
     // while the Pages Function's own fetch (marked with the proxy header) still gets the HTML so
     // the two hosts cannot bounce a request between them.
@@ -1504,7 +1548,7 @@ export default {
       try { ad = (await (await queue(env).fetch("https://q/adstat")).json()).stats || null; } catch {}
       return json({
         ok: true,
-        last_cron: await env.BOTKV.get("last_cron"),
+        last_cron: await lastCron(env),
         studio_alive: await studioAlive(env),
         ad,
       });
@@ -1526,7 +1570,7 @@ export default {
       }
       let last = null;
       try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
-      if (!last) { try { last = JSON.parse((await env.BOTKV.get("app_last:" + conv)) || "null"); } catch {} }
+      if (!last) last = await appLastGet(env, conv);
       let photo_at = null;
       try { photo_at = (await (await queue(env).fetch("https://q/photo-meta?k=" + encodeURIComponent(conv))).json()).at || null; } catch {}
       return json({ ok: true, alive: await studioAlive(env), last, photo_at });
