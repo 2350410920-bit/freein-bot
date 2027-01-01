@@ -633,7 +633,10 @@ async function appClaim(req, env) {
       : r.why === "revoked" ? "That code was switched off."
       : r.why === "used" ? "That code has been used already."
       : "That code did not work.";
-    return withCookie(json({ ok: false, code: r.why || "bad", error: why }, 403), ck);
+    // A failed claim issues nothing. It used to answer 403 and still set a session cookie, which
+    // handed a session to a caller whose code was wrong and made "was this person let in?" a
+    // question you could not answer from the response.
+    return json({ ok: false, code: r.why || "bad", error: why }, 403);
   }
   const rec = await sessPut(env, sid, { gate: { type: "invite", code, at: new Date().toISOString() } });
   return withCookie(json({ ok: true, inside: true, code, used: (rec && rec.n) || 0, history: ((rec && rec.msgs) || []).slice(-12) }), ck);
