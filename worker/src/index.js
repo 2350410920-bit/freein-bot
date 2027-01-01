@@ -614,6 +614,10 @@ async function appMe(req, env) {
   return json({
     ok: true, inside, anon: !inside,
     code: rec && rec.gate ? rec.gate.code : null,
+    // The same credential the claim issued, so a client that kept its cookie but not its token
+    // can ask for it again instead of spending another code.
+    token: rec && rec.token ? rec.token : null,
+    token_expires_in: rec && rec.token_expires_in ? rec.token_expires_in : null,
     email: rec && rec.uid ? rec.email : null,
     used: (rec && rec.n) || 0, left: inside ? null : Math.max(0, TRIAL_MESSAGES - ((rec && rec.n) || 0)),
     // History is only ever a code's or a key's. A free trial starts every page with nothing.
@@ -622,6 +626,29 @@ async function appMe(req, env) {
 }
 
 // Entering a code is the one thing that turns an anonymous trial into a session.
+// The credential a claimed invite turns into. The API's gate already accepts a session token
+// (fi_s_...) and gives it a key's limits, so the claim mints one from an install id derived from
+// the code: the client stores the token, the code is never sent again, and the code stays
+// single-use by construction because only a successful claim gets here.
+const API_BASE = "https://freein-api.zhypixa1.workers.dev/v1";
+async function inviteToken(env, code) {
+  try {
+    const seed = "freein-invite|" + String(code).toUpperCase() + "|" + String(env.AUTH_SECRET || env.BOT_SHARED || "freein");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+    const install = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    const r = await fetch(API_BASE + "/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ install }),
+    });
+    const j = await r.json();
+    if (j && j.token) return { token: j.token, expires_in: Number(j.expires_in) || null };
+  } catch (e) {
+    try { console.error("freein bot: could not mint an invite session: " + String((e && e.message) || e).slice(0, 160)); } catch {}
+  }
+  return { token: "", expires_in: null };
+}
+
 async function appClaim(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
@@ -644,8 +671,28 @@ async function appClaim(req, env) {
     // question you could not answer from the response.
     return json({ ok: false, code: r.why || "bad", error: why }, 403);
   }
-  const rec = await sessPut(env, sid, { gate: { type: "invite", code, at: new Date().toISOString() } });
-  return withCookie(json({ ok: true, inside: true, code, used: (rec && rec.n) || 0, history: ((rec && rec.msgs) || []).slice(-12) }), ck);
+  // The claim issues the credential: a session token the API's gate already accepts, so the
+  // client stores the token and never sends the code again.
+  const tok = await inviteToken(env, code);
+  const rec = await sessPut(env, sid, {
+    gate: { type: "invite", code, at: new Date().toISOString() },
+    token: tok.token || undefined,
+    token_expires_in: tok.expires_in || undefined,
+  });
+  return withCookie(
+    json({
+      ok: true,
+      inside: true,
+      code,
+      used: (rec && rec.n) || 0,
+      history: ((rec && rec.msgs) || []).slice(-12),
+      // The contract the clients implement: store `token`, send it as `authorization: Bearer`,
+      // and if it is ever rejected, re-claim once with the stored code and retry.
+      token: tok.token,
+      token_expires_in: tok.expires_in,
+    }),
+    ck
+  );
 }
 
 async function appOut(req, env) {

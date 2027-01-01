@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import * as phone from "./phone.mjs";
+import { createHash } from "node:crypto";
 
 export const API = (process.env.FREEIN_API || "https://freein-ai.pages.dev/v1").replace(/\/+$/, "");
 // auto is the default: the gateway picks a free model that is not busy. A user can still pin one.
@@ -210,10 +211,30 @@ function modelBody(model, messages, final) {
   return body;
 }
 
+// The runner's own credential. It used to send no token at all, so our own gateway answered
+// "this freein plugin is out of date" to our own bot. A session token is the credential the gate
+// accepts for a machine that has no key: minted once from a stable install id and reused until
+// it is close to expiry.
+let runnerSession = { at: 0, token: "" };
+async function runnerToken() {
+  if (runnerSession.token && Date.now() - runnerSession.at < 5 * 3600 * 1000) return runnerSession.token;
+  try {
+    const install = createHash("sha256").update("freein-bot-runner|" + String(process.env.FREEIN_RUNNER_SECRET || process.env.BOT_SHARED || "freein-bot")).digest("hex").slice(0, 32);
+    const r = await fetch(API + "/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ install }) });
+    const j = await r.json();
+    if (j && j.token) {
+      runnerSession = { at: Date.now(), token: j.token };
+      return j.token;
+    }
+  } catch {}
+  return "";
+}
+
 async function postChat(key, model, messages, final) {
+  const cred = key || (await runnerToken());
   const res = await fetch(API + "/chat/completions", {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: "Bearer " + key, "x-freein-sponsor": "client" },
+    headers: { "content-type": "application/json", authorization: "Bearer " + cred, "x-freein-sponsor": "client" },
     body: JSON.stringify(modelBody(model, messages, final)),
   });
   let text = "";
