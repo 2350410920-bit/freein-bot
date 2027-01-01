@@ -1,3 +1,2 @@
-freein health check 2027-01-01T12:21:56Z
-v1/health: status=operational, ok=true, degraded_by=[] (1 refusal /v1/chat/completions top_code=upstream_error); model auto state=ok.
-/health: status=ok, model=auto; degraded model: deepseek-v4.1-flash (upstream splices its own text into short answers).
+v1/health: status=operational, ok=true, degraded_by=[]
+/health: status=ok, model=auto; models: auto ok, unlimited ok, deepseek-v4.1-flash degraded (upstream splices text into short answers)
