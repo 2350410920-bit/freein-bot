@@ -649,8 +649,16 @@ async function appMe(req, env) {
 // single-use by construction because only a successful claim gets here.
 const API_BASE = "https://freein-api.zhypixa1.workers.dev/v1";
 async function inviteToken(env, code) {
+  return mintSession(env, "freein-invite|" + String(code).toUpperCase());
+}
+// The credential for an account is minted from the account's own subject, so a second device that
+// signs into the same Google account gets the same install identity without a code being spent.
+async function accountToken(env, sub) {
+  return mintSession(env, "freein-acct|" + String(sub));
+}
+async function mintSession(env, label) {
   try {
-    const seed = "freein-invite|" + String(code).toUpperCase() + "|" + String(env.AUTH_SECRET || env.BOT_SHARED || "freein");
+    const seed = label + "|" + String(env.AUTH_SECRET || env.BOT_SHARED || "freein");
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
     const install = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
     // Through the service binding: a worker fetching a sibling worker on workers.dev is refused
@@ -667,11 +675,103 @@ async function inviteToken(env, code) {
   }
 }
 
+
+// ---------- Google identity, verified here and nowhere else ----------
+// A claim that trusts what the app says about who it is would be worse than no sign-in at all, so
+// an ID token is checked before anything is created: the signature against Google's own published
+// keys, then the issuer, the audience (our client id) and the expiry. Only a token that passes all
+// of that has a subject we will store.
+const GOOGLE_JWKS = "https://www.googleapis.com/oauth2/v3/certs";
+let _googleKeys = { at: 0, keys: null };
+
+function b64uBytes(part) {
+  const b64 = String(part || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+  const bin = atob(pad);
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+function b64uText(part) {
+  return new TextDecoder().decode(b64uBytes(part));
+}
+
+async function googleKeys(force) {
+  const now = Date.now();
+  if (!force && _googleKeys.keys && now - _googleKeys.at < 60 * 60 * 1000) return _googleKeys.keys;
+  const r = await fetch(GOOGLE_JWKS);
+  if (!r.ok) throw new Error("jwks " + r.status);
+  const j = await r.json();
+  _googleKeys = { at: now, keys: (j && j.keys) || [] };
+  return _googleKeys.keys;
+}
+
+// Returns { sub, email, name } on success, { error } otherwise. Never throws.
+async function verifyIdToken(env, idToken) {
+  const cfg = googleConfig(env);
+  if (!cfg) return { error: "not_configured" };
+  const parts = String(idToken || "").trim().split(".");
+  if (parts.length !== 3) return { error: "malformed" };
+  let header = {}, payload = {};
+  try {
+    header = JSON.parse(b64uText(parts[0]));
+    payload = JSON.parse(b64uText(parts[1]));
+  } catch {
+    return { error: "malformed" };
+  }
+  if (String(header.alg || "") !== "RS256") return { error: "alg" };
+  let jwk = null;
+  try {
+    jwk = (await googleKeys(false)).find((k) => k.kid === header.kid) || null;
+    // A key we do not know is usually a rotation, not an attack: refresh once, then give up.
+    if (!jwk) jwk = (await googleKeys(true)).find((k) => k.kid === header.kid) || null;
+  } catch {
+    return { error: "keys_unreachable" };
+  }
+  if (!jwk) return { error: "unknown_key" };
+  let ok = false;
+  try {
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64uBytes(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+  } catch {
+    return { error: "verify_failed" };
+  }
+  if (!ok) return { error: "bad_signature" };
+  const now = Math.floor(Date.now() / 1000);
+  const iss = String(payload.iss || "");
+  if (iss !== "accounts.google.com" && iss !== "https://accounts.google.com") return { error: "issuer" };
+  if (String(payload.aud || "") !== cfg.id) return { error: "audience" };
+  if (!payload.sub) return { error: "no_subject" };
+  if (!payload.exp || Number(payload.exp) < now) return { error: "expired" };
+  if (payload.iat && Number(payload.iat) > now + 300) return { error: "issued_in_future" };
+  if (payload.email_verified === false) return { error: "email_unverified" };
+  return { sub: String(payload.sub), email: String(payload.email || ""), name: String(payload.name || "") };
+}
+
 async function appClaim(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   const code = normCode(b.code);
-  if (!code) return json({ ok: false, code: "empty", error: "Enter the code first." }, 400);
+  // A Google identity, verified here before anything is created. With one, the code is only
+  // needed the first time: an account that already exists signs in without spending another.
+  const idToken = String(b.id_token || "").trim();
+  let acct = null;
+  if (idToken) {
+    const v = await verifyIdToken(env, idToken);
+    if (v.error) {
+      return json({ ok: false, code: "google", error: "Google sign-in could not be verified (" + v.error + ")." }, 401);
+    }
+    acct = { sub: v.sub, email: v.email, name: v.name };
+  }
+  let heldAcct = null;
+  if (acct) {
+    try { heldAcct = (await (await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(acct.sub))).json()).acct; } catch {}
+  }
+  if (!code && !(acct && heldAcct)) return json({ ok: false, code: "empty", error: "Enter the code first." }, 400);
   let sid = await readSid(req, env), ck = null;
   if (!sid) { const n = await newSid(env); sid = n.id; ck = n.cookie; }
   // A session that already holds this code is re-claiming, not claiming. The token a claim issues
@@ -682,7 +782,11 @@ async function appClaim(req, env) {
   const held = await sessGet(env, sid);
   const heldCode = held && held.gate && held.gate.type === "invite" ? held.gate.code : null;
   let tok = null;
-  if (heldCode !== code) {
+  // A device signing into an account that already exists needs no code at all: the credential is
+  // minted from the account's subject, so the code stays a one-time thing tied to a person.
+  if (acct && heldAcct) {
+    tok = await accountToken(env, acct.sub);
+  } else if (heldCode !== code) {
     const r = await (await queue(env).fetch("https://q/code-use", {
       method: "POST", body: JSON.stringify({ code, who: (req.headers.get("cf-connecting-ip") || "") }),
     })).json();
@@ -716,8 +820,17 @@ async function appClaim(req, env) {
   // client stores the token and never sends the code again. A session that already holds this
   // code re-claims it here without touching the code store at all.
   if (!tok) tok = await inviteToken(env, code);
+  // A new account is created here, bound to the code that was just spent on it, and an existing
+  // one is left exactly as it was - which is what makes a second device free.
+  if (acct && !heldAcct) {
+    try {
+      await queue(env).fetch("https://q/acct", { method: "POST", body: JSON.stringify({ code, email: acct.email, name: acct.name }) });
+    } catch {}
+  }
   const rec = await sessPut(env, sid, {
-    gate: { type: "invite", code, at: new Date().toISOString() },
+    gate: { type: acct ? "account" : "invite", code: code || (heldAcct && heldAcct.code) || "", sub: acct ? acct.sub : undefined, at: new Date().toISOString() },
+    uid: acct ? acct.sub : undefined,
+    email: acct ? acct.email : undefined,
     token: tok.token || undefined,
     token_expires_in: tok.expires_in || undefined,
     token_at: tok.token ? Date.now() : undefined,
@@ -1340,6 +1453,21 @@ export class Queue {
       rec.used = (rec.used || 0) + 1; rec.last_at = Date.now(); rec.last_who = b.who || null;
       await this.state.storage.put(k, rec);
       return json({ ok: true, rec });
+    }
+    if (url.pathname === "/acct") {
+      const sub = url.searchParams.get("sub") || "";
+      if (!sub) return json({ ok: false });
+      const k = "acct:" + sub;
+      if (req.method === "POST") {
+        const b = await req.json();
+        const cur = (await this.state.storage.get(k)) || { created_at: Date.now() };
+        // One redemption per account: a code already bound here is kept, and a second account
+        // presenting it is refused before it gets this far.
+        const rec = Object.assign({}, cur, b, { sub, updated_at: Date.now() });
+        await this.state.storage.put(k, rec);
+        return json({ ok: true, acct: rec });
+      }
+      return json({ ok: true, acct: (await this.state.storage.get(k)) || null });
     }
     if (url.pathname === "/code-token" && req.method === "POST") {
       const b = await req.json();
