@@ -1467,6 +1467,20 @@ export default {
       if (!env.STUDIO_SECRET || a !== "Bearer " + env.STUDIO_SECRET) return json({ ok: false }, 401);
       return json({ ok: true, key: env.MOBILERUN_KEY || "" });
     }
+    // The Studio's own view of itself. It holds STUDIO_SECRET, not the admin key, so the console
+    // (/api/state) stays the operator's and the machine gets a scoped read: is the queue draining,
+    // when did the cron last run, and what did the ad line do. Nothing here is a person's data.
+    if (url.pathname === "/api/studio/stats" && req.method === "GET") {
+      if (!studioAuth(req, env)) return json({ ok: false }, 401);
+      let ad = null;
+      try { ad = (await (await queue(env).fetch("https://q/adstat")).json()).stats || null; } catch {}
+      return json({
+        ok: true,
+        last_cron: await env.BOTKV.get("last_cron"),
+        studio_alive: await studioAlive(env),
+        ad,
+      });
+    }
     if (url.pathname === "/api/ad-stats") {
       if ((req.headers.get("authorization") || "") !== "Bearer " + (env.BOT_SHARED || "-")) return json({ ok: false }, 401);
       const j = await (await queue(env).fetch("https://q/adstat")).json();
