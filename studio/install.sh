@@ -24,7 +24,10 @@ rm -rf "$ROOT/bot.old"
 
 if [ ! -f "$ROOT/config.json" ]; then
   KEY=$(curl -s -X POST https://freein-ai.pages.dev/v1/keys -H 'content-type: application/json' -d '{}' | sed -n 's/.*"key":"\([^"]*\)".*/\1/p')
-  printf '{"worker":"%s","secret":"%s","key":"%s","poll_ms":1000}\n' "$WORKER" "$SECRET" "$KEY" > "$ROOT/config.json"
+  # 5000, not 1000: this is a work-queue poll, so the only cost of a slower one is how long a new
+  # message waits, and at 1 Hz it alone was 86,400 requests a day against a 100,000 a day free
+  # Worker cap - 80% of the account's traffic for a queue that is idle almost all the time.
+  printf '{"worker":"%s","secret":"%s","key":"%s","poll_ms":5000}\n' "$WORKER" "$SECRET" "$KEY" > "$ROOT/config.json"
   chmod 600 "$ROOT/config.json"
 fi
 echo "installed to $ROOT"

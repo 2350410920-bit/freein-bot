@@ -15,7 +15,9 @@ const SECRET = CFG.secret || process.env.STUDIO_SECRET || "";
 // the public host: one hop less, and the sponsor line still comes from the worker.
 const GW = CFG.gw_base && CFG.gw_key ? { base: String(CFG.gw_base).replace(/\/+$/, ""), key: CFG.gw_key } : null;
 if (GW) process.env.FREEIN_API = GW.base;
-const POLL_MS = Number(CFG.poll_ms || 1000);
+// 5000, not 1000: a work-queue poll, so the only cost of a slower one is pickup latency, and at
+// 1 Hz it alone was 86,400 Worker requests a day against a 100,000 a day free cap.
+const POLL_MS = Number(CFG.poll_ms || 5000);
 // A liveness signal, not a heartbeat the page shows: 60 s is enough and costs a third of the
 // Worker requests 20 s did (4,320 a day became 1,440, against a 100,000 a day free cap).
 const BEAT_MS = Number(CFG.beat_ms || 20000);
