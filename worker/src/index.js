@@ -740,29 +740,52 @@ async function carryThread(env, fromToken, toToken, sub, code) {
   if (!srcInstall) return 0;
   const held = (await (await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub))).json()).acct || {};
   const done = Array.isArray(held.migrated_from) ? held.migrated_from : [];
+  // The source is recorded before anything is copied, because the record is what a later delete
+  // reads to reach that scope. A copy that fails must not leave a scope nobody can delete.
+  const carried = Array.isArray(held.carried) ? held.carried.filter((c) => c && c.install !== srcInstall) : [];
+  await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub), {
+    method: "POST",
+    body: JSON.stringify({ carried: [...carried, { install: srcInstall, code, at: Date.now() }].slice(-8) }),
+  });
   if (done.includes(srcInstall)) return 0;
   const list = await (await apiCall(env, "/v1/memory/all?limit=200", { headers: { authorization: "Bearer " + fromToken } })).json();
   const rows = Array.isArray(list && list.data) ? list.data : [];
+  // What the account already holds, so a retry after a partial copy fills the gaps instead of
+  // writing the same turn twice.
+  const have = await (await apiCall(env, "/v1/memory/all?limit=500", { headers: { authorization: "Bearer " + toToken } })).json();
+  const seen = new Set(
+    (Array.isArray(have && have.data) ? have.data : []).map((r) => (Number(r && r.ts) || 0) + "|" + String((r && r.text) || "").slice(0, 120))
+  );
   let n = 0;
+  let missed = 0;
   for (const row of rows) {
     const text = String((row && row.text) || "").slice(0, 8000);
     if (!text) continue;
+    const key = (Number(row && row.ts) || 0) + "|" + text.slice(0, 120);
+    if (seen.has(key)) {
+      n++;
+      continue;
+    }
     const r = await apiCall(env, "/v1/memory/append", {
       method: "POST",
       headers: { authorization: "Bearer " + toToken, "content-type": "application/json" },
       body: JSON.stringify({ text, role: String((row && row.role) || "user"), ts: Number(row && row.ts) || undefined, turn: String((row && row.turn) || ""), surface: "carried" }),
     });
-    if (r.ok) n++;
+    if (r.ok) {
+      n++;
+      seen.add(key);
+    } else missed++;
   }
-  // The mark that makes a second bind a no-op. Kept on the account record, which is the only
-  // thing both devices share.
-  // The source scope is recorded with the code that made it, because the only way back into that
-  // scope is the credential minted from the code - and a delete has to be able to reach it too.
-  const carried = Array.isArray(held.carried) ? held.carried.filter((c) => c && c.install !== srcInstall) : [];
-  await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub), {
-    method: "POST",
-    body: JSON.stringify({ migrated_from: [...done, srcInstall].slice(-8), carried: [...carried, { install: srcInstall, code }].slice(-8) }),
-  });
+  // Marked done only when the whole thread is in the account. A partial copy stays unmarked, so
+  // the next sign-in finishes it; the keys above keep that from duplicating anything.
+  if (!missed) {
+    await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub), {
+      method: "POST",
+      body: JSON.stringify({ migrated_from: [...done, srcInstall].slice(-8) }),
+    });
+  } else {
+    try { console.error("freein bot: carried " + n + " of " + rows.length + ", " + missed + " failed, left unmarked"); } catch {}
+  }
   return n;
 }
 
