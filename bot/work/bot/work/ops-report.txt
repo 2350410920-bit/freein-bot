@@ -1,3 +1,2 @@
-v1/health: status=operational ok=true degraded_by=[]
-/health: status=ok model=auto degraded_models=[deepseek-v4.1-flash]2027-01-01 06:16Z /v1/health: status=operational ok=true degraded_by=[] models auto/unlimited/deepseek-v4.1-flash ok; incidents all ended
-2027-01-01 06:16Z /health (responding model): status=ok model=auto; degraded_model=deepseek-v4.1-flash (upstream splices its own text into short answers)
+Status: ok
+Model: auto (degraded, deepseek-v4.1-flash is degraded; the upstream splices its own text into this model's short answers)
