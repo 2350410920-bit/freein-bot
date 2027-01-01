@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mycheqwe33t",
+      "at": "2027-01-01T04:17:27.462Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 2296
+    },
+    {
       "id": "r-myche500tde",
       "at": "2027-01-01T04:16:58.206Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:P62FSX",
       "ms": 3400
-    },
-    {
-      "id": "r-mybnyxc7g7m",
-      "at": "2026-12-31T14:33:21.466Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "downtime test 1798727481: reply with the single word pong",
-      "status": "ok",
-      "steps": [],
-      "answer": "pong",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 3315
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:16:58.206Z",
+  "updated_at": "2027-01-01T04:17:27.462Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:16:58.206Z",
+      "last_run": "2027-01-01T04:17:27.462Z",
       "last_status": "ok",
-      "last_run_id": "r-myche500tde",
-      "count": 205
+      "last_run_id": "r-mycheqwe33t",
+      "count": 206
     }
   }
 }
