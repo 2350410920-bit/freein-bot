@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mychh0rlwry",
+      "at": "2027-01-01T04:19:12.234Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 969
+    },
+    {
       "id": "r-mychglj25wn",
       "at": "2027-01-01T04:18:53.700Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:6RMD5X",
       "ms": 6272
-    },
-    {
-      "id": "r-mybp25shzge",
-      "at": "2026-12-31T15:04:00.589Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "what is cat called",
-      "status": "ok",
-      "steps": [],
-      "answer": "\"Cat\" is the common name of the domestic feline (Felis catus). It's also a Unix command (`cat`) that prints file contents to the terminal.",
-      "model": "unlimited",
-      "person": "code:6RMD5X",
-      "ms": 11900
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:18:53.700Z",
+  "updated_at": "2027-01-01T04:19:12.234Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:18:53.700Z",
+      "last_run": "2027-01-01T04:19:12.234Z",
       "last_status": "ok",
-      "last_run_id": "r-mychglj25wn",
-      "count": 209
+      "last_run_id": "r-mychh0rlwry",
+      "count": 210
     }
   }
 }
