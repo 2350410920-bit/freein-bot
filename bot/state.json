@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mycn4cxemdp",
+      "at": "2027-01-01T06:57:20.675Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ok 1",
+      "status": "ok",
+      "steps": [],
+      "answer": "Got it. What would you like me to do?",
+      "model": "auto",
+      "person": "code:QXBVHV",
+      "ms": 2481
+    },
+    {
       "id": "r-mycn305na8k",
       "at": "2027-01-01T06:56:21.841Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "unlimited",
       "person": "code:P62FSX",
       "ms": 24870
-    },
-    {
-      "id": "r-mybqd8yrp0x",
-      "at": "2026-12-31T15:40:33.243Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "สวัสดี",
-      "status": "ok",
-      "steps": [],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nสวัสดีค่ะ มีอะไรให้ช่วยไหมคะ",
-      "model": "unlimited",
-      "person": "code:P62FSX",
-      "ms": 7608
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T06:56:21.841Z",
+  "updated_at": "2027-01-01T06:57:20.675Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T06:56:21.841Z",
+      "last_run": "2027-01-01T06:57:20.675Z",
       "last_status": "ok",
-      "last_run_id": "r-mycn305na8k",
-      "count": 222
+      "last_run_id": "r-mycn4cxemdp",
+      "count": 223
     }
   }
 }
