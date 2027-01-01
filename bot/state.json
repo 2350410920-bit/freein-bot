@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mychi644hne",
+      "at": "2027-01-01T04:20:06.441Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one word",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hi",
+      "model": "auto",
+      "person": "code:C2M7QG",
+      "ms": 1589
+    },
+    {
       "id": "r-mychhldkj2n",
       "at": "2027-01-01T04:19:39.159Z",
       "bot": "main",
@@ -635,24 +649,10 @@
       "model": "deepseek-v4.1-flash",
       "person": "code:6RMD5X",
       "ms": 5154
-    },
-    {
-      "id": "r-mybp47qdrnt",
-      "at": "2026-12-31T15:05:32.156Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "คุณควบคุมได้อิสระไหม",
-      "status": "ok",
-      "steps": [],
-      "answer": "ไม่ใช่ \"ควบคุมอิสระ\" แบบไม่มีขอบเขต ผมเป็นผู้ช่วยที่ทำงานตามคำสั่งของคุณ ใช้เครื่องมือที่มี (เชลล์, ไฟล์, โทรศัพท์) ตามที่อนุญาต และรายงานผลที่เห็นจริง\n\nสถานะゲートウェイ: status=operational, storage=ok.",
-      "model": "unlimited",
-      "person": "code:6RMD5X",
-      "ms": 7639
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T04:19:39.159Z",
+  "updated_at": "2027-01-01T04:20:06.441Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -684,10 +684,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T04:19:39.159Z",
+      "last_run": "2027-01-01T04:20:06.441Z",
       "last_status": "ok",
-      "last_run_id": "r-mychhldkj2n",
-      "count": 211
+      "last_run_id": "r-mychi644hne",
+      "count": 212
     }
   }
 }
