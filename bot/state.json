@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mycyzvwo2dm",
+      "at": "2027-01-01T12:29:48.318Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "ส",
+      "status": "ok",
+      "steps": [],
+      "answer": "นั่นคือ? ต้องการให้ช่วยอะไรครับ นาย",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 3414
+    },
+    {
       "id": "r-mycyzdhum7p",
       "at": "2027-01-01T12:29:32.626Z",
       "bot": "main",
@@ -621,31 +635,10 @@
       "model": "auto",
       "person": "code:P62FSX",
       "ms": 28764
-    },
-    {
-      "id": "r-mybqoj345pn",
-      "at": "2026-12-31T15:49:31.846Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "cat game",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work 2>/dev/null; echo \"---\"; ls bot/work 2>/dev/null",
-          "result": "---",
-          "ok": false
-        }
-      ],
-      "answer": "Do you want me to build a cat game, or is \"cat game\" a command/file name? If build, what kind (text, browser, etc.) and any theme?",
-      "model": "unlimited",
-      "person": "code:P62FSX",
-      "ms": 19878
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-01T12:29:32.626Z",
+  "updated_at": "2027-01-01T12:29:48.318Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -677,10 +670,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-01T12:29:32.626Z",
+      "last_run": "2027-01-01T12:29:48.318Z",
       "last_status": "ok",
-      "last_run_id": "r-mycyzdhum7p",
-      "count": 225
+      "last_run_id": "r-mycyzvwo2dm",
+      "count": 226
     }
   }
 }
