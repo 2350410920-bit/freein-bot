@@ -350,7 +350,12 @@ export async function runTurn({ root, botId = "main", key, message, allow, appro
       if (answer && !askedStatus && answer.includes(HEALTH_PREFIX)) {
         answer = answer.split("\n").filter((l) => !l.trim().startsWith(HEALTH_PREFIX)).join("\n").trim();
       }
-      const unhealthy = healthLine && (!/status=ok/i.test(healthLine) || /degraded/i.test(healthLine));
+      // Two ways this gate was wrong. The healthy value is "operational", which /status=ok/ never
+      // matched, so a healthy gateway read as unhealthy. And any line naming a degraded route
+      // counted, including a pool that is not even offered, which is how the banner came back on
+      // every ordinary answer. The gateway's own status is the thing to trust: it only says
+      // "degraded" when something it actually serves is failing.
+      const unhealthy = healthLine && (!/status=(ok|operational)\b/i.test(healthLine) || /status=(degraded|down)\b/i.test(healthLine));
       if (status === "ok" && answer && healthLine && (askedStatus || unhealthy)) {
         const head = HEALTH_PREFIX + ": " + healthLine;
         if (!answer.includes(head)) answer = head + "\n\n" + answer;
