@@ -854,7 +854,11 @@ async function studioPull(req, env) {
 
 // The sponsor line under an answer: one line from the same catalog the terminal surfaces read.
 // It never holds the answer up - a 1.2 s cap and a silent fall-through to no line at all.
-async function sponsorLine(env, surface, lang, capMs) {
+// capMs defaults, because a caller that omits it used to get a zero-millisecond race: the ad
+// call was raced against a timer set to `undefined`, which fires immediately, so every answer from
+// a path that did not pass a cap got no line at all - and no impression, because there was nothing
+// to see. The comment above says 1.2 s; now the default says it too.
+async function sponsorLine(env, surface, lang, capMs = 1200) {
   if (!surface) return null;
   let staleAd = null;
   const fallback = () => {
