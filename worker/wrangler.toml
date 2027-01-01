@@ -3,6 +3,12 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+[vars]
+# The OAuth web client's id. Public by design: it is the audience an ID token must carry, and it
+# appears in every sign-in request. The secret is separate and is only needed by the browser
+# redirect flow, which stays off until one is set.
+GOOGLE_CLIENT_ID = "688320787677-399sqs2g621e2t6g5vmi3i6p3v2sesjp.apps.googleusercontent.com"
+
 [triggers]
 crons = ["*/5 * * * *"]
 

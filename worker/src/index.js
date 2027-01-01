@@ -461,6 +461,14 @@ function googleConfig(env) {
   return id && secret ? { id, secret } : null;
 }
 
+// Verifying an ID token needs the client id and nothing else: the audience is the only part of
+// the check the secret could ever serve. The browser redirect flow (/auth/google) does need the
+// secret to exchange a code, so it stays off until one is set - but the app, which hands us an ID
+// token it got from Google itself, works with the id alone.
+function googleId(env) {
+  return String(env.GOOGLE_CLIENT_ID || "").trim();
+}
+
 // Where we are allowed to send a browser back to. Only this host and the app host: an open
 // redirect on a sign-in endpoint is a phishing page wearing our address.
 function safeRedirect(raw, url) {
@@ -692,6 +700,48 @@ async function appDelete(req, env) {
   return withCookie(json({ ok: true, deleted: counts, receipt, account }), sid ? sidCookie("", 0) : "");
 }
 
+// A request to the API, through the service binding when there is one: a worker fetching a
+// sibling worker on workers.dev is refused with error 1042.
+async function apiCall(env, path, init) {
+  const full = "https://freein-api" + path;
+  if (env.FREEIN) return env.FREEIN.fetch(full, init);
+  return fetch("https://freein-api.zhypixa1.workers.dev" + path, init);
+}
+
+// The thread a person already has on the device they are signing in from moves with them. The
+// scope is the install id inside the credential: a code-claimed device writes under the code's
+// install and an account writes under the account's, so without this the chat would look empty at
+// the exact moment someone signs in - the failure Ash would call "history หาย". Copied once per
+// source install, originals left where they are, and a failure here never blocks the sign-in.
+async function carryThread(env, fromToken, toToken, sub) {
+  const me = await (await apiCall(env, "/v1/me", { headers: { authorization: "Bearer " + fromToken } })).json();
+  const srcInstall = String((me && me.unit) || "").replace(/^install:/, "");
+  if (!srcInstall) return 0;
+  const held = (await (await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub))).json()).acct || {};
+  const done = Array.isArray(held.migrated_from) ? held.migrated_from : [];
+  if (done.includes(srcInstall)) return 0;
+  const list = await (await apiCall(env, "/v1/memory/all?limit=200", { headers: { authorization: "Bearer " + fromToken } })).json();
+  const rows = Array.isArray(list && list.data) ? list.data : [];
+  let n = 0;
+  for (const row of rows) {
+    const text = String((row && row.text) || "").slice(0, 8000);
+    if (!text) continue;
+    const r = await apiCall(env, "/v1/memory/append", {
+      method: "POST",
+      headers: { authorization: "Bearer " + toToken, "content-type": "application/json" },
+      body: JSON.stringify({ text, role: String((row && row.role) || "user"), ts: Number(row && row.ts) || undefined, turn: String((row && row.turn) || ""), surface: "carried" }),
+    });
+    if (r.ok) n++;
+  }
+  // The mark that makes a second bind a no-op. Kept on the account record, which is the only
+  // thing both devices share.
+  await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(sub), {
+    method: "POST",
+    body: JSON.stringify({ migrated_from: [...done, srcInstall].slice(-8) }),
+  });
+  return n;
+}
+
 async function appMe(req, env) {
   const sid = await readSid(req, env);
   let rec = sid ? await sessGet(env, sid) : null;
@@ -798,8 +848,8 @@ async function googleKeys(force) {
 
 // Returns { sub, email, name } on success, { error } otherwise. Never throws.
 async function verifyIdToken(env, idToken) {
-  const cfg = googleConfig(env);
-  if (!cfg) return { error: "not_configured" };
+  const cfg = { id: googleId(env) };
+  if (!cfg.id) return { error: "not_configured" };
   const parts = String(idToken || "").trim().split(".");
   if (parts.length !== 3) return { error: "malformed" };
   let header = {}, payload = {};
@@ -922,8 +972,24 @@ async function appClaim(req, env) {
   // one is left exactly as it was - which is what makes a second device free.
   if (acct && !heldAcct) {
     try {
-      await queue(env).fetch("https://q/acct", { method: "POST", body: JSON.stringify({ code, email: acct.email, name: acct.name }) });
+      // The subject has to be on the URL: the record is keyed by it, and a create without it was
+      // answered with ok:false and nothing was stored.
+      await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(acct.sub), {
+        method: "POST",
+        body: JSON.stringify({ code, email: acct.email, name: acct.name }),
+      });
     } catch {}
+    // Carry the thread from the device that just signed in. Never fatal: a sign-in that works but
+    // loses a thread is bad, and a sign-in refused because a copy failed is worse.
+    try {
+      const srcToken = code ? (await inviteToken(env, code)).token : (held && held.token) || "";
+      if (srcToken && tok && tok.token) {
+        const carried = await carryThread(env, srcToken, tok.token, acct.sub);
+        if (carried) console.log("freein bot: carried " + carried + " messages into the account");
+      }
+    } catch (e) {
+      console.error("freein bot: could not carry the thread into the account: " + String((e && e.message) || e).slice(0, 160));
+    }
   }
   const rec = await sessPut(env, sid, {
     gate: { type: acct ? "account" : "invite", code: code || (heldAcct && heldAcct.code) || "", sub: acct ? acct.sub : undefined, at: new Date().toISOString() },
@@ -944,6 +1010,9 @@ async function appClaim(req, env) {
       // and if it is ever rejected, re-claim once with the stored code and retry.
       token: tok.token,
       token_expires_in: tok.expires_in,
+      // Who is signed in, for the row in Settings. The address Google gave us, not a name we
+      // guessed from it. Null for a code-only claim.
+      email: (rec && rec.email) || null,
       // Temporary, until the mint is proven: the reason, in the response, so it does not need a tail.
       token_error: tok.error || null,
     }),
