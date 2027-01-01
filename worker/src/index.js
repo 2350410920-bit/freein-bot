@@ -347,9 +347,10 @@ async function appSay(req, env) {
     }
   }
 
-  // Without a key only the unlimited model is served. This is checked here, on the server, so a
-  // picker that lies or a hand-made request cannot get around it.
-  const MODELS_OK = ["unlimited", "auto", "deepseek-v4.1-flash"];
+  // Every model the API serves is offered to a trial and to a key alike: an invite is not a lesser
+  // credential (Ash, 1 Jan). The list is the two ids /v1/models publishes; `unlimited` and
+  // `deepseek-v4.1-flash` are retired, and asking for one is a guaranteed refusal.
+  const MODELS_OK = ["auto", "freein-coder"];
   const want = String(b.model || "").trim();
   let keyOk = false;
   if (key) {
@@ -357,9 +358,10 @@ async function appSay(req, env) {
     keyOk = c === null ? await keyWorks(key, env) : c;
     if (c === null) { try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok: keyOk }) }); } catch {} }
   }
-  if (!keyOk && want && want !== "unlimited") {
-    return withCookie(json({ ok: false, code: "locked",
-      error: "\u0e42\u0e21\u0e40\u0e14\u0e25\u0e19\u0e35\u0e49\u0e15\u0e49\u0e2d\u0e07\u0e43\u0e0a\u0e49 key \u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e2d\u0e07 \u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e43\u0e0a\u0e49\u0e44\u0e14\u0e49\u0e41\u0e04\u0e48 unlimited" }, 403), null);
+  // An id the API does not serve is not offered to anybody, key or not.
+  if (want && !MODELS_OK.includes(want)) {
+    return withCookie(json({ ok: false, code: "unknown_model",
+      error: "freein serves " + MODELS_OK.join(" and ") + ". Pick one of those." }, 400), null);
   }
   const convKey = sid ? sid.slice(0, 12) : "";
   // No code, no key: the conversation is marked anonymous, and an anonymous answer is held in
@@ -393,11 +395,12 @@ async function appSay(req, env) {
 async function keyWorks(key, env) {
   if (!key) return false;
   try {
-    const r = await fetch("https://freein-ai.pages.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer " + key },
-      body: JSON.stringify({ model: "unlimited", max_tokens: 1, messages: [{ role: "user", content: "ping" }] }),
-    });
+    // /v1/me, not a chat completion: a key was being validated by spending a real request on a
+    // model we retired, so a perfectly good key came back "that key did not work" whenever that
+    // pool refused. /v1/me answers 200 for a key it knows and 401 for one it does not.
+    const url = "https://freein-api.zhypixa1.workers.dev/v1/me";
+    const init = { headers: { authorization: "Bearer " + key } };
+    const r = await (env.FREEIN ? env.FREEIN.fetch(url, init) : fetch(url, init));
     return r.status === 200;
   } catch { return false; }
 }
@@ -410,7 +413,7 @@ async function keyCheck(req, env) {
   const ok = await keyWorks(key, env);
   try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok }) }); } catch {}
   if (!ok) return json({ ok: false, code: "badkey", error: "That key did not work." }, 403);
-  return json({ ok: true, models: ["unlimited", "auto", "deepseek-v4.1-flash"] });
+  return json({ ok: true, models: ["auto", "freein-coder"] });
 }
 
 async function keyCached(env, key) {
@@ -433,7 +436,7 @@ async function appHello(req, env) {
     const r = await fetch("https://freein-ai.pages.dev/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + (env.DEMO_KEY || "") },
-      body: JSON.stringify({ model: "unlimited", max_tokens: 120, messages: [
+      body: JSON.stringify({ model: "auto", max_tokens: 120, messages: [
         { role: "system", content: "You are In, freein's bot. Greet a visitor in English in one short line, the way you would actually say it to someone. Plain text, no sales pitch, no emoji, no markdown. Introduce yourself as freein's bot and ask what you can help with. Never mention a computer, a machine, a workspace, servers, or what you can run." },
         { role: "user", content: "hi" }] }),
     });
