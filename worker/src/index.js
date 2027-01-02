@@ -1840,7 +1840,8 @@ function studioReadyFrom(j) {
     }
   };
   walk(j, 0);
-  if (seen.includes("READY")) return "ready";
+  // Lightning answers CLOUD_SPACE_STATE_READY, so "ends in READY" is the test, not "equals READY".
+  if (seen.some((v) => v === "READY" || /_READY$/.test(v))) return "ready";
   if (seen.length) return "not_ready";
   return "unknown";
 }
@@ -1869,6 +1870,14 @@ async function ensureStudioStarted(env, now = Date.now()) {
     await studioStartSet(env, rec);
     return { action: "start", ...rec };
   }
+  // A service-account key (lit_sa_) is not Basic auth: it has to be exchanged for a short-lived
+  // token first. That exchange is not specified yet, so the attempt says so rather than sending the
+  // key somewhere it does not belong and calling the refusal a dead Studio.
+  if (key.startsWith("lit_sa_")) {
+    const rec = { at: now, result: "not_configured", detail: "service-account key (lit_sa_): needs the token exchange, which the bot lane has not specified", oldest_unclaimed_ms: unclaimed };
+    await studioStartSet(env, rec);
+    return { action: "start", ...rec };
+  }
   const auth = "Basic " + btoa(uid + ":" + key);
   const base = { at: now, oldest_unclaimed_ms: unclaimed, result: "starting", status: 0, detail: "" };
   try {
@@ -1879,6 +1888,14 @@ async function ensureStudioStarted(env, now = Date.now()) {
     });
     base.status = r.status;
     const t = (await r.text()).slice(0, 300);
+    if (r.status === 401 || r.status === 403) {
+      // A refused credential must never read as a dead Studio in the logs: the machine may be fine
+      // and we simply cannot start it.
+      base.result = "no_credential";
+      base.detail = "start refused the credential (" + r.status + "): " + t;
+      await studioStartSet(env, base);
+      return { action: "start", ...base };
+    }
     if (!r.ok) { base.result = "failed"; base.detail = "start answered " + r.status + ": " + t; await studioStartSet(env, base); return { action: "start", ...base }; }
     base.detail = t;
   } catch (e) {

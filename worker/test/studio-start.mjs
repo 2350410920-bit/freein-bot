@@ -175,5 +175,44 @@ async function run(env) {
   check("/health shows the last start attempt", j.studio_start && j.studio_start.result === "failed", j.studio_start);
 }
 
+// 9. the real state name counts as ready
+{
+  const t = makeEnv({
+    depth: dead(3 * 60 * 1000 + 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: (url) => (url.endsWith("/start") ? Response.json({ ok: true }) : Response.json({ state: "CLOUD_SPACE_STATE_READY" })),
+  });
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("CLOUD_SPACE_STATE_READY is READY", rec && rec.result === "ready", rec);
+}
+
+// 10. a refused credential is not a dead Studio
+{
+  const t = makeEnv({
+    depth: dead(3 * 60 * 1000 + 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: () => new Response("unauthorized", { status: 401 }),
+  });
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("a 401 from the start is recorded as no_credential", rec && rec.result === "no_credential", rec);
+  check("not as a failed start", rec && rec.result !== "failed", rec);
+  check("and it says which status refused it", rec && /401/.test(rec.detail), rec && rec.detail);
+}
+
+// 11. a service-account key is not sent as Basic auth
+{
+  const t = makeEnv({
+    depth: dead(3 * 60 * 1000 + 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+  });
+  t.env.LIGHTNING_API_KEY = "lit_sa_abc123";
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("a lit_sa_ key is not sent to the start endpoint", t.calls.lightning.length === 0, t.calls.lightning.length);
+  check("and the attempt says what it needs", rec && rec.result === "not_configured" && /lit_sa_/.test(rec.detail), rec);
+}
+
 console.log(`\n${pass}/${pass + fail} passed`);
 if (fail) process.exit(1);

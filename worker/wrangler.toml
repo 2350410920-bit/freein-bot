@@ -14,6 +14,10 @@ GOOGLE_CLIENT_ID = "688320787677-399sqs2g621e2t6g5vmi3i6p3v2sesjp.apps.googleuse
 # answers all work, and nothing survives a restart of the object. Turn it off after 00:00 UTC, when
 # the allowance comes back, and the stored copy returns.
 QUEUE_NO_STORE = "1"
+# The Lightning account's user id. An identifier, not a credential: it is the left half of the Basic
+# auth pair and it names the account a Studio belongs to. The key is a secret and lives in the
+# worker's secrets, never here.
+LIGHTNING_USER_ID = "7d406f5d-2730-4620-a403-b9256ef0a529"
 
 # The queue's home while the Durable Object cannot run at all. The free tier's row allowance is
 # spent, and an object that cannot write its first row never starts - so every call to it fails,
