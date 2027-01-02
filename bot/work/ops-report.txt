@@ -1,5 +1,2 @@
-[schedule] freein health check — did not poll health endpoint
-
-รอบนี้เป็นงานตั้งเวลาให้เช็ค health แต่ตามกฎ ผมไม่ดึง health endpoint และไม่ยกค่า status field มาเอง
-สถานะให้ดูจากบรรทัดที่ runtime แสดงไว้ให้ในหน้าแชท (runtime ใส่ให้อยู่แล้ว)
-ถ้ามีอะไร degraded รายงานเป็นประโยคเดียว: ใช้ได้หรือไม่ และส่วนไหนมีปัญหา
+freein health: degraded — traffic success_rate_low (56/219, 25.6% last hour) + /v1/chat/completions upstream_capacity (39 refusals/15m)
+model endpoint: ok — model auto ok; unlimited and deepseek-v4.1-flash degraded
