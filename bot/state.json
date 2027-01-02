@@ -2,49 +2,37 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-myeak1jxlei",
-      "at": "2027-01-02T10:41:25.447Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "id": "r-myeaku0ujmn",
+      "at": "2027-01-02T10:41:54.642Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say one short sentence about topic 1",
       "status": "ok",
       "steps": [
         {
           "tool": "run_shell",
-          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/v1/health; echo; echo \"---\"; curl -s -m 20 https://freein-ai.pages.dev/health; echo",
-          "result": "{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":615,\"impression_buffer\":{\"buffered\":36,\"tries\":262,\"flushed_total\":3,\"last_failure\":\"storage_error\",\"note\":\"impressions are buffered and retried; a failure here delays the count, it does not lose it\"},\"generated_epoch\":1798885855,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-02T10:30:56.137Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"cost\":\"five rewarded ad views per key, spent when the key is granted\",\"fallback_grants_per_address_per_hour\":1,\"per_address_rate_limit\":null,\"on_refusal\":\"402 ad_gate_required when no views are unspent\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600},\"tokens\":{\"per_day\":1000000,\"per\":\"person\",\"window_seconds\":86400,\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":5,\"ads_per_day\":20,\"on_refusal\":\"402 quota_exhausted with topup_url\"}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[{\"path\":\"/v1/chat/completions\",\"refusals_15m\":4,\"top_code\":\"upstream_capacity\",\"top_code_count\":4,\"capacity_refusals_15m\":4,\"capacity_code\":\"upstream_capacity\"}],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":128,\"ok\":128,\"failed\":0,\"answered_on_retry\":7,\"stranded_capacity\":0,\"capacity_refusals\":7,\"unattributed_refusals\":0,\"unknown_model\":0,\"caller_error\":0,\"upstream_unavailable\":0,\"attempts\":258,\"retry_window_seconds\":120,\"retired_requests\":123,\"retired_failed\":17,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":100,\"rate_meaningful\":true,\"rate_note\":null,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 128 of 128 real requests were answered (100%); 7 more were refused for capacity and answered when the caller retried.\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-02T10:20:03.000Z\",\"last_latency_ms\":2227,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":99.1,\"probes_24h\":97,\"probes_7d\":231}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\"\n… (ตัด 4558 ตัวอักษร)",
+          "arg": "$ ls -la bot/work 2>/dev/null; ls -la /app 2>/dev/null; find / -maxdepth 3 -iname \"*topic*\" 2>/dev/null | head",
+          "result": "(ไม่มี output)",
           "ok": true
         },
         {
           "tool": "run_shell",
-          "arg": "$ cd /tmp && curl -s -m 20 https://freein-ai.pages.dev/v1/health -o a.json; curl -s -m 20 https://freein-ai.pages.dev/health -o b.json; python3 -c \"\nimport json\na=json.load(open('a.json'))\nprint('v1 status:',a.get('status'),'ok:',a.get('ok'),'degraded_by:',a.get('degraded_by'))\nprint('storage:',a.get('storage'),'state_age:',a.get('state_age_seconds'))\ntry:\n  b=json.load(open('b.json'))\n  print('health keys:',list(b.keys())[:30])\n  print(json.dumps(b)[:1500])\nexcept Exception as e:\n  print('b raw:',open('b.json').read()[:1500])\n\"",
-          "result": "v1 status: operational ok: True degraded_by: []\nstorage: ok state_age: 618\nhealth keys: ['service', 'status', 'model', 'models', 'models_source', 'daily_token_cap', 'daily_allowance', 'limits', 'auth', 'client', 'sessions', 'sponsor_mode', 'endpoints']\n{\"service\": \"freein\", \"status\": \"ok\", \"model\": \"auto\", \"models\": [{\"id\": \"auto\", \"label\": \"auto\", \"default\": true}, {\"id\": \"unlimited\", \"label\": \"unlimited\", \"default\": false}, {\"id\": \"deepseek-v4.1-flash\", \"label\": \"DeepSeek V4.1 Flash\", \"default\": false, \"degraded\": true, \"note\": \"degraded; the upstream splices its own text into this model's short answers\"}], \"models_source\": \"gateway\", \"daily_token_cap\": 1000000, \"daily_allowance\": {\"tokens_per_day\": 1000000, \"per\": \"person\", \"resets\": \"midnight Asia/Bangkok\", \"ad_points\": 5, \"ads_per_day\": 20, \"refused_as\": \"402 quota_exhausted\", \"topup_url\": \"https://freein-ai.pages.dev/#key\"}, \"limits\": {\"dsh\": {\"requests\": 1200, \"window_seconds\": 3600, \"scope\": \"per IP address\", \"key_required\": false}, \"key\": {\"requests\": 1200, \"window_seconds\": 3600, \"scope\": \"per key\", \"key_required\": true, \"mint\": \"/v1/keys\"}}, \"auth\": \"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\", \"client\": {\"header\": \"x-freein-sponsor\", \"value\": \"client\", \"only\": \"the freein plugin for DeepSeek Harness (dsh)\"}, \"sessions\": {\"endpoint\": \"/v1/session\", \"ttl_seconds\": 3600, \"ttl_max_seconds\": 2592000, \"refresh\": \"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\", \"legacy_client_header\": false}, \"sponsor_mode\": \"slot\", \"endpoints\": [\"/v1/models\", \"/v1/session\", \"/v1/sponsor\", \"/v1/sponsor/requests\", \"/v1/keys\", \"/v1/chat/completions\", \"/v1/messages\", \"/v1/me\n",
+          "arg": "$ pwd; ls -la; echo \"---\"; find / -maxdepth 4 -type f 2>/dev/null | head -50",
+          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\ntotal 760\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  2 10:23 .\ndrwxr-xr-x 1 nli421013 nli421013   4096 Jan  2 10:28 ..\n-rwxr--r-- 1 nli421013 nli421013      0 Dec 30 05:09 .gitkeep\n-rwxr--r-- 1 nli421013 nli421013   1873 Dec 30 05:09 ops-report.txt\n-rwxr--r-- 1 nli421013 nli421013 188426 Dec 30 07:10 phone-1798614608074.png\n-rwxr--r-- 1 nli421013 nli421013 187363 Dec 30 07:13 phone-1798614837354.png\n-rwxr--r-- 1 nli421013 nli421013 187021 Dec 30 07:17 phone-1798615028546.png\n-rwxr--r-- 1 nli421013 nli421013 185611 Dec 30 07:21 phone-1798615288165.png\n-rw-r--r-- 1 nli421013 nli421013    720 Jan  2 10:23 probe-report.txt\n---\n/proc/fb\n/proc/bus/pci/devices\n/proc/bus/input/devices\n/proc/bus/input/handlers\n/proc/dma\n/proc/irq/0/node\n/proc/irq/0/spurious\n/proc/irq/0/smp_affinity\n/proc/irq/0/affinity_hint\n/proc/irq/0/smp_affinity_list\n/proc/irq/0/effective_affinity\n/proc/irq/0/effective_affinity_list\n/proc/irq/1/node\n/proc/irq/1/spurious\n/proc/irq/1/smp_affinity\n/proc/irq/1/affinity_hint\n/proc/irq/1/smp_affinity_list\n/proc/irq/1/effective_affinity\n/proc/irq/1/effective_affinity_list\n/proc/irq/2/node\n/proc/irq/2/spurious\n/proc/irq/2/smp_affinity\n/proc/irq/2/affinity_hint\n/proc/irq/2/smp_affinity_list\n/proc/irq/2/effective_affinity\n/proc/irq/2/effective_affinity_list\n/proc/irq/3/node\n/proc/irq/3/spurious\n/proc/irq/3/smp_affinity\n/proc/irq/3/affinity_hint\n/proc/irq/3/smp_affinity_list\n/proc/irq/3/effective_affinity\n/proc/irq/3/effective_affinity_list\n/proc/irq/4/node\n/proc/irq/4/spurious\n/proc/irq/4/smp_affinity\n/proc/irq/4/affinity_hint\n/proc/irq/4/smp_affinity_list\n/proc/irq/4/effective_affinity\n/proc/irq/4/effective_affinity_list\n/proc/irq/5/node\n/proc/irq/5/spurious\n/proc/irq/5/smp_affinity\n/proc/irq/5/affinity_hint\n/proc/irq/5/smp_affinity_list\n/proc/irq/5/effective_affinity\n/proc/irq/5/effective_affinity_list\n/proc/irq/6/node\n/proc/irq/6/spurious\n/proc/irq/6/smp_affinity\n",
           "ok": true
         },
         {
           "tool": "run_shell",
-          "arg": "$ cd /tmp && mkdir -p /home/runner/work 2>/dev/null; python3 -c \"\nimport json\nb=json.load(open('b.json'))\nprint('model:',b.get('model'),'| models:',[(m['id'],m.get('degraded',False)) for m in b['models']])\na=json.load(open('a.json'))\nprint('routes:',a['routes'])\nprint('succ:',a['success_rate_1h']['success_rate'],a['success_rate_1h']['ok'],a['success_rate_1h']['requests'])\nprint('state_age:',a['state_age_seconds'],'generated_at:',a['generated_at'])\n\"",
-          "result": "model: auto | models: [('auto', False), ('unlimited', False), ('deepseek-v4.1-flash', True)]\nroutes: [{'path': '/v1/chat/completions', 'refusals_15m': 4, 'top_code': 'upstream_capacity', 'top_code_count': 4, 'capacity_refusals_15m': 4, 'capacity_code': 'upstream_capacity'}]\nsucc: 100 128 128\nstate_age: 618 generated_at: 2027-01-02T10:30:56.137Z\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls; cat ops-report.txt 2>/dev/null | tail -20",
-          "result": "/home/runner/work/freein-bot/freein-bot/bot/work\nbot\nlive-check.txt\nopencode-proof\nopencode-turn\nops-report.txt\n/v1/health: status=operational, ok=true, degraded_by=[]\n/health: status=ok, model=auto\nchecked 2027-01-02T09:00Z",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cat >> ops-report.txt <<'EOF'\n--- checked 2027-01-02T10:31Z (scheduled) ---\n/v1/health: status=operational, ok=true, degraded_by=[], storage=ok, state_age=618s, success_rate_1h=100% (128/128)\n/health: status=ok, model=auto, models_source=gateway; deepseek-v4.1-flash flagged degraded (upstream splices its own text into short answers)\nroutes: /v1/chat/completions refusals_15m=4 upstream_capacity (capacity, not an outage)\nEOF\ntail -6 ops-report.txt",
-          "result": "/v1/health: status=operational, ok=true, degraded_by=[]\n/health: status=ok, model=auto\nchecked 2027-01-02T09:00Z--- checked 2027-01-02T10:31Z (scheduled) ---\n/v1/health: status=operational, ok=true, degraded_by=[], storage=ok, state_age=618s, success_rate_1h=100% (128/128)\n/health: status=ok, model=auto, models_source=gateway; deepseek-v4.1-flash flagged degraded (upstream splices its own text into short answers)\nroutes: /v1/chat/completions refusals_15m=4 upstream_capacity (capacity, not an outage)\n",
+          "arg": "$ cat ops-report.txt; echo \"===\"; cat probe-report.txt",
+          "result": "freein health check\n===================\n\nchecked_at_utc: (this run) $(date -u) -- see shell\ncommand:        curl -s -o body -w \"HTTP:%{http_code} TIME:%{time_total}\" https://freein-ai.pages.dev/health\nhttp_status:    200\ntime_total:     0.10s\n\nbody:\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"deepseek-v4.1-flash\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":false},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":true}],\"models_source\":\"gateway\",\"daily_token_cap\":null,\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}\n\nsummary:\n- health: normal. status=\"ok\", HTTP 200, 0.10s.\n- default model: deepseek-v4.1-flash (default:true, label \"DeepSeek V4.1 Flash\") -- from live response.\n- model ids: auto, unlimited, deepseek-v4.1-flash (models_source: gateway).\n- rate limits: 1200 req / 3600s per IP (dsh), 1200 req / 3600s per API key; daily_token_cap null.\n- sessions: /v1/session, ttl default 3600s, max 2592000s.\n- previous run (Wed Dec 30 04:53:52 UTC 2026) also 200/ok, same model -- no change.\n===\nfreein after-fix probe\n======================\n\nchecked_at_utc: $(date -u)\n\nendpoint results:\n- /health            HTTP 200, status ok\n- /v1/models          HTTP 200\n- /v1/sponsor         HTTP 200\n- /v1/session (mint)  HTTP 200 (token issued)\n- /v1/chat/completions (session token) HTTP 200, 4.3s, model=auto, content includes PROBE_OK\n\nchanges vs previous report (Dec 30):\n- default model changed: deepseek-v4.1-flash -> auto\n- daily_token_cap: null -> 1000000 (1M tokens/person/day)\n- deepseek-v4.1-flash now flagged degraded (upstream splices text into short answers)\n- /v1/models now returns only \"auto\" (upstream_models: [\"auto\"])\n\nverdict: service works. chat round-trips successfully. deepseek-v4.1-flash degraded.",
           "ok": true
         }
       ],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\n/v1/health: status=operational, ok=true, degraded_by=[] — storage ok, 128/128 คำขอสำเร็จในชั่วโมงที่ผ่านมา (มี retry เพราะ upstream_capacity 4 ครั้ง แต่ไม่ใช่ระบบล่ม)\n/health: status=ok, โมเดลหลักที่ตอบคือ auto; deepseek-v4.1-flash ถูกทำเครื่องหมายว่า degraded (upstream แทรกข้อความตัวเองในคำตอบสั้น) — บันทึกลง bot/work/ops-report.txt แล้ว",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 18154
+      "answer": "Topic 1 is the first subject on the list, and it usually sets the direction for everything that follows.",
+      "model": "auto",
+      "person": "web:5FiR6KMCPA8q",
+      "ms": 10452
     },
     {
       "id": "r-myeaj7mp03r",
@@ -786,7 +774,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:41:25.897Z",
+  "updated_at": "2027-01-02T10:41:54.642Z",
   "routines": {
     "9": {
       "name": "9",
@@ -809,10 +797,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2027-01-02T10:41:25.447Z",
+      "last_run": "2026-12-30T05:06:18.421Z",
       "last_status": "ok",
-      "last_run_id": "r-myeak1jxlei",
-      "count": 5
+      "last_run_id": "r-my9o9sfb06h",
+      "count": 4
     },
     "handoff": {
       "name": "handoff",
@@ -827,10 +815,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:40:33.335Z",
-      "last_status": "error",
-      "last_run_id": "r-myeaj7mp03r",
-      "count": 296
+      "last_run": "2027-01-02T10:41:54.642Z",
+      "last_status": "ok",
+      "last_run_id": "r-myeaku0ujmn",
+      "count": 297
     },
     "webtest": {
       "name": "webtest",
