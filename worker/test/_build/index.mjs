@@ -65,8 +65,8 @@ const png = (b64) => new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt
   headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
 });
 
-const json = (o, status = 200) =>
-  new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const json = (o, status = 200, extra) =>
+  new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...(extra || {}) } });
 
 // raw.githubusercontent.com is CDN-cached for 5 minutes and ignores a cache-busting query,
 // so a run committed a minute ago would still read as missing. The contents API is never stale.
@@ -432,6 +432,18 @@ async function nameThread(env, rec, token, turn) {
   }
 }
 
+// How often a name we do not serve arrives, and which one. One upsert per miss in D1, so the
+// question "one caller or many" has an answer that survives the isolate.
+async function countModelMiss(env, asked) {
+  const day = new Date().toISOString().slice(0, 10);
+  const name = String(asked || "").slice(0, 64);
+  if (!env.DB) return;
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS bot_model_miss (day TEXT NOT NULL, asked TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, asked))").run();
+    await env.DB.prepare("INSERT INTO bot_model_miss (day, asked, n) VALUES (?, ?, 1) ON CONFLICT(day, asked) DO UPDATE SET n = n + 1").bind(day, name).run();
+  } catch {}
+}
+
 async function appSay(req, env, ctx) {
   // Everything that is not needed to answer the person goes on waitUntil: the POST is what they
   // feel when they press send, and it was waiting on a memory write, a key check and a sponsor
@@ -543,6 +555,10 @@ async function appSay(req, env, ctx) {
   // credential (Ash, 1 Jan). The list is the two ids /v1/models publishes; `unlimited` and
   // `deepseek-v4.1-flash` are retired, and asking for one is a guaranteed refusal.
   const MODELS_OK = ["auto"];
+  // What resolves exactly as asked. A retired id that is still in the catalogue is a deliberate
+  // request and is passed through untouched; only a name the deployment does not know at all is
+  // answered as auto, and then the caller is told which model answered.
+  const MODELS_SERVED = ["auto", "deepseek-v4.1-flash", "unlimited"];
   const want = String(b.model || "").trim();
   let keyOk = false;
   if (key && rec && rec.uid && /^fi_[0-9a-f]{32}$/.test(key)) {
@@ -559,11 +575,20 @@ async function appSay(req, env, ctx) {
       try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok: keyOk }) }); } catch {}
     })());
   }
-  // An id the API does not serve is not offered to anybody, key or not.
-  if (want && !MODELS_OK.includes(want)) {
-    return withCookie(json({ ok: false, code: "unknown_model",
-      error: "freein serves " + MODELS_OK.join(" and ") + ". Pick one of those." }, 400), null);
+  // A name we do not know is answered as auto rather than refused. The old guard returned 400 here
+  // and left a "safe substitution" below it that could never run, because the only requests that
+  // reached it had already passed the guard: health showed 15 unknown_model refusals in an hour,
+  // about one in nine requests, hidden under a 100% success rate. A stale id in an installed client
+  // is not the person's fault and it will never re-run its setup, so it gets an answer.
+  const chosen = !want ? "auto" : (MODELS_SERVED.includes(want) ? want : "auto");
+  const substituted = !!want && chosen !== want;
+  if (substituted) {
+    // The raw name is kept: it is how we tell one internal caller with a stale id from many
+    // installed clients that will never be updated.
+    console.error("app/say: model name not served, answered as auto", JSON.stringify({ asked: want.slice(0, 64) }));
+    later(countModelMiss(env, want));
   }
+  const modelHeader = substituted ? { "x-freein-model": chosen } : null;
   const convKey = sid ? sid.slice(0, 12) : "";
   // No code, no key: the conversation is marked anonymous, and an anonymous answer is held in
   // this instance's memory for a couple of minutes instead of being written down anywhere.
@@ -578,7 +603,7 @@ async function appSay(req, env, ctx) {
     : codeOn ? (codeOn === OWNER_CODE(env) ? "owner" : "code:" + codeOn)
     : ("web:" + (convKey || "unknown"));
   const payload = { update_id: "app-" + Date.now(), text: text.slice(0, 800), chat: chatId, who: "app", person,
-    model: MODELS_OK.includes(want) ? want : "auto", at: new Date().toISOString() };
+    model: chosen, at: new Date().toISOString() };
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
   // answered when it wakes instead of being handed to GitHub, which never answered one.
@@ -610,7 +635,7 @@ async function appSay(req, env, ctx) {
   if (alive) later(sponsorLine(env, "cc.statusline", "th", 2500));
   // The token goes back to the page that asked, and to nobody else: it is the only way to read
   // this one answer, and reading it deletes it.
-  return withCookie(json({ ok: true, route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || undefined }), ck);
+  return withCookie(json({ ok: true, route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || undefined, ...(substituted ? { model: chosen } : {}) }, 200, modelHeader), ck);
 }
 
 // What the page asks on load: am I in, how many free messages are left, and what has been said.
