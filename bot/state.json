@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mydwlniatda",
+      "at": "2027-01-02T04:10:37.708Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "I want to buy a cheap air fryer under $60, what do you recommend?",
+      "status": "ok",
+      "steps": [],
+      "answer": "I don't have live price or stock data here, so I can't confirm current prices — treat any model name below as a starting point to check, not a quote.\n\nIn the under-$60 range, what usually matters more than brand:\n- Basket style, roughly 2–4 litres, if you're cooking for one or two people; larger ones cost more and heat less evenly when full.\n- Around 1500W or more, and a nonstick basket that's easy to clean.\n- A model with decent recent reviews and a warranty, rather than the cheapest unknown brand — cheap air fryers often fail on the heating element or the nonstick coating.\n- Sales are common, so a model that normally runs a bit above $60 may dip under it.\n\nWorth checking: COSORI, Instant Vortex, and Tefal entry models are commonly seen in that bracket. Check the actual price at the retailer before buying, and confirm the wattage and basket size for your needs.\n\nWhat's your country and roughly how many people are you cooking for? That narrows it a lot.",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 9930
+    },
+    {
       "id": "r-mydwik8fhzd",
       "at": "2027-01-02T04:08:07.458Z",
       "bot": "main",
@@ -614,24 +628,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 3077
-    },
-    {
-      "id": "r-mybrv5x3wzy",
-      "at": "2026-12-31T16:22:26.365Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "latency probe 3 1798734136 reply with the single word ok",
-      "status": "ok",
-      "steps": [],
-      "answer": "ok",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 5254
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T04:08:07.458Z",
+  "updated_at": "2027-01-02T04:10:37.708Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -663,10 +663,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T04:08:07.458Z",
+      "last_run": "2027-01-02T04:10:37.708Z",
       "last_status": "ok",
-      "last_run_id": "r-mydwik8fhzd",
-      "count": 231
+      "last_run_id": "r-mydwlniatda",
+      "count": 232
     }
   }
 }
