@@ -241,5 +241,21 @@ async function run(env) {
   check("and the attempt ends ready", rec && rec.result === "ready", rec);
 }
 
+// 13. a real status answer is several kilobytes, and the state is not in the first 600 characters
+{
+  const padding = "x".repeat(2500);
+  const t = makeEnv({
+    depth: dead(3 * 60 * 1000 + 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: (url) => {
+      if (url.endsWith("/start")) return Response.json({ ok: true });
+      return Response.json({ id: "cs-1", startupStages: [{ stage: "REQUESTING_MACHINE", note: padding }], state: "CLOUD_SPACE_STATE_READY" });
+    },
+  });
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("a long status answer is parsed whole, not as a slice", rec && rec.result === "ready", rec);
+}
+
 console.log(`\n${pass}/${pass + fail} passed`);
 if (fail) process.exit(1);

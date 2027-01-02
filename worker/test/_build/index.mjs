@@ -1820,6 +1820,23 @@ async function studioStartGet(env) {
   try { return JSON.parse((await env.BOTKV.get("studio_start")) || "null"); } catch { return null; }
 }
 
+async function studioStartRecord(env) {
+  const rec = await studioStartGet(env);
+  if (!rec) return null;
+  return { ...rec, age_ms: rec.at ? Date.now() - Number(rec.at) : null };
+}
+
+// What the watch would do at this instant, computed from the same numbers it acts on, so /health
+// answers "is it watching, and what does it see" rather than only "what did the last attempt do".
+function studioWatch(env, depth) {
+  const beat = depth ? Number(depth.beat || 0) : 0;
+  const unclaimed = depth ? Number(depth.oldest_unclaimed_ms || 0) : null;
+  if (!depth) return { action: "unknown", detail: "no queue reading" };
+  if (beat && Date.now() - beat < 90000) return { action: "idle", detail: "the Studio is beating", oldest_unclaimed_ms: unclaimed };
+  if (unclaimed === null || unclaimed < STUDIO_UNCLAIMED_MS) return { action: "waiting", oldest_unclaimed_ms: unclaimed, starts_at_ms: STUDIO_UNCLAIMED_MS };
+  return { action: "due", oldest_unclaimed_ms: unclaimed };
+}
+
 async function studioStartSet(env, rec) {
   // One write per attempt, not per poll: /health reads this, and a person looking at health should
   // see the last attempt with its reason rather than a silent nothing.
@@ -1964,8 +1981,13 @@ async function ensureStudioStarted(env, now = Date.now(), force = false) {
     await new Promise((r) => setTimeout(r, pollMs));
     try {
       const r = await fetch(cfg.status_url, { headers: { authorization: auth, accept: "application/json" } });
-      const text = (await r.text()).slice(0, 600);
-      let j = null; try { j = JSON.parse(text); } catch {}
+      // Parsed whole, truncated only for the log. A Studio's status answer is several kilobytes -
+      // startup stages, compute config, ssh details - so parsing a 600-character slice always failed
+      // and every answer read as "no state", which would have made a READY Studio look like it never
+      // came up.
+      const full = await r.text();
+      const text = full.slice(0, 600);
+      let j = null; try { j = JSON.parse(full); } catch {}
       const state = studioReadyFrom(j);
       last = state + " (" + r.status + ") " + text.slice(0, 120);
       if (state === "ready") {
@@ -2998,14 +3020,15 @@ export default {
       try { cfg = JSON.parse((await env.BOTKV.get("lightning:studio")) || "null"); } catch {}
       const tok = await lightningToken(env);
       if (!tok.token) return json({ ok: false, step: "token", detail: tok.error || "no token" }, 200);
-      let status = 0, body = "";
+      let status = 0, body = "", state = "unknown";
       try {
         const r = await fetch(cfg.status_url, { headers: { authorization: "Bearer " + tok.token, accept: "application/json" } });
         status = r.status;
-        body = (await r.text()).slice(0, 400);
+        const full = await r.text();
+        body = full.slice(0, 600);
+        try { state = studioReadyFrom(JSON.parse(full)); } catch { state = "unknown"; }
       } catch (e) { body = "threw: " + String((e && e.message) || e).slice(0, 200); }
-      let state = "unknown";
-      try { state = studioReadyFrom(JSON.parse(body)); } catch {}
+
       // ?start=1 runs the real start path, but only when Lightning says the machine is not running:
       // starting a Studio that is serving people is not something a probe may do, and a start that
       // is only ever proved against a stub is not proved.
@@ -3043,7 +3066,11 @@ export default {
         // How long the oldest queued turn has waited with nobody holding it: the number the Studio
         // watch acts on, so a person reading health sees the same thing the watch sees.
         studio_unclaimed_ms: queueInfo && typeof queueInfo.oldest_unclaimed_ms === "number" ? queueInfo.oldest_unclaimed_ms : null,
-        studio_start: await studioStartGet(env),
+        // The age matters as much as the result: the record only changes when an attempt is made,
+        // so an old one shown without its age reads as the current state and sent the bot lane
+        // looking for a version that was not deployed. It was deployed; the record was from 18:55.
+        studio_start: await studioStartRecord(env),
+        studio_watch: studioWatch(env, queueInfo),
       });
     }
     // The page now lives on the public host. Old links keep working: a browser is sent there,
