@@ -2,6 +2,27 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye4lcahbwe",
+      "at": "2027-01-02T07:54:17.251Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Name three things a Durable Object can store.",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"Durable Objects store what can they store three things\" (tavily):\n\n1. Durable Objects — Part 4. Layers of memory — tiered storage | Zundal\n   https://zundal.github.io/digimom/en/post/durableObject4\n   Inside a DO, think three tiers: L0 memory (fast, volatile), L1 SQLite (strongly consistent, private to the object), L2 outside (R2, D1, queues — long-term and shared). Recent messages and presence → L0 cache; message bodies and settings → L\n2. cloudflare - durable object\n   https://chanchann.github.io/blog/journal/2025/07/04/cf-durable-object.html\n   # What Are Durable Objects? Key characteristics of Durable Objects include: - Persistent Storage: Each Durable Object has its own private, transactional, and strongly consistent storage (up to 10 GB per object with SQLite backend), which is\n3. Cloudflare Agent Is a Durable Object: State Model\n   https://truvisory.com/agents-mcp/agents-sdk-durable-objects\n   # The Cloudflare Agent Is a Durable Object: How Per-Agent State Works The moment you write `class MyAgent extends Agent`, three things are true: the instance has persistent state that survives restarts, deploys, and failures; it’s a single-\n4. What even are Cloudflare Durable Objects? | Boris Tane\n   https://boristane.com/blog/what-are-cloudflare-durable-objects\n   # What even are Cloudflare Durable Objects? ## The Four Storage Layers Think of it like this: in-memory state is your desk (fast, temporary), KV storage is your desk drawer (fast, persistent, small items), SQLite is your filing cabinet (str\n5. why cloudflare durable objects matter for GTM work\n   https://www.youtube.com/watch?v=L8IxnfU8e2Y\n   # why cloudflare durable objects matter for GTM work ## Transcript And so we need a way to actually manage all of these requests to be more coordinated. And so I found this to be very helpful when using Cloudflare durable objects. And so th\n6. Durable Objects Finally Make Sense\n   https://www.youtube.com/watch?v=k4UXEfZf3sc&vl=en\n   # Durable Objects Finally Make Sense ## Transcript Every client in the same room can connect to the same durable object. So when one client sends a message, the durable object can store it and then send it out to everyone currently connecte",
+          "ok": true
+        }
+      ],
+      "answer": "1. Persistent key-value state (JSON objects, counters, settings) using its storage API, backed by SQLite or KV and surviving restarts and deploys.\n2. An in-memory cache of recent data, like the last few messages or presence, for fast reads while the object is alive.\n3. Logs or an event/message history the object keeps and can read back later, such as a conversation thread or audit trail.",
+      "model": "auto",
+      "person": "web:jaDaJbgIE_0A",
+      "ms": 7082
+    },
+    {
       "id": "r-mye4k5ze0td",
       "at": "2027-01-02T07:53:18.046Z",
       "bot": "main",
@@ -672,24 +693,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 2214
-    },
-    {
-      "id": "r-mycgyifxlz9",
-      "at": "2027-01-01T04:04:49.765Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "reply with the word counted and nothing else",
-      "status": "ok",
-      "steps": [],
-      "answer": "counted",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 2056
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T07:53:18.046Z",
+  "updated_at": "2027-01-02T07:54:17.251Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -721,10 +728,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T07:53:18.046Z",
+      "last_run": "2027-01-02T07:54:17.251Z",
       "last_status": "ok",
-      "last_run_id": "r-mye4k5ze0td",
-      "count": 238
+      "last_run_id": "r-mye4lcahbwe",
+      "count": 239
     },
     "webtest": {
       "name": "webtest",
