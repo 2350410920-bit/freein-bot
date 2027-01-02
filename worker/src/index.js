@@ -27,6 +27,7 @@ document.getElementById("m").textContent=j.ok?("Saved. "+j.len+" characters."):"
 .catch(function(){document.getElementById("m").textContent="Could not reach the worker.";});};
 </script></body></html>`;
 import APP from "./app.html";
+import ACCOUNT from "./account.html";
 import APP_LOCK from "./app-lock.html";
 import SW from "./sw.mjs";
 import { ICON192, ICON512 } from "./icons.mjs";
@@ -317,19 +318,24 @@ async function codeGet(env, code) {
 // The anonymous allowance. One constant, so the number the page prints and the number the
 // server enforces cannot drift apart.
 const TRIAL_MESSAGES = 3;
+
+// One switch for the day Google sign-in is the only door. While it is true a code opens the console
+// exactly as it does now. Flip it to false and the code path refuses with a plain message while the
+// Google path is untouched - the whole change is this constant.
+const INVITE_CODES_ON = true;
 // What a spent allowance says here. Same voice as the trial message: what happened, and where to fix
 // it - the link is in the sentence, not only in a button, so a client that prints text still shows it.
 const QUOTA_TEXT_BOT =
-  "\u0e42\u0e04\u0e27\u0e15\u0e32\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49\u0e2b\u0e21\u0e14\u0e41\u0e25\u0e49\u0e27 \u0e14\u0e39\u0e42\u0e06\u0e29\u0e13\u0e32\u0e2a\u0e31\u0e49\u0e19 \u0e46 \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e2d\u0e35\u0e01 25% \u0e17\u0e35\u0e48 https://freein-ai.pages.dev/bot?quota=1 \u2014 \u0e42\u0e04\u0e27\u0e15\u0e32\u0e01\u0e25\u0e31\u0e1a\u0e21\u0e32\u0e40\u0e15\u0e47\u0e21\u0e15\u0e2d\u0e19\u0e40\u0e17\u0e35\u0e48\u0e22\u0e07\u0e04\u0e37\u0e19";
+  "Today's allowance is spent. Tap the dot by the model, then Top up, to keep going. It comes back at midnight Bangkok.";
 
 async function appSay(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   const text = String(b.text || "").trim();
   const key = String(b.key || "").trim();
-  if (!text) return json({ ok: false, code: "empty", error: "\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21" }, 400);
+  if (!text) return json({ ok: false, code: "empty", error: "Write something first." }, 400);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
-  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
+  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "Too fast. Wait a moment and send it again." }, 429);
 
   // The key path is unchanged: whoever brings the key is never asked for anything.
   const byok = !!key && key === env.DEMO_KEY;
@@ -345,7 +351,7 @@ async function appSay(req, env) {
       // machine we have. Ash's design is try three, then sign in.
       if (used >= TRIAL_MESSAGES) {
         return withCookie(json({ ok: false, code: "code", need_code: true, left: 0,
-          error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 20 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
+          error: "That is the " + TRIAL_MESSAGES + " free messages. Sign in to keep going." }, 402), ck);
       }
       // No code, no key: the count goes up, the words are not kept. Nothing to recall later.
       rec = await sessPut(env, sid, { n: used + 1 }, []);
@@ -918,6 +924,39 @@ async function appReward(req, env) {
 // unless the caller has a session that is inside; and it can only ever touch the pool of the person
 // that session already spends as, so it cannot move anyone else's allowance. A wrong or missing
 // token answers 404, so the route does not advertise itself.
+// What the person signed in here actually holds. One place, so the console page and the app overlay
+// cannot disagree: the address Google gave us, when the account started, how much allowance is left,
+// and how many turns are stored for it.
+async function appAccount(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  const inside = !!(rec && (rec.gate || rec.uid));
+  if (!inside) return json({ ok: false, inside: false }, 401);
+  let pct = 100, can_topup = false;
+  try {
+    const q = await quotaRead(env, await personOf(env, rec, sid));
+    pct = Number(q.pct);
+    if (!isFinite(pct)) pct = 100;
+    can_topup = !!q.can_topup;
+  } catch {
+    // An allowance we cannot read is not evidence that it is spent.
+    pct = 100;
+  }
+  const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.text; });
+  return json({
+    ok: true,
+    email: (rec && rec.email) || null,
+    kind: rec && rec.uid ? "google" : "invite code",
+    since: rec && rec.gate && rec.gate.at ? String(rec.gate.at).slice(0, 10) : null,
+    turns: msgs.length,
+    pct: pct,
+    can_topup: can_topup,
+    recent: msgs.slice(-5).map(function (m) {
+      return { role: m.role || "", text: String(m.text).slice(0, 200) };
+    }),
+  });
+}
+
 async function appQuotaTest(req, env) {
   const want = String(env.QUOTA_TEST_KEY || "");
   const got = String(req.headers.get("x-quota-test-key") || "");
@@ -1106,6 +1145,12 @@ async function appClaim(req, env) {
   // A Google identity, verified here before anything is created. With one, the code is only
   // needed the first time: an account that already exists signs in without spending another.
   const idToken = String(b.id_token || "").trim();
+  // The switch above, applied where a code would otherwise be spent: refused before anything is
+  // read, written or minted, so a code that arrives after the door closes leaves no trace.
+  if (code && !idToken && !INVITE_CODES_ON) {
+    return json({ ok: false, code: "invite_off", need_google: true,
+      error: "Invite codes are closed. Sign in with Google to keep going." }, 403);
+  }
   // The credential this device already holds, from an earlier code claim. The app carries a token
   // and not this worker's cookie, so without it a phone that claimed with a code could not hand
   // its thread over at sign-in. Taken from the body or from the Authorization header.
@@ -2095,7 +2140,22 @@ export default {
       const sid = await readSid(req, env);
       const rec = sid ? await sessGet(env, sid) : null;
       const inside = !!(rec && (rec.gate || rec.uid));
-      return new Response(inside ? APP : APP_LOCK, {
+      // The Google client id goes into the gate page at serve time: it is public, and putting it
+      // there means the page never carries a stale copy of it.
+      const html = (inside ? APP : APP_LOCK).split("__GOOGLE_CLIENT_ID__").join(String(env.GOOGLE_CLIENT_ID || ""));
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+    // The account console: the same person's own data on one page. Served to a session that is
+    // inside it and to nobody else; a request without one is sent to the app, which draws the gate.
+    if (url.pathname === "/account") {
+      const asid = await readSid(req, env);
+      const arec = asid ? await sessGet(env, asid) : null;
+      if (!(arec && (arec.gate || arec.uid))) {
+        return Response.redirect("https://freein-ai.pages.dev/app", 302);
+      }
+      return new Response(ACCOUNT, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });
     }
@@ -2208,6 +2268,7 @@ export default {
     if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/quota") return appQuota(req, env);
+    if (url.pathname === "/api/app/account") return appAccount(req, env);
     if (url.pathname === "/api/app/reward" && req.method === "POST") return appReward(req, env);
     if (url.pathname === "/api/app/quota/test" && req.method === "POST") return appQuotaTest(req, env);
     if (url.pathname === "/elo-sdk.js") {

@@ -267,6 +267,20 @@
   .adslot:empty{display:none}
   .adslot iframe,.adslot img,.adslot ins{max-width:100%;display:block}
   [hidden]{display:none!important}
+
+  .acct{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);overflow:auto;padding:20px}
+  .acctin{max-width:560px;margin:0 auto}
+  .acct h2{font-size:19px;margin:0 0 2px}
+  .acctwho{color:var(--dim);font-size:13px;margin:0 0 18px;word-break:break-all}
+  .acctsec{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+  .acctrow{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+  .acctrow span:first-child{color:var(--dim)}
+  .acctbar{height:6px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:6px 0 8px}
+  .acctbar i{display:block;height:100%;background:var(--ink);opacity:.6;width:100%}
+  .acctnote{color:var(--dim);font-size:13px;margin:10px 0 0;line-height:1.5}
+  .acctx{position:absolute;top:14px;right:16px;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+  .acctdel{height:36px;padding:0 14px;border-radius:10px;border:1px solid #b3261e;background:transparent;color:#b3261e;font:inherit;font-size:14px;cursor:pointer}
+  .qacct{background:transparent;color:var(--ink);border:1px solid var(--line);height:30px;padding:0 12px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -339,7 +353,8 @@
 <div class="quota" id="quota" hidden role="status" aria-live="polite">
   <div class="qbar"><i id="qfill"></i></div>
   <p class="qtext" id="qtext"></p>
-  <button class="qad" id="qad" type="button" hidden>ดูโฆษณาเพื่อใช้ต่อ</button>
+  <button class="qad" id="qad" type="button" hidden>Top up</button>
+  <button class="qacct" id="qacct" type="button">Account</button>
 </div>
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
@@ -348,6 +363,32 @@
   </button>
 </form>
 <p class="foot">Free because a sponsor pays for one line. No account, no email, no card.</p>
+<div class="acct" id="acct" hidden>
+  <div class="acctin">
+    <button class="acctx" id="acctx" type="button" aria-label="Close">&times;</button>
+    <h2>Your account</h2>
+    <p class="acctwho" id="acctwho">&mdash;</p>
+    <div class="acctsec">
+      <div class="acctbar"><i id="acctfill"></i></div>
+      <div class="acctrow"><span>Allowance left today</span><span id="acctpct">&mdash;</span></div>
+      <div class="acctrow"><span>Resets</span><span>midnight Bangkok</span></div>
+    </div>
+    <div class="acctsec">
+      <div class="acctrow"><span>Signed in with</span><span id="acctkind">&mdash;</span></div>
+      <div class="acctrow"><span>Account since</span><span id="acctsince">&mdash;</span></div>
+      <div class="acctrow"><span>Conversation turns</span><span id="acctturns">&mdash;</span></div>
+      <p class="acctnote">The allowance and the conversation belong to the account. Signing in on a
+        second device shows the same percentage and the same thread. A device that never signs in
+        keeps its own allowance and its own thread.</p>
+    </div>
+    <div class="acctsec">
+      <p class="acctnote" style="margin:0 0 10px">Deleting removes the stored conversation and what
+        was remembered from it. It cannot be undone.</p>
+      <button class="acctdel" id="acctdel" type="button">Delete my account data</button>
+      <p class="acctnote" id="acctmsg"></p>
+    </div>
+  </div>
+</div>
 <div class="adstrip" id="adstrip" hidden><span class="adlab">Ad</span><div id="adbox"></div></div>
 <p class="adsoff" id="adsoff" hidden><button type="button" id="adsoffbtn">Turn off ads</button> <span>· the sponsor line stays</span></p>
 
@@ -864,7 +905,7 @@
         if (typeof j.left === "number") { ME = ME || {}; ME.left = j.left; paintGate(); }
         if (j.code === "quota") {
           paintQuota({ ok: true, inside: true, pct: 0, can_topup: !!j.can_topup });
-          add({ role: "bot", text: j.error || "โควตาวันนี้หมดแล้ว", at: new Date().toISOString(), err: true });
+          add({ role: "bot", text: j.error || "Today's allowance is spent.", at: new Date().toISOString(), err: true });
           return;
         }
         if (j.code === "code") {
@@ -936,15 +977,15 @@
     if (dot) {
       dot.hidden = false;
       dot.className = "qdot" + (out ? " out" : pct <= 25 ? " low" : "");
-      dot.setAttribute("aria-label", out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้");
+      dot.setAttribute("aria-label", out ? "Today's allowance is spent" : pct + "% of today's allowance left");
     }
     var f = $("#qfill"); if (f) f.style.width = pct + "%";
-    var t = $("#qtext"); if (t) t.textContent = out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้";
+    var t = $("#qtext"); if (t) t.textContent = out ? "Today's allowance is spent." : pct + "% of today's allowance left.";
     var b = $("#qad");
     if (b) {
       b.hidden = !(out && quotaCanTopUp);
       b.disabled = !!creditInFlight;
-      b.textContent = creditInFlight ? "กำลังเพิ่มโควตา…" : "เพิ่มโควตา";
+      b.textContent = creditInFlight ? "Topping up…" : "Top up";
     }
     // When the day is spent the notice belongs in the conversation, not in a bar: one message in
     // the thread, posted once, saying what happened and carrying the way to top up.
@@ -953,7 +994,7 @@
       try { localStorage.setItem("freein-quota-notice", quotaToday()); } catch (e) {}
       add({
         role: "bot",
-        text: "โควตาวันนี้หมดแล้ว แตะจุดข้างโมเดล แล้วกดเพิ่มโควตาเพื่อใช้ต่อได้เลย",
+        text: "Today's allowance is spent. Tap the dot by the model, then Top up, to keep going.",
         at: new Date().toISOString(),
         quota: true,
         quota_action: true
@@ -986,7 +1027,7 @@
     if (creditInFlight) return; // a second tap while the first is landing is not a second credit
     creditInFlight = true;
     var b = $("#qad");
-    if (b) { b.disabled = true; b.textContent = "กำลังเพิ่มโควตา…"; }
+    if (b) { b.disabled = true; b.textContent = "Topping up…"; }
     mark("press");
     fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: "press" }) })
       .then(function (r) { return r.json(); })
@@ -997,7 +1038,7 @@
       .catch(function () {})
       .then(function () {
         creditInFlight = false;
-        var b2 = $("#qad"); if (b2) { b2.disabled = false; b2.textContent = "เพิ่มโควตา"; }
+        var b2 = $("#qad"); if (b2) { b2.disabled = false; b2.textContent = "Top up"; }
       });
   }
   (function () {
@@ -1219,6 +1260,39 @@
     });
   });
   try { if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show); } catch (e) {}
+})();
+</script>
+<script>
+(function () {
+  var box = document.getElementById("acct");
+  function t(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+  function open() {
+    box.hidden = false;
+    fetch("/api/app/account", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (a) {
+      if (!a || !a.ok) { t("acctwho", "You are not signed in."); return; }
+      t("acctwho", a.email || "Signed in with an invite code");
+      t("acctkind", a.kind === "google" ? "Google" : "invite code");
+      t("acctsince", a.since || "\u2014");
+      t("acctturns", a.turns);
+      var pct = Math.max(0, Math.min(100, Number(a.pct)));
+      if (!isFinite(pct)) pct = 100;
+      t("acctpct", pct + "%");
+      var f = document.getElementById("acctfill"); if (f) f.style.width = pct + "%";
+    }).catch(function () { t("acctwho", "Could not read the account."); });
+  }
+  var openBtn = document.getElementById("qacct");
+  if (openBtn) openBtn.addEventListener("click", open);
+  var closeBtn = document.getElementById("acctx");
+  if (closeBtn) closeBtn.addEventListener("click", function () { box.hidden = true; });
+  var del = document.getElementById("acctdel");
+  if (del) del.addEventListener("click", function () {
+    if (!confirm("Delete the stored conversation and what was remembered from it?")) return;
+    del.disabled = true;
+    fetch("/api/app/delete", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { t("acctmsg", j && j.ok ? "Deleted." : "Could not delete: " + ((j && j.error) || "unknown")); })
+      .catch(function () { t("acctmsg", "Could not reach the server."); });
+  });
 })();
 </script>
 </body>

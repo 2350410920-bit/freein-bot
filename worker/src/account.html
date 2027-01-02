@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>freein · account</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{color-scheme:light dark;--bg:#fff;--bg2:#f4f4f4;--ink:#0a0a0a;--ink2:#4a4a4a;--line:#e3e3e3;--good:#0a7d32;--bad:#b3261e}
+  @media (prefers-color-scheme: dark){:root{--bg:#0b0b0b;--bg2:#161616;--ink:#f2f2f2;--ink2:#a9a9a9;--line:#272727;--good:#5ad17f;--bad:#f2705f}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:28px 18px 64px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--ink2);font-size:13px;margin:0 0 24px}
+  section{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px;background:var(--bg2)}
+  h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+  .row span:first-child{color:var(--ink2)}
+  .bar{height:6px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;background:var(--ink);opacity:.6}
+  button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+  button.danger{border-color:var(--bad);color:var(--bad)}
+  a{color:inherit}
+  .note{color:var(--ink2);font-size:13px;margin:10px 0 0}
+  .msg{padding:8px 10px;border-left:2px solid var(--line);margin:6px 0;font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Your account</h1>
+  <p class="sub" id="who">Loading…</p>
+
+  <section>
+    <h2>Daily allowance</h2>
+    <div class="bar"><i id="fill" style="width:100%"></i></div>
+    <div class="row"><span>Left today</span><span id="pct">—</span></div>
+    <div class="row"><span>Resets</span><span>midnight Bangkok</span></div>
+    <button id="topup" type="button" hidden>Top up</button>
+    <p class="note" id="topupnote" hidden></p>
+  </section>
+
+  <section>
+    <h2>What is kept</h2>
+    <div class="row"><span>Conversation turns</span><span id="turns">—</span></div>
+    <div class="row"><span>Account since</span><span id="since">—</span></div>
+    <div class="row"><span>Sign-in</span><span id="kind">—</span></div>
+    <p class="note">The allowance and the conversation belong to the account, so signing in on a
+      second device shows the same percentage and the same thread. A device that never signs in has
+      its own allowance and keeps its own thread on that device.</p>
+  </section>
+
+  <section>
+    <h2>Recent turns</h2>
+    <div id="recent"></div>
+  </section>
+
+  <section>
+    <h2>Delete</h2>
+    <p class="note">Deleting removes the stored conversation and what is remembered from it. It
+      cannot be undone.</p>
+    <button class="danger" id="del" type="button">Delete my account data</button>
+    <p class="note" id="delmsg"></p>
+  </section>
+
+  <p class="note"><a href="/app">Back to the bot</a></p>
+</main>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  fetch("/api/app/account", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (a) {
+      if (!a || !a.ok) { el("who").textContent = "You are not signed in."; return; }
+      el("who").textContent = a.email ? a.email : "Signed in with a code, not a Google account";
+      el("kind").textContent = a.email ? "Google" : "invite code";
+      el("turns").textContent = a.turns;
+      el("since").textContent = a.since || "—";
+      var pct = Math.max(0, Math.min(100, Number(a.pct) || 0));
+      el("pct").textContent = pct + "%";
+      el("fill").style.width = pct + "%";
+      el("recent").innerHTML = (a.recent && a.recent.length)
+        ? a.recent.map(function (m) { return '<div class="msg">' + esc(String(m.text || "").slice(0, 160)) + "</div>"; }).join("")
+        : '<p class="note">Nothing stored yet.</p>';
+      if (pct <= 0 && a.can_topup) {
+        el("topup").hidden = false;
+        el("topup").addEventListener("click", function () {
+          el("topup").disabled = true;
+          fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: "press" }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.ok) location.reload(); })
+            .catch(function () { el("topup").disabled = false; });
+        });
+      }
+    })
+    .catch(function () { el("who").textContent = "Could not read the account."; });
+
+  el("del").addEventListener("click", function () {
+    if (!confirm("Delete the stored conversation and what was remembered from it?")) return;
+    el("del").disabled = true;
+    fetch("/api/app/delete", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        el("delmsg").textContent = j && j.ok ? "Deleted." : "Could not delete: " + ((j && j.error) || "unknown");
+      })
+      .catch(function () { el("delmsg").textContent = "Could not reach the server."; });
+  });
+})();
+</script>
+</body>
+</html>
