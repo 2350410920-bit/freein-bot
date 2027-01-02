@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeavxqqmei",
+      "at": "2027-01-02T10:50:23.868Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "path 2: reply with exactly the number 2",
+      "status": "ok",
+      "steps": [],
+      "answer": "2",
+      "model": "auto",
+      "person": "anon",
+      "ms": 1642
+    },
+    {
       "id": "r-myeavln4ilz",
       "at": "2027-01-02T10:50:10.424Z",
       "bot": "main",
@@ -657,24 +671,10 @@
       "model": "auto",
       "person": "web:iPKOXt6TZCKA",
       "ms": 3578
-    },
-    {
-      "id": "r-mye9tnmgh9n",
-      "at": "2027-01-02T10:20:38.595Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "name one thing DNS does",
-      "status": "ok",
-      "steps": [],
-      "answer": "DNS translates human-readable domain names (like example.com) into IP addresses that computers use to connect.",
-      "model": "auto",
-      "person": "web:iPKOXt6TZCKA",
-      "ms": 2411
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:50:10.424Z",
+  "updated_at": "2027-01-02T10:50:23.868Z",
   "routines": {
     "9": {
       "name": "9",
@@ -715,10 +715,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:50:10.424Z",
+      "last_run": "2027-01-02T10:50:23.868Z",
       "last_status": "ok",
-      "last_run_id": "r-myeavln4ilz",
-      "count": 311
+      "last_run_id": "r-myeavxqqmei",
+      "count": 312
     },
     "webtest": {
       "name": "webtest",
