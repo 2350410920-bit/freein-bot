@@ -2,6 +2,27 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye5p9uzza8",
+      "at": "2027-01-02T08:25:18.934Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "What time do Chiang Mai Sunday walking street markets start?",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"Chiang Mai Sunday walking street market start time\" (tavily):\n\n1. Sunday Walking Street Chiang Mai: Hours & What to Eat\n   https://www.thaiholidayguide.com/attraction/chiang-mai-sunday-walking-street\n   # Sunday Walking Street Market, Chiang Mai Every Sunday from 16:00, Chiang Mai’s Sunday Walking Street Market takes over the Old City: 1.1km of Ratchadamnoen Road closes to traffic and fills with food stalls, silver vendors, hill-tribe text\n2. Chiang Mai Sunday Walking Street (2026–27): Hours, Route, Food | Best Things to Do in Chiang Mai\n   https://bestthingstodoinchiangmai.com/markets/sunday-walking-street\n   # Sunday Walking Street, Chiang Mai: hours, route, food and tips The Sunday Walking Street (Sunday night market) runs every Sunday from 16:00 to 22:00 along Ratchadamnoen Road from Tha Phae Gate into the Old City, according to the governmen\n3. Sunday Walking Street Chiang Mai: Complete Guide from Tha Phae Gate to Wat Phra Singh\n   https://www.feel-chiang-mai.com/street-food-markets/sunday-tha-phae-walking-street-guide\n   # Sunday Walking Street Chiang Mai: Complete Guide from Tha Phae Gate to Wat Phra Singh ## Opening Hours, Best Time to Visit and Seasonality ### Official Hours and When Stalls Really Get Going Sunday Walking Street runs approximately 4:00 p\n4. Sunday Walking Street in Chiang Mai – Best Market Experience\n   https://asiaeyestravel.com/sunday-walking-street-in-chiang-mai\n   The Sunday Walking Street is located on Rachadamnoen Road, stretching from Tha Phae Gate to Wat Phra Singh in the Old City. The market runs every Sunday from 5:00 PM to 10:30 PM, with vendors setting up their stalls in the late afternoon. A\n5. Chiang Mai Walking Streets 2026: Complete Saturday & Sunday Night Market Guide\n   https://www.feel-chiang-mai.com/street-food-markets/chiang-mai-walking-streets-guide\n   # Chiang Mai Walking Streets 2026: Complete Saturday & Sunday Night Market Guide ## Key Takeaways - Sunday Walking Street: Ratchadamnoen Road, Old City - every Sunday, ~4 PM to 11 PM. Enter from Tha Phae Gate. - Saturday Walking Street: Wua\n6. Chiang Mai Sunday Walking Street Market Guide 2027\n   https://www.chiangmai-trip.com/destinations/sunday-walking-street\n   Sunday Walking Street, Chiang Mai # Sunday Walking Street The Ratchadamnoen Sunday market: what to expect, when to go, and how to eat and shop without the crush of crowds. ## Chiang Mai: Evening Local Street Food Market Tour Check availabil",
+          "ok": true
+        }
+      ],
+      "answer": "Chiang Mai's Sunday Walking Street (Ratchadamnoen Road, Old City) starts around **4:00 PM (16:00)** every Sunday and runs until about 10:30–11:00 PM. Vendors often begin setting up in the late afternoon, so arriving near 4 PM gets you the freshest picks with thinner crowds.",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 5675
+    },
+    {
       "id": "r-mye5navd9vh",
       "at": "2027-01-02T08:23:45.586Z",
       "bot": "main",
@@ -726,24 +747,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 3734
-    },
-    {
-      "id": "r-mychn7mwg0x",
-      "at": "2027-01-01T04:24:01.319Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "say one word",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 1215
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:23:45.586Z",
+  "updated_at": "2027-01-02T08:25:18.934Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -775,10 +782,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:23:45.586Z",
+      "last_run": "2027-01-02T08:25:18.934Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5navd9vh",
-      "count": 253
+      "last_run_id": "r-mye5p9uzza8",
+      "count": 254
     },
     "webtest": {
       "name": "webtest",
