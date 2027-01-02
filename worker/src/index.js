@@ -372,7 +372,9 @@ async function nameThread(env, rec, token, turn) {
   const ask = "Name this conversation the way a person would label it: 2 to 4 words, English, specific. " +
     "Never 'New chat', never a number. Then put it in a group of related conversations.\n" +
     (groups.length ? "Existing groups: " + groups.join(", ") + ". Reuse one if it fits; only invent a new one if none does, and never a group for a single conversation.\n" : "There are no groups yet.\n") +
-    "Reply with exactly two lines:\ntitle: <the name>\ngroup: <the group, or - if it belongs on its own>\n\n" + convo;
+    "Reply with exactly two lines, like this example and with no placeholders:\n" +
+    "title: Sourdough starter troubleshooting\ngroup: Cooking\n" +
+    "Use a single dash for the group when the conversation belongs on its own.\n\n" + convo;
   try {
     const r = await apiCall(env, "/v1/chat/completions", {
       method: "POST",
