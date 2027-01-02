@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye5eobbgzf",
+      "at": "2027-01-02T08:17:02.684Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Explain DNS in one sentence.",
+      "status": "ok",
+      "steps": [],
+      "answer": "DNS (Domain Name System) is the internet's phone book that translates human-readable domain names like example.com into the IP addresses computers use to find each other.",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 3909
+    },
+    {
       "id": "r-mye5e1i6hc3",
       "at": "2027-01-02T08:16:32.027Z",
       "bot": "main",
@@ -679,24 +693,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 1183
-    },
-    {
-      "id": "r-mychh0rlwry",
-      "at": "2027-01-01T04:19:12.234Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "say one word",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 969
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:16:32.027Z",
+  "updated_at": "2027-01-02T08:17:02.684Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -728,10 +728,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:16:32.027Z",
+      "last_run": "2027-01-02T08:17:02.684Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5e1i6hc3",
-      "count": 245
+      "last_run_id": "r-mye5eobbgzf",
+      "count": 246
     },
     "webtest": {
       "name": "webtest",
