@@ -2,6 +2,39 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mydunhm2uag",
+      "at": "2027-01-02T03:16:05.754Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ echo \"--- v1/health ---\"; curl -s -m 20 https://freein-ai.pages.dev/v1/health; echo; echo \"--- health ---\"; curl -s -m 20 https://freein-ai.pages.dev/health; echo",
+          "result": "--- v1/health ---\n{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":226,\"impression_buffer\":{\"buffered\":25,\"alarm_at\":1798859672844,\"tries\":174,\"last_error\":\"D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR\",\"flushed_total\":3},\"generated_epoch\":1798859532,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-02T03:12:13.348Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"per_address_per_window\":3,\"window_seconds\":600,\"per_address_per_day\":10,\"on_refusal\":\"429 mint_rate_limited with retry-after\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":0,\"ok\":0,\"failed\":0,\"retired_requests\":229,\"retired_failed\":0,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":null,\"rate_meaningful\":false,\"rate_note\":\"too few requests in the last hour to read a rate from: 0 of a 20 minimum, so the counts are published and the percentage is not\",\"capacity_refusals\":0,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. No real requests were recorded in the last hour, so there is no success figure to show.\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-02T03:05:03.000Z\",\"last_latency_ms\":1151,\"probe_interval_minutes\":15,\"uptime_24h\":99,\"uptime_7d\":99,\"probes_24h\":96,\"probes_7d\":202}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"2026-12-30T00:50:03.000Z\",\"probes\":3,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T20:40:03.000Z\",\"ended\":\"2026-12-29T21:10:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-29T20:25:03.000Z\",\"ended\":\"2026-12-29T21:40:03.000Z\",\"probes\":5,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T19:25:03\n… (ตัด 3830 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/health | python3 -c \"\nimport sys,json\nd=json.load(sys.stdin)\nfor k in ['status','ok','degraded_by','generated_at','model','models','answer','model_used']:\n    if k in d: print(k,'=',json.dumps(d[k],ensure_ascii=False)[:600])\nprint('KEYS',list(d.keys()))\n\"",
+          "result": "status = \"ok\"\nmodel = \"auto\"\nmodels = [{\"id\": \"auto\", \"label\": \"auto\", \"default\": true}, {\"id\": \"unlimited\", \"label\": \"unlimited\", \"default\": false}, {\"id\": \"deepseek-v4.1-flash\", \"label\": \"DeepSeek V4.1 Flash\", \"default\": false, \"degraded\": true, \"note\": \"degraded; the upstream splices its own text into this model's short answers\"}]\nKEYS ['service', 'status', 'model', 'models', 'models_source', 'daily_token_cap', 'limits', 'auth', 'client', 'sessions', 'sponsor_mode', 'endpoints']\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cat >> bot/work/ops-report.txt <<'EOF'\n[2027-01-02T03:12Z] /v1/health status=operational ok=true degraded_by=[] state_age=226s\n  /health status=ok model=auto (degraded model: deepseek-v4.1-flash)\n  note: impression_buffer last_error \"D1_ERROR: too many SQL variables\", buffered=25, tries=174, flushed_total=3\nEOF\ntail -4 bot/work/ops-report.txt",
+          "result": "  /health status=ok model=auto; models_source=gateway; deepseek-v4.1-flash flagged degraded (upstream splices text into short answers)\n[2027-01-02T03:12Z] /v1/health status=operational ok=true degraded_by=[] state_age=226s\n  /health status=ok model=auto (degraded model: deepseek-v4.1-flash)\n  note: impression_buffer last_error \"D1_ERROR: too many SQL variables\", buffered=25, tries=174, flushed_total=3\n",
+          "ok": true
+        }
+      ],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\n/v1/health: status=operational, ok=true, degraded_by=[] — ไม่มีอะไร degraded\n/health: status=ok, โมเดลที่ตอบคือ auto (deepseek-v4.1-flash ถูกทำเครื่องหมาย degraded)\n\nบันทึกลง bot/work/ops-report.txt แล้ว ข้อสังเกตเดียว: impression buffer มี error D1 too many SQL variables ค้าง (buffered 25, flushed_total 3) ยังไม่กระทบสถานะ",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 11536
+    },
+    {
       "id": "r-mydu471lzvj",
       "at": "2027-01-02T03:01:13.427Z",
       "bot": "ops",
@@ -1425,73 +1458,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 41639
-    },
-    {
-      "id": "r-myd97uttl56",
-      "at": "2027-01-01T17:17:05.945Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s https://freein-ai.pages.dev/v1/health; echo; echo ---; curl -s https://freein-ai.pages.dev/health",
-          "result": "{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":430,\"impression_buffer\":{\"buffered\":24,\"alarm_at\":1798823358653,\"tries\":53,\"last_error\":\"D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR\",\"flushed_total\":3},\"generated_epoch\":1798823338,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-01T17:08:59.179Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"per_address_per_window\":3,\"window_seconds\":600,\"per_address_per_day\":10,\"on_refusal\":\"429 mint_rate_limited with retry-after\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":1,\"ok\":1,\"failed\":0,\"retired_requests\":4,\"retired_failed\":0,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":null,\"rate_meaningful\":false,\"rate_note\":\"too few requests in the last hour to read a rate from: 1 of a 20 minimum, so the counts are published and the percentage is not\",\"capacity_refusals\":0,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 1 of 1 real requests succeeded (null%).\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-01T16:50:04.000Z\",\"last_latency_ms\":970,\"probe_interval_minutes\":15,\"uptime_24h\":97.9,\"uptime_7d\":98.8,\"probes_24h\":96,\"probes_7d\":162}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"2026-12-30T00:50:03.000Z\",\"probes\":3,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T20:40:03.000Z\",\"ended\":\"2026-12-29T21:10:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-29T20:25:03.000Z\",\"ended\":\"2026-12-29T21:40:03.000Z\",\"probes\":5,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2026-12-29T19:25:03.000Z\",\"ended\":\"2026-12-29T19:40:03.000Z\",\"probes\n… (ตัด 3769 ตัวอักษร)",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ echo \"== v1/health ==\"; curl -s https://freein-ai.pages.dev/v1/health | python3 -c \"import sys,json; d=json.load(sys.stdin); print('status:', d.get('status')); print('ok:', d.get('ok')); print('degraded_by:', d.get('degraded_by')); print('storage:', d.get('storage')); print('models:', [(m['id'],m['state']) for m in d.get('models',[])]); print('impression_buffer:', d.get('impression_buffer'))\"; echo; echo \"== /health ==\"; curl -s https://freein-ai.pages.dev/health | python3 -c \"import sys,json; d=json.load(sys.stdin); print(json.dumps(d, ensure_ascii=False, indent=2))\"",
-          "result": "== v1/health ==\nstatus: operational\nok: True\ndegraded_by: []\nstorage: ok\nmodels: [('auto', 'ok')]\nimpression_buffer: {'buffered': 24, 'alarm_at': 1798823358653, 'tries': 53, 'last_error': 'D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR', 'flushed_total': 3}\n\n== /health ==\n{\n  \"service\": \"freein\",\n  \"status\": \"ok\",\n  \"model\": \"auto\",\n  \"models\": [\n    {\n      \"id\": \"auto\",\n      \"label\": \"auto\",\n      \"default\": true\n    },\n    {\n      \"id\": \"unlimited\",\n      \"label\": \"unlimited\",\n      \"default\": false\n    },\n    {\n      \"id\": \"deepseek-v4.1-flash\",\n      \"label\": \"DeepSeek V4.1 Flash\",\n      \"default\": false,\n      \"degraded\": true,\n      \"note\": \"degraded; the upstream splices its own text into this model's short answers\"\n    }\n  ],\n  \"models_source\": \"gateway\",\n  \"daily_token_cap\": null,\n  \"limits\": {\n    \"dsh\": {\n      \"requests\": 1200,\n      \"window_seconds\": 3600,\n      \"scope\": \"per IP address\",\n      \"key_required\": false\n    },\n    \"key\": {\n      \"requests\": 1200,\n      \"window_seconds\": 3600,\n      \"scope\": \"per key\",\n      \"key_required\": true,\n      \"mint\": \"/v1/keys\"\n    }\n  },\n  \"auth\": \"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\n  \"client\": {\n    \"header\": \"x-freein-sponsor\",\n    \"value\": \"client\",\n    \"only\": \"the freein plugin for DeepSeek Harness (dsh)\"\n  },\n  \"sessions\": {\n    \"endpoint\": \"/v1/session\",\n    \"ttl_seconds\": 3600,\n    \"ttl_max_seconds\": 2592000,\n    \"refresh\": \"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\n    \"legacy_client_header\": false\n  },\n  \"sponsor_mode\": \"slot\",\n  \"endpoints\": [\n    \"/v1/models\",\n    \"/v1/session\",\n    \"/v1/sponsor\",\n    \"/v1/sponsor/requests\",\n    \"/v1/keys\",\n    \"/v1/chat/completions\",\n    \"/v1/messages\",\n    \"/v1/messages/count_tokens\",\n    \"/v1/responses\"\n  ]\n}\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 - <<'EOF'\nimport urllib.request, json, datetime\ndef get(u):\n    return json.load(urllib.request.urlopen(u, timeout=15))\na = get(\"https://freein-ai.pages.dev/v1/health\")\nb = get(\"https://freein-ai.pages.dev/health\")\nlines = []\nlines.append(f\"time: {datetime.datetime.utcnow().isoformat()}Z\")\nlines.append(f\"/v1/health status={a.get('status')} ok={a.get('ok')} degraded_by={a.get('degraded_by')} storage={a.get('storage')} models={[(m['id'],m['state']) for m in a.get('models',[])]}\")\nlines.append(f\"/health status={b.get('status')} model={b.get('model')}\")\nlines.append(f\"/health degraded models: {[(m['id'], m.get('note')) for m in b.get('models',[]) if m.get('degraded')]}\")\nopen(\"/home/user/bot/work/ops-report.txt\",\"w\").write(\"\\n\".join(lines)+\"\\n\") if False else None\nimport os\np = \"/home/user/bot/work/ops-report.txt\"\nif not os.path.exists(\"/home/user/bot/work\"):\n    p = \"/bot/work/ops-report.txt\"\nopen(p,\"w\").write(\"\\n\".join(lines)+\"\\n\")\nprint(\"\\n\".join(lines)); print(\"saved:\", p)\nEOF",
-          "result": "Traceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\n  File \"<stdin>\", line 3, in get\n  File \"/usr/lib/python3.14/urllib/request.py\", line 187, in urlopen\n    return opener.open(url, data, timeout)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 493, in open\n    response = meth(req, response)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 602, in http_response\n    response = self.parent.error(\n        'http', request, response, code, msg, hdrs)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 531, in error\n    return self._call_chain(*args)\n           ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls -la; echo ---; ls -la /bot/work 2>/dev/null | head",
-          "result": "/home/runner/work/freein-bot/freein-bot/bot/work\ntotal 28\ndrwxr-xr-x 5 runner runner 4096 Jan  1 17:15 .\ndrwxr-xr-x 5 runner runner 4096 Jan  1 17:15 ..\n-rw-r--r-- 1 runner runner    0 Jan  1 17:15 .gitkeep\ndrwxr-xr-x 3 runner runner 4096 Jan  1 17:15 bot\n-rw-r--r-- 1 runner runner   21 Jan  1 17:15 live-check.txt\ndrwxr-xr-x 2 runner runner 4096 Jan  1 17:15 opencode-proof\ndrwxr-xr-x 2 runner runner 4096 Jan  1 17:15 opencode-turn\n-rw-r--r-- 1 runner runner  323 Jan  1 17:15 ops-report.txt\n---\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/runner/work/freein-bot/freein-bot/bot/work && { echo \"== /v1/health ==\"; curl -s https://freein-ai.pages.dev/v1/health; echo; echo \"== /health ==\"; curl -s https://freein-ai.pages.dev/health; echo; } > /tmp/h.txt 2>&1; python3 - <<'EOF'\nimport json\na = json.load(open('/tmp/h.txt')) if False else None\nEOF\ncurl -s https://freein-ai.pages.dev/v1/health | python3 -c \"import sys,json;d=json.load(sys.stdin);print('v1 status:',d['status'],'ok:',d['ok'],'degraded_by:',d['degraded_by'],'storage:',d['storage'],'models:',[(m['id'],m['state']) for m in d['models']],'buffered:',d['impression_buffer']['buffered'],'last_error:',d['impression_buffer']['last_error'])\" > /tmp/a.txt; curl -s https://freein-ai.pages.dev/health | python3 -c \"import sys,json;d=json.load(sys.stdin);print('/ health:',d['status'],'model:',d['model'],'degraded:',[(m['id'],m.get('note')) for m in d['models'] if m.get('degraded')])\" > /tmp/b.txt; { echo \"report $(date -u +%Y-%m-%dT%H:%M:%SZ)\"; cat /tmp/a.txt; cat /tmp/b.txt; } > ops-report.txt; cat ops-report.txt",
-          "result": "report 2027-01-01T17:16:37Z\nv1 status: operational ok: True degraded_by: [] storage: ok models: [('auto', 'ok')] buffered: 24 last_error: D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR\n/ health: ok model: auto degraded: [('deepseek-v4.1-flash', \"degraded; the upstream splices its own text into this model's short answers\")]\n",
-          "ok": true
-        },
-        {
-          "tool": "read_file",
-          "arg": "bot/work/ops-report.txt",
-          "result": "freein health check 2027-01-01T16:31:58Z\n/v1/health: status=operational ok=True storage=ok degraded_by=[]\n/health (model): status=ok model=auto degraded=deepseek-v4.1-flash\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cat /home/runner/work/freein-bot/freein-bot/bot/work/ops-report.txt; echo ---; date -u",
-          "result": "report 2027-01-01T17:16:37Z\nv1 status: operational ok: True degraded_by: [] storage: ok models: [('auto', 'ok')] buffered: 24 last_error: D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR\n/ health: ok model: auto degraded: [('deepseek-v4.1-flash', \"degraded; the upstream splices its own text into this model's short answers\")]\n---\nFri Jan  1 17:16:49 UTC 2027\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /home/runner/work/freein-bot/freein-bot/bot/work && { echo \"freein health check $(date -u +%Y-%m-%dT%H:%M:%SZ)\"; echo \"/v1/health: status=operational ok=True degraded_by=[] storage=ok models=[auto ok] buffered=24 last_error=D1_ERROR: too many SQL variables\"; echo \"/health: status=ok model=auto degraded=deepseek-v4.1-flash (splices upstream text into short answers)\"; } > ops-report.txt && cat ops-report.txt",
-          "result": "freein health check 2027-01-01T17:16:59Z\n/v1/health: status=operational ok=True degraded_by=[] storage=ok models=[auto ok] buffered=24 last_error=D1_ERROR: too many SQL variables\n/health: status=ok model=auto degraded=deepseek-v4.1-flash (splices upstream text into short answers)\n",
-          "ok": true
-        }
-      ],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nตรวจเสร็จแล้ว\n\n/v1/health อ่านได้ status = operational (ok=True, storage ok, ไม่มี degraded_by)\nโมเดล/health: /health status = ok (model auto) แต่ deepseek-v4.1-flash ถูกเครื่องหมาย degraded ที่ส่งตัวล่ามขึ้นข้อความเองในสั้นๆ\n\nรายงานเขียนที่ bot/work/ops-report.txt แล้ว (buffered 24 รายการมี last_error ด้าน D1 SQL อยู่)",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 73032
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T03:01:13.860Z",
+  "updated_at": "2027-01-02T03:16:06.070Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -1505,10 +1475,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2027-01-02T03:01:13.427Z",
+      "last_run": "2027-01-02T03:16:05.754Z",
       "last_status": "ok",
-      "last_run_id": "r-mydu471lzvj",
-      "count": 63
+      "last_run_id": "r-mydunhm2uag",
+      "count": 64
     },
     "handoff": {
       "name": "handoff",
