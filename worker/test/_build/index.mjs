@@ -432,7 +432,12 @@ async function nameThread(env, rec, token, turn) {
   }
 }
 
-async function appSay(req, env) {
+async function appSay(req, env, ctx) {
+  // Everything that is not needed to answer the person goes on waitUntil: the POST is what they
+  // feel when they press send, and it was waiting on a memory write, a key check and a sponsor
+  // fetch in series - 2.7 s measured on one send. What stays in front of the 200 is only what can
+  // refuse the message: the id, the rate ceiling, the session, the allowance and the queue write.
+  const later = (p) => { try { if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(Promise.resolve(p).catch(() => {})); } catch {} };
   let b = {};
   try { b = await req.json(); } catch {}
   const text = String(b.text || "").trim();
@@ -491,18 +496,21 @@ async function appSay(req, env) {
       const picked = threadFor(rec, text);
       const turn = picked.turn;
       if (picked.isNew) await sessPut(env, sid, { turn: turn, turn_seq: picked.seq });
-      await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn }]);
-      // The account's copy of this turn. The same text with the same second is the same turn, so a
-      // retry writes nothing new.
+      later(sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn }]));
+      // The account's copy of this turn, written behind the response: the person does not wait for
+      // a second store to agree before their message is queued.
       if (rec.token) {
         const now = Math.floor(Date.now() / 1000);
-        await memAppend(env, rec.token, turn, "user", text.slice(0, 800), now, "u" + now + Math.floor(Math.random() * 1e6));
+        later(memAppend(env, rec.token, turn, "user", text.slice(0, 800), now, "u" + now + Math.floor(Math.random() * 1e6)));
       }
     }
   }
 
   // The allowance, before anything is queued: a request with nothing left is answered with the
   // allowance message and the link, so no turn is ever queued only to be refused inside the runner.
+  // The liveness probe runs beside it rather than after it - two round trips that do not depend on
+  // each other have no business being in series on the path a person waits on.
+  const aliveP = studioAlive(env).catch(() => false);
   if (rec && (rec.gate || rec.uid)) {
     try {
       const q = await quotaRead(env, await personOf(env, rec, sid));
@@ -526,9 +534,14 @@ async function appSay(req, env) {
     linkUnit(env, { key, person: "u:" + String(rec.uid) });
   }
   if (key) {
-    const c = await keyCached(env, key);
-    keyOk = c === null ? await keyWorks(key, env) : c;
-    if (c === null) { try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok: keyOk }) }); } catch {} }
+    // A key probe is an upstream round trip and it changes nothing about this message: it warms a
+    // cache for the next one. Behind the response, never in front of it.
+    later((async () => {
+      const c = await keyCached(env, key);
+      if (c !== null) { keyOk = c; return; }
+      keyOk = await keyWorks(key, env);
+      try { await queue(env).fetch("https://q/keyok", { method: "POST", body: JSON.stringify({ key, ok: keyOk }) }); } catch {}
+    })());
   }
   // An id the API does not serve is not offered to anybody, key or not.
   if (want && !MODELS_OK.includes(want)) {
@@ -553,7 +566,7 @@ async function appSay(req, env) {
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
   // answered when it wakes instead of being handed to GitHub, which never answered one.
-  const alive = await studioAlive(env);
+  const alive = await aliveP;
   await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
   // Remembered for a day: long enough to cover a client that retried through a bad network, short
   // enough that the ids a phone generates never accumulate.
@@ -562,7 +575,7 @@ async function appSay(req, env) {
       await env.BOTKV.put(dedupeKey, JSON.stringify({ hash: bodyHash, at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || "" }), { expirationTtl: 86400 });
     } catch {}
   }
-  if (alive) sponsorLine(env, "cc.statusline", "th", 2500).catch(() => {});
+  if (alive) later(sponsorLine(env, "cc.statusline", "th", 2500));
   // The token goes back to the page that asked, and to nobody else: it is the only way to read
   // this one answer, and reading it deletes it.
   return withCookie(json({ ok: true, route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || undefined }), ck);
@@ -2432,7 +2445,7 @@ export default {
       try { await queue(env).fetch("https://q/cron", { method: "POST", body: JSON.stringify({ at: new Date().toISOString(), status, err, drained }) }); } catch {}
     })());
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/api/state" || url.pathname === "/api/state/") {
       const who = await viewer(req, env);
@@ -2678,7 +2691,7 @@ export default {
     }
     if (url.pathname === "/api/app/say" && req.method === "POST") {
       // A throw here used to surface as an opaque 1101 at the edge; say what happened instead.
-      try { return await appSay(req, env); }
+      try { return await appSay(req, env, ctx); }
       catch (e) { return json({ ok: false, code: "crash", error: String((e && e.stack) || e).slice(0, 400) }, 500); }
     }
     if (url.pathname === "/auth/google" && req.method === "GET") return googleStart(req, env, url);
