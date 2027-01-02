@@ -326,7 +326,7 @@ const INVITE_CODES_ON = false;
 // What a spent allowance says here. Same voice as the trial message: what happened, and where to fix
 // it - the link is in the sentence, not only in a button, so a client that prints text still shows it.
 const QUOTA_TEXT_BOT =
-  "Today's allowance is spent. Tap the dot by the model, then Top up, to keep going. It comes back at midnight Bangkok.";
+  "Today's allowance is spent. Tap the percentage by the model, then Top up, to keep going. It comes back at midnight Bangkok.";
 
 async function appSay(req, env) {
   let b = {};
@@ -878,7 +878,9 @@ function internalHeaders(env) {
   return { "content-type": "application/json", "x-internal-key": String(env.INTERNAL_KEY || "") };
 }
 async function quotaRead(env, person) {
-  const r = await apiCall(env, "/v1/internal/quota?person=" + encodeURIComponent(person), { headers: internalHeaders(env) });
+  // fresh=1: the number a surface shows must be the number the next refusal acts on, so this read
+  // never comes from the API's short cache.
+  const r = await apiCall(env, "/v1/internal/quota?fresh=1&person=" + encodeURIComponent(person), { headers: internalHeaders(env) });
   if (!r || !r.ok) throw new Error("quota unreadable");
   return await r.json();
 }
