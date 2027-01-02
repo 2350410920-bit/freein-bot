@@ -25,9 +25,11 @@
         adUnitId: "6b38662bf69731418af2c500",
       });
       await sdk.init();
+      try { window.__eloModule = "ok"; } catch (e2) {}
       return { sdk: sdk, mount: mod.mountEloAd };
     } catch (e) {
       // Fail open: no card, no error on screen, the sponsor line still runs.
+      try { window.__eloModule = "fail: " + (e && e.message ? e.message : String(e)); } catch (e2) {}
       return null;
     }
   })();
@@ -457,9 +459,22 @@
   var eloPending = null;
   var eloAbort = null;
   var eloShownFor = null;
+  // What happened, in order, for whoever is looking at a page that drew no card. Read it with
+  // `__elo.log` in the console: every branch below writes one line, so a single turn says which
+  // one ran instead of leaving it to be guessed at. Bounded, so a long session cannot grow it.
+  var eloLog = [];
+  window.__elo = { log: eloLog, module: function () { return window.__eloModule || "pending"; } };
+  function eloNote(ev, extra) {
+    try {
+      var row = { t: Date.now(), ev: ev };
+      if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) row[k] = extra[k];
+      eloLog.push(row);
+      if (eloLog.length > 200) eloLog.shift();
+    } catch (e) {}
+  }
   function eloStart(question) {
     eloPending = null;
-    if (!window.__eloReady) return;
+    if (!window.__eloReady) { eloNote("no-module-script"); return; }
     var seq = ++koahSeq;
     if (eloAbort) { try { eloAbort.abort(); } catch (e) {} }
     eloAbort = (window.AbortController ? new AbortController() : null);
@@ -471,14 +486,22 @@
     eloPending = {
       seq: seq,
       promise: window.__eloReady.then(function (elo) {
-        if (!elo) return null;
+        if (!elo) { eloNote("module-not-ready", { module: window.__eloModule || "" }); return null; }
+        eloNote("fetch-call", { messages: messages.length });
         return elo.sdk.fetchAds({
           messages: messages,
           chatId: CONV_ID,
           placementType: "in_chat",
           signal: eloAbort ? eloAbort.signal : undefined,
-        }).then(function (r) { return r && r.ad ? { elo: elo, ad: r.ad } : null; });
-      }).catch(function () { return null; }),
+        }).then(function (r) {
+          var has = !!(r && r.ad);
+          eloNote("fetch-settle", { filled: has });
+          return has ? { elo: elo, ad: r.ad } : null;
+        });
+      }).catch(function (e) {
+        eloNote("fetch-error", { error: String((e && e.message) || e).slice(0, 120) });
+        return null;
+      }),
     };
   }
   // The card, or the sponsor line if there is no card. Never both under one answer.
@@ -495,12 +518,13 @@
     if (!adPending) return;
     var m = adPending.m;
     // The ad belongs under the newest answer, and only while that is still the newest one.
-    if (m !== newestAnswer) { adPending = null; return; }
+    if (m !== newestAnswer) { eloNote("dropped-stale", { had: !!adPending.hit }); adPending = null; return; }
     var row = rowOf.get(m);
-    if (!row || !row.isConnected) return; // no row this pass: the next render tries again
+    if (!row || !row.isConnected) { eloNote("pending-row"); return; } // the next render tries again
     var hit = adPending.hit;
     adPending = null;
     if (hit) { mountElo(row, hit, m.text); return; }
+    eloNote("placed-koah");
     mountKoah(row, m.text);
   }
 
@@ -515,7 +539,9 @@
         openUrl: function (u) { window.open(u, "_blank", "noopener"); },
       });
       eloShownFor = answer;
+      eloNote("placed-elo");
     } catch (e) {
+      eloNote("mount-error", { error: String((e && e.message) || e).slice(0, 120) });
       // A card that cannot be drawn is not an answer to leave blank: the sponsor line goes in its
       // place, into the row that exists now.
       mountKoah(row, answer);
@@ -626,7 +652,7 @@
     $("#offline").hidden = on;
   }
 
-  function add(m) { THREAD.push(m); save(); render(); if (m && m.role === "bot" && !m.err) mountAd(thread); }
+  function add(m) { THREAD.push(m); if (m && m.role === "bot") eloNote("answer", { err: !!m.err }); save(); render(); if (m && m.role === "bot" && !m.err) mountAd(thread); }
 
   var adMounted = false;
   function mountStrip() {

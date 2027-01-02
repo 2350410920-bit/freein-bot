@@ -2,7 +2,8 @@
 // network and says the bot is offline instead of showing a broken page. API calls are never
 // cached: a stale answer would be worse than none.
 export default [
-  'const CACHE = "freein-bot-v5";',
+  '// Bumped on every change to this file, so an old cache is dropped when the worker updates.',
+  'const CACHE = "freein-bot-v6";',
   'const SHELL = ["/app", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];',
   'self.addEventListener("install", (e) => {',
   '  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => {}));',
@@ -20,9 +21,13 @@ export default [
   '    e.respondWith(fetch(req).catch(() => caches.match("/app").then((r) => r || new Response("", { status: 503 }))));',
   '    return;',
   '  }',
-  '  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {',
+  '  // Network first for everything this worker owns. It used to be cache first, and that meant a',
+  '  // deploy reached a page that had already been opened only when the cache happened to miss: the',
+  '  // console kept running the previous build, which is a bug report nobody can debug from outside.',
+  '  // The cache is the offline fallback now, not the first answer.',
+  '  e.respondWith(fetch(req).then((res) => {',
   '    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); }',
   '    return res;',
-  '  }).catch(() => caches.match("/app"))));',
+  '  }).catch(() => caches.match(req).then((hit) => hit || caches.match("/app"))));',
   '});',
 ].join("\n");
