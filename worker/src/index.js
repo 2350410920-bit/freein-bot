@@ -1138,6 +1138,36 @@ async function verifyIdToken(env, idToken) {
   return { sub: String(payload.sub), email: String(payload.email || ""), name: String(payload.name || "") };
 }
 
+// A device that signs in for the first time gets the account's thread, not an empty one. The turns
+// already live at the API under the account's own credential, so this reads them once at sign-in and
+// puts them in this device's session; nothing polls for them afterwards.
+async function seedThread(env, sid, token) {
+  if (!sid || !token) return 0;
+  try {
+    const r = await apiCall(env, "/v1/memory/all?limit=40", { headers: { authorization: "Bearer " + token } });
+    const j = await r.json();
+    const rows = Array.isArray(j && j.data) ? j.data.slice() : [];
+    if (!rows.length) return 0;
+    const cur = await sessGet(env, sid);
+    if (cur && Array.isArray(cur.msgs) && cur.msgs.length) return 0;
+    rows.sort((a, b) => (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0));
+    const msgs = rows.map(function (x) {
+      const role = String((x && x.role) || "user");
+      return {
+        role: role === "assistant" || role === "bot" ? "bot" : "user",
+        text: String((x && x.text) || ""),
+        at: new Date(Number(x && x.ts) || Date.now()).toISOString(),
+      };
+    }).filter(function (m) { return m.text; });
+    if (!msgs.length) return 0;
+    await sessPut(env, sid, { msgs: msgs.slice(-40), seeded_from_account: Date.now() });
+    return msgs.length;
+  } catch (e) {
+    console.error("freein bot: could not seed the thread from the account: " + String((e && e.message) || e).slice(0, 120));
+    return 0;
+  }
+}
+
 async function appClaim(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
@@ -1298,6 +1328,9 @@ async function appClaim(req, env) {
     token_expires_in: tok.expires_in || undefined,
     token_at: tok.token ? Date.now() : undefined,
   });
+  // A second device signing in sees the account's thread: the same turns, in the same order, before
+  // it says a word of its own.
+  if (acct && tok && tok.token) await seedThread(env, sid, tok.token);
   return withCookie(
     json({
       ok: true,
