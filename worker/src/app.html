@@ -14,6 +14,8 @@
      depend on a third party for a script it needs. Everything about it is optional: if the module
      fails, the promise rejects and the console behaves exactly as it did before. -->
 <script type="module">
+  // Bump when elo-sdk.js changes: the file is cached for a day, so its URL carries the version.
+  const SDK_V = "1";
   window.__eloReady = (async function () {
     var on = false;
     try { on = new URLSearchParams(location.search).get("elo") === "1"; } catch (e) { on = false; }
@@ -960,7 +962,6 @@
   // Behind ?quota=1 until it is signed off, so it can be looked at before it is the default.
   // The allowance control is part of the page now, not a staging flag: the pill in the model row
   // shows the percentage and opens the panel. Nothing here needs ?quota=1 any more.
-  var SDK_V = "1";
   var QUOTA_ON = true;
 
   // The panel is never shown on its own: the dot opens it, a second tap or a few seconds closes it.
