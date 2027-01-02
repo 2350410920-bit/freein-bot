@@ -181,11 +181,22 @@
   @keyframes bounce{40%{transform:translateY(-4px)}}
 
   /* ---- the daily allowance: a bar, and nothing that reads as a counter ---- */
-  .quota { padding: 0 14px 8px; }
+  /* The allowance panel floats above the composer: it takes no space, so opening it cannot move
+     the composer or the thread. The dot that opens it sits at the end of the model row, which is
+     already there, so nothing reflows when the dot changes state either. */
+  .quota { position: fixed; left: 12px; right: 12px; bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    z-index: 30; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #333);
+    background: var(--bg-2, #16161a); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
   .qbar { height: 5px; border-radius: 999px; background: rgba(127,127,127,.22); overflow: hidden; }
-  .qbar i { display: block; height: 100%; width: 100%; background: currentColor; opacity: .5; transition: width .3s ease; }
+  .qbar i { display: block; height: 100%; width: 100%; background: currentColor; opacity: .5; }
   .qtext { margin: 6px 0 0; font-size: 12px; opacity: .75; }
-  .qad { margin-top: 6px; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #333); background: transparent; color: inherit; font: inherit; font-size: 13px; }
+  .qad { margin-top: 8px; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #333); background: transparent; color: inherit; font: inherit; font-size: 13px; }
+  .qdot { margin-left: auto; width: 22px; height: 22px; padding: 0; border-radius: 999px; border: 1px solid var(--line, #333);
+    background: transparent; color: inherit; opacity: .45; display: inline-flex; align-items: center; justify-content: center; }
+  .qdot i { width: 7px; height: 7px; border-radius: 999px; background: currentColor; display: block; }
+  .qdot.low { opacity: .8; }
+  .qdot.out { opacity: 1; border-color: currentColor; }
+  @media (prefers-reduced-motion: reduce) { .quota, .qdot { transition: none !important; } }
 
   /* ---- the composer ---- */
   form{display:flex;gap:var(--s2);align-items:flex-end;width:100%;max-width:720px;margin:0 auto;
@@ -321,8 +332,9 @@
     <option value="freein-coder">freein-coder</option>
   </select>
   <span class="locknote" id="locknote">A key unlocks the other models.</span>
+  <button class="qdot" id="qdot" type="button" aria-label="Daily allowance" title="Daily allowance" hidden><i></i></button>
 </div>
-<div class="quota" id="quota" hidden>
+<div class="quota" id="quota" hidden role="status" aria-live="polite">
   <div class="qbar"><i id="qfill"></i></div>
   <p class="qtext" id="qtext"></p>
   <button class="qad" id="qad" type="button" hidden>ดูโฆษณาเพื่อใช้ต่อ</button>
@@ -882,27 +894,73 @@
   // Behind ?quota=1 until it is signed off, so it can be looked at before it is the default.
   var QUOTA_ON = (function () { try { return new URLSearchParams(location.search).get("quota") === "1"; } catch (e) { return false; } })();
 
-  function paintQuota(q) {
+  // The panel is never shown on its own: the dot opens it, a second tap or a few seconds closes it.
+  // Nothing here reveals a bar over the conversation unasked.
+  var quotaPct = 100, quotaOut = false, quotaCanTopUp = false, quotaHideTimer = null;
+  function closeQuota() {
+    var box = $("#quota"); if (box) box.hidden = true;
+    if (quotaHideTimer) { clearTimeout(quotaHideTimer); quotaHideTimer = null; }
+  }
+  function openQuota() {
+    var box = $("#quota"); if (!box || !QUOTA_ON) return;
+    box.hidden = false;
+    if (quotaHideTimer) clearTimeout(quotaHideTimer);
+    quotaHideTimer = setTimeout(closeQuota, 6000);
+  }
+  function toggleQuota() {
     var box = $("#quota");
     if (!box) return;
-    if (!QUOTA_ON || !q || !q.ok || !q.inside) { box.hidden = true; return; }
+    if (box.hidden) openQuota(); else closeQuota();
+  }
+
+  function paintQuota(q) {
+    var dot = $("#qdot");
+    if (!QUOTA_ON || !q || !q.ok || !q.inside) {
+      closeQuota();
+      if (dot) dot.hidden = true;
+      return;
+    }
     var pct = Math.max(0, Math.min(100, Number(q.pct) || 0));
     var out = pct <= 0;
-    box.hidden = !(pct <= 25 || out);
+    quotaPct = pct; quotaOut = out; quotaCanTopUp = !!q.can_topup;
+    if (dot) {
+      dot.hidden = false;
+      dot.className = "qdot" + (out ? " out" : pct <= 25 ? " low" : "");
+      dot.setAttribute("aria-label", out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้");
+    }
     var f = $("#qfill"); if (f) f.style.width = pct + "%";
     var t = $("#qtext"); if (t) t.textContent = out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้";
     var b = $("#qad");
     if (b) {
-      b.hidden = !(out && q.can_topup && !!AD_NETWORK);
+      b.hidden = !(out && quotaCanTopUp && !!AD_NETWORK);
       b.disabled = false;
       b.textContent = "ดูโฆษณาเพื่อใช้ต่อ";
     }
     var note = $("#qnote");
     if (note) {
-      note.hidden = !(out && q.can_topup && !AD_NETWORK);
+      note.hidden = !(out && quotaCanTopUp && !AD_NETWORK);
       note.textContent = "การเพิ่มโควตาด้วยโฆษณายังไม่พร้อมใช้งานตอนนี้";
     }
+    // When the day is spent the notice belongs in the conversation, not in a bar: one message in
+    // the thread, posted once, saying what happened and carrying the way to top up.
+    if (out && !quotaNoticed && quotaNoticeDay() !== quotaToday()) {
+      quotaNoticed = true;
+      try { localStorage.setItem("freein-quota-notice", quotaToday()); } catch (e) {}
+      add({
+        role: "bot",
+        text: AD_NETWORK
+          ? "โควตาวันนี้หมดแล้ว ดูโฆษณาสั้น ๆ เพื่อเพิ่มอีก 25% - แตะปุ่มด้านล่างได้เลย"
+          : "โควตาวันนี้หมดแล้ว การเพิ่มโควตาด้วยโฆษณายังไม่พร้อมใช้งานตอนนี้",
+        at: new Date().toISOString(),
+        quota: true,
+        quota_action: !!AD_NETWORK
+      });
+    }
   }
+  var quotaNoticed = false;
+  // One notice a day per device, so a reload does not fill the thread with the same sentence.
+  function quotaToday() { var d = new Date(Date.now() + 7 * 3600 * 1000); return d.toISOString().slice(0, 10); }
+  function quotaNoticeDay() { try { return localStorage.getItem("freein-quota-notice") || ""; } catch (e) { return ""; } }
 
   function loadQuota() {
     if (!QUOTA_ON) return;
@@ -984,6 +1042,8 @@
   (function () {
     var b = $("#qad");
     if (b) b.addEventListener("click", topUp);
+    var dot = $("#qdot");
+    if (dot) dot.addEventListener("click", toggleQuota);
     if (QUOTA_ON) loadQuota();
   })();
 
