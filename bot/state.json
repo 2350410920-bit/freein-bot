@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mydwqlbn1pj",
+      "at": "2027-01-02T04:14:21.670Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "recommend a cheap gaming mouse under $40 to buy",
+      "status": "ok",
+      "steps": [],
+      "answer": "A few solid picks under $40:\n\n- Logitech G203 Lightsync - usually ~$25-30, reliable sensor, good shape for most hands\n- Razer Viper Mini - often ~$25-30, very light, great for FPS\n- Glorious Model O- (wired) - sometimes drops near $40, ultralight honeycomb\n- SteelSeries Rival 3 - ~$30, good for larger hands, durable\n- Pulsar X2 Mini - occasionally under $40 on sale, premium feel\n\nIf you tell me your hand size, grip style (claw/fingertip/palm), and whether you play FPS or MMO, I can narrow it down.",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 3443
+    },
+    {
       "id": "r-mydwprp2fd3",
       "at": "2027-01-02T04:13:45.913Z",
       "bot": "main",
@@ -614,24 +628,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 4699
-    },
-    {
-      "id": "r-mybrxz72nc3",
-      "at": "2026-12-31T16:24:34.199Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "latency probe v2 3 1798734267 reply with the single word ok",
-      "status": "ok",
-      "steps": [],
-      "answer": "ok",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 1833
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T04:13:45.913Z",
+  "updated_at": "2027-01-02T04:14:21.670Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -663,10 +663,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T04:13:45.913Z",
+      "last_run": "2027-01-02T04:14:21.670Z",
       "last_status": "ok",
-      "last_run_id": "r-mydwprp2fd3",
-      "count": 234
+      "last_run_id": "r-mydwqlbn1pj",
+      "count": 235
     }
   }
 }
