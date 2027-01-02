@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mydwprp2fd3",
+      "at": "2027-01-02T04:13:45.913Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "which cheap robot vacuum should I buy under $150?",
+      "status": "ok",
+      "steps": [],
+      "answer": "A few solid picks under $150 right now:\n\n- Eufy RoboVac 11S MAX (~$130): quiet, slim, good on hard floors and low-pile carpet, no app/mapping but reliable.\n- Lefant M210 Pro (~$110): small, handles pet hair well, basic app control.\n- iRobot Roomba 694 (~$150 on sale): strongest brand support, good navigation for the price, louder.\n- ILIFE V3s Pro (~$100): cheapest decent option, great on hard floors, weak on carpet.\n- Shark RV750 (~$120): self-cleaning brushroll helps with hair, but no smart mapping.\n\nTips:\n- Under $150 you won't get LiDAR mapping or auto-empty docks; expect bump-and-clean random navigation.\n- If you have mostly hard floors, the ILIFE or Lefant is fine. Pets or carpet, lean Eufy or Shark.\n- Check refurbished/open-box Roomba 694 on Amazon or iRobot's site for ~$100.\n\nIf you tell me your floor type and pets, I can narrow it to one.",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 6083
+    },
+    {
       "id": "r-mydwmjvvq3t",
       "at": "2027-01-02T04:11:15.270Z",
       "bot": "main",
@@ -614,24 +628,10 @@
       "model": "unlimited",
       "person": "anon",
       "ms": 1833
-    },
-    {
-      "id": "r-mybrxt1xnej",
-      "at": "2026-12-31T16:24:26.379Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "latency probe v2 2 1798734260 reply with the single word ok",
-      "status": "ok",
-      "steps": [],
-      "answer": "ok",
-      "model": "unlimited",
-      "person": "anon",
-      "ms": 1974
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T04:11:15.270Z",
+  "updated_at": "2027-01-02T04:13:45.913Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -663,10 +663,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T04:11:15.270Z",
+      "last_run": "2027-01-02T04:13:45.913Z",
       "last_status": "ok",
-      "last_run_id": "r-mydwmjvvq3t",
-      "count": 233
+      "last_run_id": "r-mydwprp2fd3",
+      "count": 234
     }
   }
 }
