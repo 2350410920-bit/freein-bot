@@ -13,6 +13,7 @@ function check(name, cond, extra) {
 function makeEnv() {
   const kv = new Map();
   const pushed = [];
+  const idemSeen = new Map();
   const env = {
     DEMO_KEY: "demo-key",
     BOTKV: {
@@ -23,11 +24,25 @@ function makeEnv() {
     QUEUE: {
       idFromName: (n) => n,
       get: () => ({
-        // The worker calls the Durable Object as fetch(url, init), not with a Request.
+        // The worker calls the Durable Object as fetch(url, init), not with a Request, and the push
+        // now carries the idempotency record with it: the check, the write and the liveness answer
+        // are one round trip.
         async fetch(req, init) {
           const url = new URL(typeof req === "string" ? req : req.url);
           if (init && init.body) req = { json: async () => JSON.parse(init.body) };
-          if (url.pathname === "/push") { pushed.push(await req.json()); return Response.json({ ok: true }); }
+          if (url.pathname === "/push") {
+            const body = await req.json();
+            const item = body && body.item ? body.item : body;
+            const idem = body && body.idem;
+            if (idem && idem.key) {
+              const prev = idemSeen.get(idem.key);
+              if (prev && prev.hash !== idem.hash) return Response.json({ ok: false, code: "msg_id_reused" }, { status: 409 });
+              if (prev) return Response.json({ ok: true, duplicate: true, route: prev.route, alive: true });
+              idemSeen.set(idem.key, { hash: idem.hash, route: "studio" });
+            }
+            pushed.push(item);
+            return Response.json({ ok: true, id: item.id, alive: true });
+          }
           if (url.pathname === "/pull") return Response.json({ ok: true, updates: [] });
           if (url.pathname === "/cron") return Response.json({ ok: true, last_cron: null });
           return Response.json({ ok: true });

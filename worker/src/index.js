@@ -476,6 +476,7 @@ async function appSay(req, env, ctx) {
   // The key path is unchanged: whoever brings the key is never asked for anything.
   const byok = !!key && key === env.DEMO_KEY;
   let ck = null, sid = null, rec = null, left = null;
+  let userRow = null, userTurn = "";
   if (!byok) {
     sid = await readSid(req, env);
     if (!sid) { const n = await newSid(env); sid = n.id; ck = n.cookie; }
@@ -496,13 +497,10 @@ async function appSay(req, env, ctx) {
       const picked = threadFor(rec, text);
       const turn = picked.turn;
       if (picked.isNew) await sessPut(env, sid, { turn: turn, turn_seq: picked.seq });
-      later(sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn }]));
-      // The account's copy of this turn, written behind the response: the person does not wait for
-      // a second store to agree before their message is queued.
-      if (rec.token) {
-        const now = Math.floor(Date.now() / 1000);
-        later(memAppend(env, rec.token, turn, "user", text.slice(0, 800), now, "u" + now + Math.floor(Math.random() * 1e6)));
-      }
+      // Written after the queue write, and only if this was not a repeat: a retry must not put the
+      // person's words into their thread twice.
+      userRow = { role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn };
+      userTurn = turn;
     }
   }
 
@@ -510,7 +508,6 @@ async function appSay(req, env, ctx) {
   // allowance message and the link, so no turn is ever queued only to be refused inside the runner.
   // The liveness probe runs beside it rather than after it - two round trips that do not depend on
   // each other have no business being in series on the path a person waits on.
-  const aliveP = studioAlive(env).catch(() => false);
   if (rec && (rec.gate || rec.uid)) {
     try {
       const q = await quotaRead(env, await personOf(env, rec, sid));
@@ -566,15 +563,29 @@ async function appSay(req, env, ctx) {
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
   // answered when it wakes instead of being handed to GitHub, which never answered one.
-  const alive = await aliveP;
-  await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+  let pushRes = {};
+  try {
+    const pr = await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify({ item: payload, idem: dedupeKey ? { key: dedupeKey, hash: bodyHash, left, tok: anonTok || "" } : null }) });
+    pushRes = await pr.json();
+  } catch {}
+  if (pushRes && pushRes.duplicate) {
+    return withCookie(json({ ok: true, duplicate: true, route: pushRes.route || "queued", pending: !!pushRes.pending, left: pushRes.left, tok: pushRes.tok || undefined }), ck);
+  }
+  if (userRow && sid) {
+    later(sessPut(env, sid, {}, [userRow]));
+    if (rec && rec.token) {
+      const now = Math.floor(Date.now() / 1000);
+      later(memAppend(env, rec.token, userTurn, "user", String(userRow.text || ""), now, "u" + now + Math.floor(Math.random() * 1e6)));
+    }
+  }
+  if (pushRes && pushRes.code === "msg_id_reused") {
+    return json({ ok: false, code: "msg_id_reused", error: "That message id was already used for different words. Send this one with a new id." }, 409);
+  }
+  const alive = !!pushRes.alive;
   // Remembered for a day: long enough to cover a client that retried through a bad network, short
   // enough that the ids a phone generates never accumulate.
-  if (dedupeKey) {
-    try {
-      await env.BOTKV.put(dedupeKey, JSON.stringify({ hash: bodyHash, at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || "" }), { expirationTtl: 86400 });
-    } catch {}
-  }
+  // The record itself is written by the Durable Object inside the same call that queues the turn,
+  // so a retry cannot slip between the check and the write. Nothing is written from here.
   if (alive) later(sponsorLine(env, "cc.statusline", "th", 2500));
   // The token goes back to the page that asked, and to nobody else: it is the only way to read
   // this one answer, and reading it deletes it.
@@ -1966,10 +1977,36 @@ export class Queue {
     // costs nothing while there is nothing to do.
     this._waiters = new Set();
   }
+  async aliveNow() {
+    // The same five-second rule the worker uses: a beat inside the window means a machine is
+    // pulling. Read here so the send path does not need a second call to ask.
+    try {
+      const at = Number((await this.state.storage.get("beat")) || 0);
+      return !!at && Date.now() - at < 15000;
+    } catch { return false; }
+  }
+
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === "/push") {
-      const item = await req.json();
+      // One round trip: the id check, the queue write and "is the Studio awake" used to be three
+      // calls from the send path, and each of them is a person waiting after they pressed send.
+      // Doing the check here also makes it atomic with the write, which is the only way a retry
+      // can be sure it did not queue a second turn.
+      const body = await req.json();
+      const idem = body && body.idem && body.idem.key ? String(body.idem.key) : "";
+      if (idem) {
+        const was = await this.state.storage.get("idem:" + idem);
+        if (was) {
+          let prev = {};
+          try { prev = JSON.parse(was); } catch {}
+          if (prev.hash && body.idem.hash && prev.hash !== body.idem.hash) {
+            return json({ ok: false, code: "msg_id_reused", error: "That message id was already used for different words. Send this one with a new id." }, 409);
+          }
+          return json({ ok: true, duplicate: true, alive: await this.aliveNow(), route: prev.route || "queued", pending: !!prev.pending, left: prev.left, tok: prev.tok || undefined });
+        }
+      }
+      const item = body && body.item ? body.item : body;
       // Every update gets an id and a time at the door: a claim has to name what it took, and
       // the order a person's turns come out in is the order they went in.
       if (!item.id) item.id = "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
@@ -1979,10 +2016,14 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       // Work exists now, so every runner holding a poll gets an answer immediately. They all wake
       // and try to claim; the storage transaction lets exactly one of them have it.
-      console.log("push", item.id, "waiters", this._waiters.size, "at", Date.now());
+      const alive = await this.aliveNow();
+      if (idem) {
+        const rec = { hash: String(body.idem.hash || ""), at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left: body.idem.left, tok: body.idem.tok || "" };
+        await this.state.storage.put("idem:" + idem, JSON.stringify(rec));
+      }
       for (const wake of [...this._waiters]) { try { wake(); } catch {} }
       this._waiters.clear();
-      return json({ ok: true, n: list.length, id: item.id });
+      return json({ ok: true, n: list.length, id: item.id, alive });
     }
     // One live turn: the runner appends, the page reads from where it left off. Bounded to the
     // last 400 events and swept after two hours, so a busy day cannot grow this without end.
