@@ -845,12 +845,19 @@ async function carryThread(env, fromToken, toToken, sub, code) {
 // the bot have to show the same number. The bot never counts: it asks, and it renders a percentage.
 // The person is the account when there is one, and the session when there is not - a session nobody
 // can tie to an account is its own person, which is the honest answer rather than merging strangers.
+// The API bills an install as install:<sha256(id)>, not install:<id>, so the person a code session
+// spends as has to be built the same way or the bot reads a pool nothing is ever written to.
+async function sha256Hex(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 async function personOf(env, rec, sid) {
   if (rec && rec.uid) return "u:" + String(rec.uid);
   // An invite-code session spends as the install the API bills it under, which is derived from the
   // code itself, so asking about the session id would read a pool nothing is ever written to.
   if (rec && rec.gate && rec.gate.type === "invite" && rec.gate.code) {
-    return "install:" + (await installFor(env, "freein-invite|" + String(rec.gate.code).toUpperCase()));
+    const install = await installFor(env, "freein-invite|" + String(rec.gate.code).toUpperCase());
+    return "install:" + (await sha256Hex(install)).slice(0, 32);
   }
   return "s:" + String(sid || "");
 }
