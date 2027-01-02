@@ -16,6 +16,7 @@ function makeState() {
   const api = {
     async get(k) { return map.has(k) ? structuredClone(map.get(k)) : undefined; },
     async put(k, v) { map.set(k, structuredClone(v)); },
+    async delete(k) { map.delete(k); },
     async transaction(fn) {
       // Serialised like the DO's input gate: the read and the write inside the callback cannot
       // interleave with another caller, which is what makes "still unclaimed" and "mark claimed"
@@ -110,6 +111,22 @@ const ack = (dobj, body) => doFetch(dobj, "/ack", { method: "POST", body: JSON.s
   const results = await Promise.all(Array.from({ length: 5 }, (_, i) => pull(dobj, "?owner=r" + i + "&max=2")));
   const ids = results.flatMap((r) => r.updates.map((u) => u.id));
   check("five runners taking two each get ten distinct updates", ids.length === 10 && new Set(ids).size === 10, ids.length);
+}
+
+// 6. two answers for one conversation both arrive, in the order they were produced
+{
+  const { state } = makeState();
+  const dobj = new Queue(state, {});
+  const put = (item) => doFetch(dobj, "/last?k=conv1", { method: "POST", body: JSON.stringify(item) });
+  const get = () => doFetch(dobj, "/last?k=conv1");
+  await put({ at: "2027-01-02T10:00:01.000Z", text: "the first answer" });
+  await put({ at: "2027-01-02T10:00:02.000Z", text: "the second answer" });
+  const one = await get();
+  const two = await get();
+  check("the first read gets the first answer", one.last && one.last.text === "the first answer", one);
+  check("the second read gets the second, not the same one again", two.last && two.last.text === "the second answer", two);
+  const three = await get();
+  check("after both are read the newest stands in, so a reload is not blank", three.last && three.last.text === "the second answer", three);
 }
 
 console.log("\n" + pass + "/" + (pass + fail) + " passed");

@@ -2090,13 +2090,30 @@ export class Queue {
       return json({ ok: true, at: (await this.state.storage.get("beat")) || 0 });
     }
     if (url.pathname === "/last") {
-      // One answer per conversation. A single global record meant every visitor saw the last
-      // message of whoever spoke before them, photo included.
+      // One answer per conversation, in order. A single slot per conversation was enough while one
+      // turn ran at a time; with several turns in flight two answers can land inside one poll, and
+      // the second overwrote the first before the page ever drew it - a person asked two things and
+      // saw one answer. The answers queue now, and a read takes the oldest unread one, so a page
+      // that polls once a second still draws every answer in the order they were produced.
       const k = url.searchParams.get("k") || "";
       if (req.method === "POST") {
         const item = await req.json();
+        const qk = "app_last_q:" + k;
+        const list = (await this.state.storage.get(qk)) || [];
+        list.push(item);
+        await this.state.storage.put(qk, list.slice(-20));
+        // Kept as well, so a reader that only ever wants the newest (and a page that reloads with
+        // an empty queue) still finds one answer instead of nothing.
         await this.state.storage.put("app_last:" + k, item);
-        return json({ ok: true });
+        return json({ ok: true, queued: list.length });
+      }
+      const qk = "app_last_q:" + k;
+      const list = (await this.state.storage.get(qk)) || [];
+      if (list.length) {
+        const item = list.shift();
+        if (list.length) await this.state.storage.put(qk, list);
+        else await this.state.storage.delete(qk);
+        return json({ ok: true, last: item });
       }
       return json({ ok: true, last: (await this.state.storage.get("app_last:" + k)) || null });
     }
