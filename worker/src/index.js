@@ -1795,17 +1795,16 @@ async function studioAlive(env) {
 // A free Studio sleeps when its window ends and stays down until something starts it, so the bot
 // goes quiet and every message typed into the page waits on a machine that is not there.
 //
-// The signal is the one already in the object: a runner beats every twenty seconds and asks for
-// work every few seconds while it is up, and both stop the moment the container sleeps. Five
-// minutes of complete silence is fifteen missed beats - far past a redeploy, a restart or a slow
-// minute - and with the five-minute cron it means the first fire after a real sleep already acts,
-// so a person waits minutes rather than an afternoon. A shorter window would risk starting a
-// Studio that is merely booting; a longer one would leave the bot down for a whole cron cycle more.
-const STUDIO_SILENCE_MS = 5 * 60 * 1000;
-// The floor, so a Studio that keeps dying cannot be started in a loop: one attempt per twenty
-// minutes. A start plus its boot is a couple of minutes; twenty is long enough that a crash loop
-// costs four attempts an hour, and short enough that a failed start is retried inside the hour.
-const STUDIO_START_FLOOR_MS = 20 * 60 * 1000;
+// The signal is a message that nobody claims, not silence from the runners. A healthy bot with
+// nobody typing claims nothing at all, so a silence trigger would start a live Studio every cycle
+// and burn boot time and credits for nothing. A queued message that has sat unclaimed for three
+// minutes is the real symptom: the normal click-to-claim is about 2.45 s, so three minutes is some
+// seventy times that, and nothing legitimate leaves a person waiting that long.
+const STUDIO_UNCLAIMED_MS = 3 * 60 * 1000;
+// The floor, so a Studio that keeps dying cannot be started in a loop, and so a second start is
+// never fired while one is in flight: boot takes five to six minutes, so one attempt per ten
+// minutes is the tightest that cannot overlap itself.
+const STUDIO_START_FLOOR_MS = 10 * 60 * 1000;
 // How long one attempt waits for READY before it records that it is still starting. The Studio's
 // own boot is a minute or two; four is generous and still leaves the cron invocation well inside
 // its wall clock.
@@ -1849,12 +1848,14 @@ function studioReadyFrom(j) {
 async function ensureStudioStarted(env, now = Date.now()) {
   const depth = await studioDepth(env);
   const beat = depth ? Number(depth.beat || 0) : 0;
+  // A machine that is beating is up; if a message is still unclaimed with a live beat, starting
+  // another Studio would be the wrong answer to a different problem.
   if (beat && now - beat < 90000) return { action: "alive" };
-  const silence = depth ? Number(depth.silence_ms || 0) : STUDIO_SILENCE_MS;
-  if (silence < STUDIO_SILENCE_MS) return { action: "wait", silence_ms: silence };
+  const unclaimed = depth ? Number(depth.oldest_unclaimed_ms || 0) : 0;
+  if (unclaimed < STUDIO_UNCLAIMED_MS) return { action: "wait", oldest_unclaimed_ms: unclaimed };
   const prev = await studioStartGet(env);
   if (prev && prev.at && now - prev.at < STUDIO_START_FLOOR_MS) {
-    return { action: "floor", silence_ms: silence, since_last_ms: now - prev.at, last: prev };
+    return { action: "floor", oldest_unclaimed_ms: unclaimed, since_last_ms: now - prev.at, last: prev };
   }
   let cfg = null;
   try { cfg = JSON.parse((await env.BOTKV.get("lightning:studio")) || "null"); } catch {}
@@ -1864,12 +1865,12 @@ async function ensureStudioStarted(env, now = Date.now()) {
     const missing = !cfg || !cfg.start_url || !cfg.status_url
       ? "no lightning:studio config (start_url, status_url)"
       : (!uid ? "no LIGHTNING_USER_ID" : "no LIGHTNING_API_KEY");
-    const rec = { at: now, result: "not_configured", detail: missing, silence_ms: silence };
+    const rec = { at: now, result: "not_configured", detail: missing, oldest_unclaimed_ms: unclaimed };
     await studioStartSet(env, rec);
     return { action: "start", ...rec };
   }
   const auth = "Basic " + btoa(uid + ":" + key);
-  const base = { at: now, silence_ms: silence, result: "starting", status: 0, detail: "" };
+  const base = { at: now, oldest_unclaimed_ms: unclaimed, result: "starting", status: 0, detail: "" };
   try {
     const r = await fetch(cfg.start_url, {
       method: cfg.method || "POST",
@@ -1964,10 +1965,14 @@ async function d1Ack(env, id, chat) {
 
 async function d1Depth(env) {
   const now = Date.now();
-  const d = await env.DB.prepare("SELECT COUNT(*) AS n FROM bot_queue").first();
+  const d = await env.DB.prepare("SELECT COUNT(*) AS n, MIN(ts) AS oldest FROM bot_queue WHERE lease_until < ?").bind(now).first();
   const b = await env.DB.prepare("SELECT at FROM bot_beat WHERE k = 'studio'").first();
   const beat = b ? Number(b.at) || 0 : 0;
-  return { ok: true, depth: Number((d && d.n) || 0), beat: beat || null, now, silence_ms: beat ? Math.max(0, now - beat) : now, store: "d1" };
+  const oldest = d && d.oldest ? Math.max(0, now - Number(d.oldest)) : 0;
+  return {
+    ok: true, depth: Number((d && d.n) || 0), beat: beat || null, now,
+    silence_ms: beat ? Math.max(0, now - beat) : now, oldest_unclaimed_ms: oldest, store: "d1",
+  };
 }
 
 async function studioPull(req, env) {
@@ -2690,11 +2695,20 @@ export class Queue {
       const beat = (await this.loadBeat()) || 0;
       const now = Date.now();
       const last = Math.max(Number(beat) || 0, this._lastPullAt || 0, this._lastClaimAt || 0, this._born || 0);
+      // The age of the oldest turn nobody holds. This is the signal the Studio watch reads: a
+      // healthy bot with nobody typing has nothing here at all, so it can never trigger a start.
+      let oldest = 0;
+      for (const it of list) {
+        if (Number(it.lease_until) > now) continue;
+        const age = now - (Number(it.ts) || now);
+        if (age > oldest) oldest = age;
+      }
       return json({
         ok: true, depth: list.length, ids: list.map((x) => x.id || ""), waiters: this._waiters.size,
         beat: beat || null, now,
         last_pull_at: this._lastPullAt || 0, last_claim_at: this._lastClaimAt || 0,
         silence_ms: Math.max(0, now - last),
+        oldest_unclaimed_ms: oldest,
       });
     }
     if (url.pathname === "/pull") {
@@ -2935,6 +2949,9 @@ export default {
         // What the last start attempt did, and how long the machine has been silent. A failed
         // start is here on purpose: a Studio that never came back must not look like a quiet one.
         studio_silence_ms: queueInfo && typeof queueInfo.silence_ms === "number" ? queueInfo.silence_ms : null,
+        // How long the oldest queued turn has waited with nobody holding it: the number the Studio
+        // watch acts on, so a person reading health sees the same thing the watch sees.
+        studio_unclaimed_ms: queueInfo && typeof queueInfo.oldest_unclaimed_ms === "number" ? queueInfo.oldest_unclaimed_ms : null,
         studio_start: await studioStartGet(env),
       });
     }

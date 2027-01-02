@@ -51,7 +51,9 @@ function makeEnv({ depth, kvSeed = {}, lightning } = {}) {
   return { env, kv, calls, restore: () => { globalThis.fetch = realFetch; } };
 }
 
-const dead = (silence) => ({ ok: true, depth: 0, ids: [], waiters: 0, beat: null, silence_ms: silence, last_pull_at: 0, last_claim_at: 0 });
+// What the queue object reports. `unclaimed` is the age of the oldest turn nobody holds, which is
+// the only thing that may start a Studio: a healthy bot with nobody typing has nothing unclaimed.
+const dead = (unclaimed) => ({ ok: true, depth: unclaimed ? 1 : 0, ids: [], waiters: 0, beat: null, oldest_unclaimed_ms: unclaimed, silence_ms: 3600000, last_pull_at: 0, last_claim_at: 0 });
 
 async function run(env) {
   // The handler hands its work to waitUntil; holding the promise is what lets the test wait for the
@@ -64,24 +66,31 @@ async function run(env) {
 // 1. a live Studio is left alone
 {
   const now = Date.now();
-  const t = makeEnv({ depth: { ok: true, depth: 0, ids: [], waiters: 3, beat: now - 5000, silence_ms: 5000 } });
+  const t = makeEnv({ depth: { ok: true, depth: 0, ids: [], waiters: 3, beat: now - 5000, oldest_unclaimed_ms: 0 } });
   await run(t.env); t.restore();
   check("a beating Studio is not started", t.calls.lightning.length === 0, t.calls.lightning.length);
   check("and nothing is recorded as an attempt", !t.kv.get("studio_start"), t.kv.get("studio_start"));
 }
 
-// 2. silence under the threshold waits
+// 2. nobody typing is not a reason to start anything
 {
-  const t = makeEnv({ depth: dead(60 * 1000) });
+  const t = makeEnv({ depth: dead(0) });
   await run(t.env); t.restore();
-  check("a two minute silence waits", t.calls.lightning.length === 0, t.calls.lightning.length);
+  check("an hour of quiet with an empty queue starts nothing", t.calls.lightning.length === 0, t.calls.lightning.length);
   check("and records no attempt", !t.kv.get("studio_start"), t.kv.get("studio_start"));
+}
+
+// 2b. a message that has been waiting less than three minutes waits
+{
+  const t = makeEnv({ depth: dead(2 * 60 * 1000) });
+  await run(t.env); t.restore();
+  check("a turn unclaimed for two minutes waits", t.calls.lightning.length === 0, t.calls.lightning.length);
 }
 
 // 3. five minutes of silence with no configuration says so instead of failing silently
 {
   const t = makeEnv({
-    depth: dead(6 * 60 * 1000),
+    depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
   });
   t.env.LIGHTNING_USER_ID = ""; t.env.LIGHTNING_API_KEY = "";
@@ -95,7 +104,7 @@ async function run(env) {
 // 4. silence, credential, config: start once, poll until READY
 {
   const t = makeEnv({
-    depth: dead(6 * 60 * 1000),
+    depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
     lightning: (url, init, n) => (url.endsWith("/start") ? Response.json({ ok: true }) : Response.json({ status: n >= 4 ? "READY" : "PENDING" })),
   });
@@ -111,7 +120,7 @@ async function run(env) {
 // 5. the floor stops a second start inside twenty minutes
 {
   const t = makeEnv({
-    depth: dead(6 * 60 * 1000),
+    depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: {
       "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }),
       studio_start: JSON.stringify({ at: Date.now() - 60 * 1000, result: "failed", detail: "start answered 500" }),
@@ -128,7 +137,7 @@ async function run(env) {
 // 6. a refused start is a failure in the record, not silence
 {
   const t = makeEnv({
-    depth: dead(6 * 60 * 1000),
+    depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
     lightning: () => new Response("quota exhausted for this account", { status: 429 }),
   });
@@ -143,7 +152,7 @@ async function run(env) {
 // 7. an accepted start that never says READY is recorded as still starting
 {
   const t = makeEnv({
-    depth: dead(6 * 60 * 1000),
+    depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
     lightning: (url) => (url.endsWith("/start") ? Response.json({ ok: true }) : Response.json({ status: "PENDING" })),
   });
@@ -156,13 +165,13 @@ async function run(env) {
 // 8. /health shows the record, and the silence
 {
   const t = makeEnv({
-    depth: dead(6 * 60 * 1000),
+    depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: { studio_start: JSON.stringify({ at: Date.now(), result: "failed", detail: "start answered 500" }) },
   });
   const r = await worker.fetch(new Request("https://freein.test/health"), t.env, { waitUntil: () => {} });
   const j = await r.json();
   t.restore();
-  check("/health reports the silence in seconds of ms", j.studio_silence_ms === 6 * 60 * 1000, j.studio_silence_ms);
+  check("/health reports the unclaimed age the watch acts on", j.studio_unclaimed_ms === 3 * 60 * 1000 + 1000, j.studio_unclaimed_ms);
   check("/health shows the last start attempt", j.studio_start && j.studio_start.result === "failed", j.studio_start);
 }
 
