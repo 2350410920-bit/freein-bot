@@ -18,7 +18,7 @@
     try { on = new URLSearchParams(location.search).get("elo") === "1"; } catch (e) { on = false; }
     if (!on) return null;
     try {
-      var mod = await import("https://esm.sh/@elo-ads/web-sdk/core@0.9.0");
+      var mod = await import("https://esm.sh/@elo-ads/web-sdk@0.9.0");
       var sdk = new mod.EloSDK({
         publisherId: "6b3863e0f69731418af2b39f",
         adUnitId: "6b38662bf69731418af2c500",
