@@ -1768,6 +1768,129 @@ async function studioAlive(env) {
   return !!t && Date.now() - Number(t) < 90000;
 }
 
+// ---- starting the Studio when it has gone to sleep ---------------------------------------------
+// A free Studio sleeps when its window ends and stays down until something starts it, so the bot
+// goes quiet and every message typed into the page waits on a machine that is not there.
+//
+// The signal is the one already in the object: a runner beats every twenty seconds and asks for
+// work every few seconds while it is up, and both stop the moment the container sleeps. Five
+// minutes of complete silence is fifteen missed beats - far past a redeploy, a restart or a slow
+// minute - and with the five-minute cron it means the first fire after a real sleep already acts,
+// so a person waits minutes rather than an afternoon. A shorter window would risk starting a
+// Studio that is merely booting; a longer one would leave the bot down for a whole cron cycle more.
+const STUDIO_SILENCE_MS = 5 * 60 * 1000;
+// The floor, so a Studio that keeps dying cannot be started in a loop: one attempt per twenty
+// minutes. A start plus its boot is a couple of minutes; twenty is long enough that a crash loop
+// costs four attempts an hour, and short enough that a failed start is retried inside the hour.
+const STUDIO_START_FLOOR_MS = 20 * 60 * 1000;
+// How long one attempt waits for READY before it records that it is still starting. The Studio's
+// own boot is a minute or two; four is generous and still leaves the cron invocation well inside
+// its wall clock.
+const STUDIO_READY_WINDOW_MS = 4 * 60 * 1000;
+const STUDIO_POLL_MS = 15000;
+
+async function studioDepth(env) {
+  try { return await (await queue(env).fetch("https://q/depth")).json(); } catch { return null; }
+}
+
+async function studioStartGet(env) {
+  try { return JSON.parse((await env.BOTKV.get("studio_start")) || "null"); } catch { return null; }
+}
+
+async function studioStartSet(env, rec) {
+  // One write per attempt, not per poll: /health reads this, and a person looking at health should
+  // see the last attempt with its reason rather than a silent nothing.
+  try { await env.BOTKV.put("studio_start", JSON.stringify(rec)); } catch {}
+}
+
+// What a status answer says about the machine. Written as a scan rather than a fixed path because
+// the exact field is the bot lane's to confirm; anything that names the studio's state and says
+// READY counts, and an answer that names no state at all is reported as unknown, never as ready.
+function studioReadyFrom(j) {
+  if (!j || typeof j !== "object") return "unknown";
+  const seen = [];
+  const walk = (o, depth) => {
+    if (!o || typeof o !== "object" || depth > 3) return;
+    for (const [k, v] of Object.entries(o)) {
+      if (typeof v === "string") { if (/^(status|state|studio_status|machine_state)$/i.test(k)) seen.push(v.toUpperCase()); }
+      else walk(v, depth + 1);
+    }
+  };
+  walk(j, 0);
+  if (seen.includes("READY")) return "ready";
+  if (seen.length) return "not_ready";
+  return "unknown";
+}
+
+async function ensureStudioStarted(env, now = Date.now()) {
+  const depth = await studioDepth(env);
+  const beat = depth ? Number(depth.beat || 0) : 0;
+  if (beat && now - beat < 90000) return { action: "alive" };
+  const silence = depth ? Number(depth.silence_ms || 0) : STUDIO_SILENCE_MS;
+  if (silence < STUDIO_SILENCE_MS) return { action: "wait", silence_ms: silence };
+  const prev = await studioStartGet(env);
+  if (prev && prev.at && now - prev.at < STUDIO_START_FLOOR_MS) {
+    return { action: "floor", silence_ms: silence, since_last_ms: now - prev.at, last: prev };
+  }
+  let cfg = null;
+  try { cfg = JSON.parse((await env.BOTKV.get("lightning:studio")) || "null"); } catch {}
+  const uid = env.LIGHTNING_USER_ID || "";
+  const key = env.LIGHTNING_API_KEY || "";
+  if (!cfg || !cfg.start_url || !cfg.status_url || !uid || !key) {
+    const missing = !cfg || !cfg.start_url || !cfg.status_url
+      ? "no lightning:studio config (start_url, status_url)"
+      : (!uid ? "no LIGHTNING_USER_ID" : "no LIGHTNING_API_KEY");
+    const rec = { at: now, result: "not_configured", detail: missing, silence_ms: silence };
+    await studioStartSet(env, rec);
+    return { action: "start", ...rec };
+  }
+  const auth = "Basic " + btoa(uid + ":" + key);
+  const base = { at: now, silence_ms: silence, result: "starting", status: 0, detail: "" };
+  try {
+    const r = await fetch(cfg.start_url, {
+      method: cfg.method || "POST",
+      headers: { authorization: auth, "content-type": "application/json", accept: "application/json" },
+      body: cfg.body ? JSON.stringify(cfg.body) : undefined,
+    });
+    base.status = r.status;
+    const t = (await r.text()).slice(0, 300);
+    if (!r.ok) { base.result = "failed"; base.detail = "start answered " + r.status + ": " + t; await studioStartSet(env, base); return { action: "start", ...base }; }
+    base.detail = t;
+  } catch (e) {
+    base.result = "failed";
+    base.detail = "start threw: " + String((e && e.message) || e).slice(0, 240);
+    await studioStartSet(env, base);
+    return { action: "start", ...base };
+  }
+  await studioStartSet(env, base);
+  // Poll the state until it says READY. A start that was accepted is not a Studio that is up.
+  // The interval and the window are read from the environment so the suite can drive a whole boot
+  // in milliseconds instead of four real minutes; production sets neither and gets the constants.
+  const pollMs = Math.max(5, Number(env.STUDIO_POLL_MS) || STUDIO_POLL_MS);
+  const windowMs = Math.max(50, Number(env.STUDIO_READY_WINDOW_MS) || STUDIO_READY_WINDOW_MS);
+  const deadline = now + windowMs;
+  let last = "";
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, pollMs));
+    try {
+      const r = await fetch(cfg.status_url, { headers: { authorization: auth, accept: "application/json" } });
+      const text = (await r.text()).slice(0, 600);
+      let j = null; try { j = JSON.parse(text); } catch {}
+      const state = studioReadyFrom(j);
+      last = state + " (" + r.status + ") " + text.slice(0, 120);
+      if (state === "ready") {
+        const rec = { ...base, result: "ready", detail: last, ready_ms: Date.now() - now };
+        await studioStartSet(env, rec);
+        return { action: "start", ...rec };
+      }
+      if (!r.ok) { last = "status answered " + r.status + ": " + text.slice(0, 160); }
+    } catch (e) { last = "status threw: " + String((e && e.message) || e).slice(0, 160); }
+  }
+  const rec = { ...base, result: "starting", detail: "start accepted, not READY within " + Math.round(windowMs / 1000) + "s: " + last };
+  await studioStartSet(env, rec);
+  return { action: "start", ...rec };
+}
+
 // One update per call, claimed for one runner. The query string and the header are both accepted
 // so a runner does not have to be rewritten to be identified: `x-studio-runner` (or `?owner=`) is
 // the runner's name, `?lease_ms=` how long it may hold the turn, `?max=` how many it may take
@@ -1977,6 +2100,13 @@ export class Queue {
     // 9.5 on four cores with one turn running; a held request that returns the moment work exists
     // costs nothing while there is nothing to do.
     this._waiters = new Set();
+    // When a runner last asked for work, and when one last took some. Kept in memory, not in
+    // storage: twenty runners ask every few seconds and a storage write per ask would be a write
+    // per second forever, for a value one reader wants. The object lives exactly as long as the
+    // runners do, and an object that has gone away is itself the strongest sign nothing is pulling.
+    this._born = Date.now();
+    this._lastPullAt = 0;
+    this._lastClaimAt = 0;
   }
   async aliveNow() {
     // The same five-second rule the worker uses: a beat inside the window means a machine is
@@ -2361,9 +2491,18 @@ export class Queue {
     // costs a retry rather than a lost message or a second answer.
     if (url.pathname === "/depth") {
       const list = (await this.state.storage.get("q")) || [];
-      return json({ ok: true, depth: list.length, ids: list.map((x) => x.id || ""), waiters: this._waiters.size, beat: (await this.state.storage.get("beat")) || null });
+      const beat = (await this.state.storage.get("beat")) || 0;
+      const now = Date.now();
+      const last = Math.max(Number(beat) || 0, this._lastPullAt || 0, this._lastClaimAt || 0, this._born || 0);
+      return json({
+        ok: true, depth: list.length, ids: list.map((x) => x.id || ""), waiters: this._waiters.size,
+        beat: beat || null, now,
+        last_pull_at: this._lastPullAt || 0, last_claim_at: this._lastClaimAt || 0,
+        silence_ms: Math.max(0, now - last),
+      });
     }
     if (url.pathname === "/pull") {
+      this._lastPullAt = Date.now();
       const owner = String(url.searchParams.get("owner") || "").slice(0, 64) || ("runner-" + Math.random().toString(36).slice(2, 10));
       const leaseMs = Math.max(5000, Math.min(600000, Number(url.searchParams.get("lease_ms")) || 120000));
       const max = Math.max(1, Math.min(5, Number(url.searchParams.get("max")) || 1));
@@ -2412,6 +2551,7 @@ export class Queue {
           claimed = await claimOnce();
         }
       }
+      if (claimed.length) this._lastClaimAt = Date.now();
       if (wait && claimed.length) console.log("pull-done", "claimed", claimed.length, "waited", Date.now() - started, "at", Date.now());
       return json({ ok: true, updates: claimed, lease_ms: leaseMs, waited_ms: Date.now() - started });
     }
@@ -2494,9 +2634,13 @@ export default {
           }
         }
       } catch {}
+      // The Studio sleeps when its free window ends; this is what brings it back. Runs after the
+      // drain so a wake and a drained queue happen in the same minute.
+      let started = null;
+      try { started = await ensureStudioStarted(env); } catch (e) { started = { action: "error", detail: String((e && e.message) || e) }; }
       // In the Durable Object, not KV: 288 writes a day of the 1,000 the free plan allows, for a
       // value one reader asks for. The DO is the same store the rest of the bot's state uses.
-      try { await queue(env).fetch("https://q/cron", { method: "POST", body: JSON.stringify({ at: new Date().toISOString(), status, err, drained }) }); } catch {}
+      try { await queue(env).fetch("https://q/cron", { method: "POST", body: JSON.stringify({ at: new Date().toISOString(), status, err, drained, started }) }); } catch {}
     })());
   },
   async fetch(req, env, ctx) {
@@ -2580,7 +2724,14 @@ export default {
     if (url.pathname === "/health") {
       let queueInfo = null;
       try { queueInfo = await (await queue(env).fetch("https://q/depth")).json(); } catch {}
-      return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await lastCron(env), studio_alive: await studioAlive(env), queue: queueInfo });
+      return json({
+        ok: true, bot: "freein-bot", v: 8, last_cron: await lastCron(env),
+        studio_alive: await studioAlive(env), queue: queueInfo,
+        // What the last start attempt did, and how long the machine has been silent. A failed
+        // start is here on purpose: a Studio that never came back must not look like a quiet one.
+        studio_silence_ms: queueInfo && typeof queueInfo.silence_ms === "number" ? queueInfo.silence_ms : null,
+        studio_start: await studioStartGet(env),
+      });
     }
     // The page now lives on the public host. Old links keep working: a browser is sent there,
     // while the Pages Function's own fetch (marked with the proxy header) still gets the HTML so

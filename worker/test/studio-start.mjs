@@ -1,0 +1,170 @@
+// The Studio sleeps when its free window ends and stays down until something starts it. This drives
+// the worker's own scheduled handler against a queue object whose silence the test controls, and a
+// Lightning that answers however the case needs, and checks the record /health reads afterwards.
+import worker from "./_build/index.mjs";
+
+let pass = 0, fail = 0;
+function check(name, cond, extra) {
+  if (cond) { pass++; console.log("PASS |", name); }
+  else { fail++; console.log("FAIL |", name, extra === undefined ? "" : "| " + JSON.stringify(extra)); }
+}
+
+function makeEnv({ depth, kvSeed = {}, lightning } = {}) {
+  const kv = new Map(Object.entries(kvSeed));
+  const calls = { lightning: [], pulls: 0, cron: null };
+  const env = {
+    DEMO_KEY: "demo-key",
+    STUDIO_SECRET: "studio-secret",
+    LIGHTNING_USER_ID: "uid-1",
+    LIGHTNING_API_KEY: "key-1",
+    STUDIO_POLL_MS: "5",
+    STUDIO_READY_WINDOW_MS: "300",
+    BOTKV: {
+      async get(k) { return kv.has(k) ? kv.get(k) : null; },
+      async put(k, v) { kv.set(k, v); },
+      async delete(k) { kv.delete(k); },
+    },
+    FREEIN: { async fetch() { return Response.json({ ok: true, line: null, ads: [] }); } },
+    QUEUE: {
+      idFromName: (n) => n,
+      get: () => ({
+        async fetch(req, init) {
+          const url = new URL(typeof req === "string" ? req : req.url);
+          if (url.pathname === "/depth") return Response.json(depth);
+          if (url.pathname === "/pull") { calls.pulls++; return Response.json({ ok: true, updates: [] }); }
+          if (url.pathname === "/cron") { calls.cron = JSON.parse(init.body); return Response.json({ ok: true }); }
+          if (url.pathname === "/beat") return Response.json({ ok: true, at: depth.beat || 0 });
+          return Response.json({ ok: true });
+        },
+      }),
+    },
+  };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input.url;
+    // Only the start and status calls are the subject here; the scheduled handler also reaches the
+    // API worker and the ad service, and counting those as starts made every case look triggered.
+    if (/lightning\.test/.test(url)) calls.lightning.push({ url, init });
+    if (!lightning) return Response.json({ ok: true });
+    return lightning(url, init, calls.lightning.length);
+  };
+  return { env, kv, calls, restore: () => { globalThis.fetch = realFetch; } };
+}
+
+const dead = (silence) => ({ ok: true, depth: 0, ids: [], waiters: 0, beat: null, silence_ms: silence, last_pull_at: 0, last_claim_at: 0 });
+
+async function run(env) {
+  // The handler hands its work to waitUntil; holding the promise is what lets the test wait for the
+  // whole attempt - a fixed sleep shorter than the poll window read the record mid-flight.
+  let work = null;
+  await worker.scheduled({ cron: "*/5 * * * *" }, env, { waitUntil: (p) => { work = p; } });
+  if (work) await work;
+}
+
+// 1. a live Studio is left alone
+{
+  const now = Date.now();
+  const t = makeEnv({ depth: { ok: true, depth: 0, ids: [], waiters: 3, beat: now - 5000, silence_ms: 5000 } });
+  await run(t.env); t.restore();
+  check("a beating Studio is not started", t.calls.lightning.length === 0, t.calls.lightning.length);
+  check("and nothing is recorded as an attempt", !t.kv.get("studio_start"), t.kv.get("studio_start"));
+}
+
+// 2. silence under the threshold waits
+{
+  const t = makeEnv({ depth: dead(60 * 1000) });
+  await run(t.env); t.restore();
+  check("a two minute silence waits", t.calls.lightning.length === 0, t.calls.lightning.length);
+  check("and records no attempt", !t.kv.get("studio_start"), t.kv.get("studio_start"));
+}
+
+// 3. five minutes of silence with no configuration says so instead of failing silently
+{
+  const t = makeEnv({
+    depth: dead(6 * 60 * 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+  });
+  t.env.LIGHTNING_USER_ID = ""; t.env.LIGHTNING_API_KEY = "";
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("silence with no credential records not_configured", rec && rec.result === "not_configured", rec);
+  check("and names what is missing", rec && /LIGHTNING_USER_ID/.test(rec.detail), rec && rec.detail);
+  check("and the start endpoint is never called", t.calls.lightning.length === 0, t.calls.lightning.length);
+}
+
+// 4. silence, credential, config: start once, poll until READY
+{
+  const t = makeEnv({
+    depth: dead(6 * 60 * 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: (url, init, n) => (url.endsWith("/start") ? Response.json({ ok: true }) : Response.json({ status: n >= 4 ? "READY" : "PENDING" })),
+  });
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("a dead Studio is started", t.calls.lightning.some((c) => c.url.endsWith("/start")), t.calls.lightning.map((c) => c.url));
+  check("with basic auth from the two secrets", /^Basic /.test(t.calls.lightning[0].init.headers.authorization), t.calls.lightning[0].init.headers.authorization);
+  check("and the start is one POST", t.calls.lightning.filter((c) => c.url.endsWith("/start")).length === 1, t.calls.lightning.length);
+  check("the state is polled until READY", t.calls.lightning.filter((c) => c.url.endsWith("/status")).length >= 3, t.calls.lightning.length);
+  check("and the attempt is recorded as ready", rec && rec.result === "ready", rec);
+}
+
+// 5. the floor stops a second start inside twenty minutes
+{
+  const t = makeEnv({
+    depth: dead(6 * 60 * 1000),
+    kvSeed: {
+      "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }),
+      studio_start: JSON.stringify({ at: Date.now() - 60 * 1000, result: "failed", detail: "start answered 500" }),
+    },
+    lightning: () => Response.json({ status: "READY" }),
+  });
+  await run(t.env); t.restore();
+  check("a recent attempt holds the floor", t.calls.lightning.length === 0, t.calls.lightning.length);
+  const rec = JSON.parse(t.kv.get("studio_start"));
+  check("and the earlier attempt is left as it was", rec.result === "failed", rec);
+  check("the cron record carries the floor decision", t.calls.cron && t.calls.cron.started && t.calls.cron.started.action === "floor", t.calls.cron && t.calls.cron.started);
+}
+
+// 6. a refused start is a failure in the record, not silence
+{
+  const t = makeEnv({
+    depth: dead(6 * 60 * 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: () => new Response("quota exhausted for this account", { status: 429 }),
+  });
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("a refused start is recorded as failed", rec && rec.result === "failed", rec);
+  check("with the status it got", rec && rec.status === 429, rec);
+  check("and the reason, so /health can show it", rec && /429/.test(rec.detail), rec && rec.detail);
+  check("and no status polling after a refusal", t.calls.lightning.filter((c) => c.url.endsWith("/status")).length === 0, t.calls.lightning.length);
+}
+
+// 7. an accepted start that never says READY is recorded as still starting
+{
+  const t = makeEnv({
+    depth: dead(6 * 60 * 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: (url) => (url.endsWith("/start") ? Response.json({ ok: true }) : Response.json({ status: "PENDING" })),
+  });
+  await run(t.env); t.restore();
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("not ready in the window is recorded as starting", rec && rec.result === "starting", rec);
+  check("with what the state last said", rec && /PENDING/.test(rec.detail), rec && rec.detail);
+}
+
+// 8. /health shows the record, and the silence
+{
+  const t = makeEnv({
+    depth: dead(6 * 60 * 1000),
+    kvSeed: { studio_start: JSON.stringify({ at: Date.now(), result: "failed", detail: "start answered 500" }) },
+  });
+  const r = await worker.fetch(new Request("https://freein.test/health"), t.env, { waitUntil: () => {} });
+  const j = await r.json();
+  t.restore();
+  check("/health reports the silence in seconds of ms", j.studio_silence_ms === 6 * 60 * 1000, j.studio_silence_ms);
+  check("/health shows the last start attempt", j.studio_start && j.studio_start.result === "failed", j.studio_start);
+}
+
+console.log(`\n${pass}/${pass + fail} passed`);
+if (fail) process.exit(1);
