@@ -1262,11 +1262,13 @@
   // taller by the time the font lands and the last line would sit under the composer.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { toBottom(); });
   // /sw.js lives at the origin root, so registering it without a scope lets the console take
-  // control of every page on the site. Scoped to /app/, it only ever sees this page. A narrower
-  // registration is a new one, so the origin-wide registration that earlier builds created stays
-  // behind until it is explicitly removed - that line is for everyone who has already opened /app.
+  // control of every page on the site. Scoped to /app it only ever sees this page - no trailing
+  // slash, because scope matching is a string prefix and "/app/" does not cover "/app" itself,
+  // which is the page the shell exists for. A narrower registration is a new one, so the
+  // origin-wide registration that earlier builds created stays behind until it is explicitly
+  // removed - that line is for everyone who has already opened /app.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js", { scope: "/app/" }).catch(function () {});
+    navigator.serviceWorker.register("/sw.js", { scope: "/app" }).catch(function () {});
     navigator.serviceWorker.getRegistrations().then(function (rs) {
       rs.forEach(function (r) { if (r.scope === location.origin + "/") r.unregister(); });
     }).catch(function () {});
