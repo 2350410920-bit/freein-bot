@@ -966,12 +966,14 @@ async function appAccount(req, env) {
   // Whether the key this device holds already belongs to the account's allowance. The worker never
   // stores a person's key, so the page says which one it has and the API answers for that unit.
   let keyLinked = null;
+  let probe = null;
   if (/^fi_[0-9a-f]{32}$/.test(askedKey)) {
     try {
       const unit = "key:" + (await sha256Hex(askedKey)).slice(0, 32);
       const r = await apiCall(env, "/v1/internal/quota?fresh=1&person=" + encodeURIComponent(person) + "&unit=" + encodeURIComponent(unit), { headers: internalHeaders(env) });
       const j = await r.json();
       keyLinked = typeof j.linked === "boolean" ? j.linked : null;
+      if (u.searchParams.get("debug") === "1") probe = { status: r.status, body: JSON.stringify(j).slice(0, 300), unit };
     } catch {
       keyLinked = null;
     }
@@ -985,6 +987,7 @@ async function appAccount(req, env) {
     turns: msgs.length,
     has_key: /^fi_[0-9a-f]{32}$/.test(askedKey),
     key_linked: keyLinked,
+    probe: probe,
     pct: pct,
     can_topup: can_topup,
     recent: msgs.slice(-5).map(function (m) {
