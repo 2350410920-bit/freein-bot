@@ -44,3 +44,4 @@ v1/health: status=operational ok=true degraded_by=[] models=[auto:ok]
   note: v1/health shows status "operational" (not "ok"), so nothing to flag; impression_buffer last_error D1_ERROR too many SQL variables, flushed_total=3
 [CHECK] /v1/health: status=operational ok=true degraded_by=[] storage=ok state_age=894s; /health: status=ok model=auto; deepseek-v4.1-flash degraded; impression_buffer last_error=D1_ERROR too many SQL variables (buffered=26, flushed_total=3)
 2027-01-02T06:06:01Z v1/health status=operational degraded_by=[] ; /health status=ok model=auto (deepseek-v4.1-flash degraded)
+[2027-01-02T06:09Z] /v1/health status=operational ok=true degraded_by=[] ; /health status=ok model=auto ; model auto probe state=slow (14182ms, uptime_24h 100) ; deepseek-v4.1-flash degraded=true (upstream splices text) ; impression_buffer last_failure=storage_error, buffered 26 ; success_rate_1h 4/4 (too few to read)
