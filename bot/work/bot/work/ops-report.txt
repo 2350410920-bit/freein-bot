@@ -1,5 +1,3 @@
-freein health check (2027-01-01T22:31Z-ish, generated_at 2027-01-01T22:31:01Z)
-v1/health: status=operational ok=true degraded_by=[] model auto ok; ongoing incidents: deepseek-v4.1-flash-1214 (error, since 2026-12-29T14:35Z), gpt-6-luna (error, since 2026-12-29T14:00Z)
-/health: status=ok model=auto; deepseek-v4.1-flash degraded (upstream splices its own text into short answers)
-2027-01-02T01:04Z /v1/health: status=operational ok=true degraded_by=[] impression_buffer buffered=24 last_error=D1_ERROR too many SQL variables
-/health: status=ok model=auto ok; deepseek-v4.1-flash degraded (upstream splices own text into short answers)
+freein health check
+/v1/health: status=operational ok=true degraded_by=[] (degraded_by ไม่มีรายการที่กำลังเกิด)
+/health: status=ok; models: auto=ok, deepseek-v4.1-flash=degraded (upstream ใส่ข้อความของมันเองลงในคำตอบสั้นของโมเดลนี้)
