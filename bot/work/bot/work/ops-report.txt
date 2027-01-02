@@ -11,3 +11,4 @@
 
 [2027-01-02T08:10Z] /v1/health: status=operational ok=true storage=ok degraded_by=[] success_rate_1h=96.9 (95/98) impression_buffer last_failure=storage_error
 [2027-01-02T08:10Z] /health: status=ok model=auto; degraded model: deepseek-v4.1-flash (upstream splices its own text into short answers)
+[2027-01-02T08:26:03Z] /v1/health: degraded, degraded_by=/v1/chat/completions code=upstream_capacity refusals_15m=8, success_rate_1h=93.5% (115/123). /health: ok (model auto). storage ok, impression_buffer last_failure=storage_error (buffered, retried).
