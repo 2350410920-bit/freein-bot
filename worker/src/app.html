@@ -216,7 +216,7 @@
   .send{flex:none;width:var(--h4);height:var(--h4);display:inline-flex;align-items:center;justify-content:center;
     padding:0;border:1px solid var(--ink);border-radius:var(--rpill);background:var(--ink);color:var(--bg)}
   .send:disabled{opacity:.4}
-  .foot{width:100%;max-width:720px;margin:0 auto;padding:0 var(--s4) var(--s3);text-align:center;
+  .foot{width:100%;max-width:720px;margin:0 auto;padding:0 var(--s4) 4px;text-align:center;
     font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
 
   /* ---- the two notices ---- */
@@ -256,10 +256,10 @@
   /* ---- the ad slot: one unit under an answer, never over the composer ---- */
   /* ---- the ad strip: below the composer, one per page, never over the input ---- */
   .adstrip{display:flex;flex-direction:column;align-items:center;gap:var(--s1);
-    padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-2)}
+    padding:6px var(--s4) calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg-2)}
   .adstrip .adlab{font-family:var(--mono);font-size:var(--f-label);line-height:var(--l-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
   .adstrip #adbox{width:320px;max-width:100%;height:50px;overflow:hidden}
-  .adsoff{width:100%;max-width:720px;margin:0 auto;padding:0 var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));text-align:center;
+  .adsoff{width:100%;max-width:720px;margin:0 auto;padding:0 var(--s4) calc(6px + env(safe-area-inset-bottom));text-align:center;
     font-size:var(--f-small);line-height:var(--l-small);color:var(--ink-2)}
   .adsoff button{height:var(--h2);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--rpill);
     background:var(--bg);color:var(--ink);font:inherit;font-size:var(--f-small);cursor:pointer}
