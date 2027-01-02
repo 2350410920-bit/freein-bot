@@ -3,3 +3,4 @@
   model auto: state=slow (probe, last_latency 29660ms), uptime_24h 100, uptime_7d 99.1
   impression_buffer: buffered 26, tries 221, flushed 3, last_failure storage_error (ไม่เสีย count)
   /health: status=ok, model=auto, degraded model: deepseek-v4.1-flash (upstream splices text)
+[2027-01-02T07:36Z] /v1/health status=operational ok=true degraded_by=[] storage=ok success_rate_1h=93.5% (43/46) | /health status=ok model=auto (deepseek-v4.1-flash degraded: upstream splices text into short answers)
