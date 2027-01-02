@@ -953,9 +953,11 @@ async function appAccount(req, env) {
   const rec = sid ? await sessGet(env, sid) : null;
   const inside = !!(rec && (rec.gate || rec.uid));
   if (!inside) return json({ ok: false, inside: false }, 401);
+  // One person, resolved once: the allowance read and the key probe must ask about the same pool.
+  const person = await personOf(env, rec, sid);
   let pct = 100, can_topup = false;
   try {
-    const q = await quotaRead(env, await personOf(env, rec, sid));
+    const q = await quotaRead(env, person);
     pct = Number(q.pct);
     if (!isFinite(pct)) pct = 100;
     can_topup = !!q.can_topup;
