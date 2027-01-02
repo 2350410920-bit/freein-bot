@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeah8y4tvm",
+      "at": "2027-01-02T10:38:59.014Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say the word alpha6",
+      "status": "ok",
+      "steps": [],
+      "answer": "alpha6",
+      "model": "auto",
+      "person": "web:IiAqPqUCalS0",
+      "ms": 2106
+    },
+    {
       "id": "r-myeah1chxwg",
       "at": "2027-01-02T10:38:49.243Z",
       "bot": "main",
@@ -738,24 +752,10 @@
       "model": "auto",
       "person": "web:hMmCrRN7Lntt",
       "ms": 3366
-    },
-    {
-      "id": "r-mye80h8a8sk",
-      "at": "2027-01-02T09:29:56.792Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "คุณทำอะไรได้บ้าง",
-      "status": "error",
-      "steps": [],
-      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
-      "model": "unlimited",
-      "person": "web:hMmCrRN7Lntt",
-      "ms": 1534
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:38:49.243Z",
+  "updated_at": "2027-01-02T10:38:59.014Z",
   "routines": {
     "9": {
       "name": "9",
@@ -796,10 +796,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:38:49.243Z",
+      "last_run": "2027-01-02T10:38:59.014Z",
       "last_status": "ok",
-      "last_run_id": "r-myeah1chxwg",
-      "count": 292
+      "last_run_id": "r-myeah8y4tvm",
+      "count": 293
     },
     "webtest": {
       "name": "webtest",
