@@ -2425,7 +2425,10 @@ export default {
         const ts = Math.floor(new Date(last.at || Date.now()).getTime() / 1000) || Math.floor(Date.now() / 1000);
         if (rec0.last_mem_key !== key) {
           await memAppend(env, rec0.token, turn, "assistant", String(last.text).slice(0, 8000), ts, key);
-          const after = (await sessPut(env, sid0, { last_mem_key: key })) || rec0;
+          // The answer joins this device's copy of the thread too, under the same turn: without it
+          // the thread is only ever half a conversation and cannot be named.
+          const after = (await sessPut(env, sid0, { last_mem_key: key },
+            [{ role: "bot", text: String(last.text).slice(0, 800), at: last.at || new Date().toISOString(), turn }])) || rec0;
           // Named after the answer has landed, never before, and only when this thread has no name
           // yet: one model call per thread, not one per message.
           const threads = (after && after.threads) || {};
