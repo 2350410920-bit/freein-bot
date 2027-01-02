@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myea4bnvmdq",
+      "at": "2027-01-02T10:28:57.465Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "fast A",
+      "status": "ok",
+      "steps": [],
+      "answer": "Ready. What do you need?",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 3566
+    },
+    {
       "id": "r-myea2lsym03",
       "at": "2027-01-02T10:27:36.329Z",
       "bot": "main",
@@ -918,24 +932,10 @@
       "model": "auto",
       "person": "web:BuB0nIsdcIaf",
       "ms": 4467
-    },
-    {
-      "id": "r-mye5fnojoxy",
-      "at": "2027-01-02T08:17:48.370Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "What is a DNS record type?",
-      "status": "ok",
-      "steps": [],
-      "answer": "A DNS record type is the kind of data a DNS entry holds, identified by a code and a short name. Common ones: A (IPv4 address), AAAA (IPv6 address), CNAME (alias to another name), MX (mail server), TXT (text, often used for verification and email security like SPF/DKIM), NS (authoritative nameserver), SOA (zone information), and PTR (reverse lookup, IP to hostname).",
-      "model": "auto",
-      "person": "web:BuB0nIsdcIaf",
-      "ms": 3759
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:27:36.329Z",
+  "updated_at": "2027-01-02T10:28:57.465Z",
   "routines": {
     "9": {
       "name": "9",
@@ -976,10 +976,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:27:36.329Z",
+      "last_run": "2027-01-02T10:28:57.465Z",
       "last_status": "ok",
-      "last_run_id": "r-myea2lsym03",
-      "count": 277
+      "last_run_id": "r-myea4bnvmdq",
+      "count": 278
     },
     "webtest": {
       "name": "webtest",
