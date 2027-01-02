@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myea2lsym03",
+      "at": "2027-01-02T10:27:36.329Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "cool B",
+      "status": "ok",
+      "steps": [],
+      "answer": "Not sure what you're after — what do you need?",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 2599
+    },
+    {
       "id": "r-myea2ggfg2n",
       "at": "2027-01-02T10:27:31.536Z",
       "bot": "main",
@@ -918,24 +932,10 @@
       "model": "auto",
       "person": "web:BuB0nIsdcIaf",
       "ms": 3759
-    },
-    {
-      "id": "r-mye5eobbgzf",
-      "at": "2027-01-02T08:17:02.684Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Explain DNS in one sentence.",
-      "status": "ok",
-      "steps": [],
-      "answer": "DNS (Domain Name System) is the internet's phone book that translates human-readable domain names like example.com into the IP addresses computers use to find each other.",
-      "model": "auto",
-      "person": "web:BuB0nIsdcIaf",
-      "ms": 3909
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:27:31.536Z",
+  "updated_at": "2027-01-02T10:27:36.329Z",
   "routines": {
     "9": {
       "name": "9",
@@ -976,10 +976,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:27:31.536Z",
+      "last_run": "2027-01-02T10:27:36.329Z",
       "last_status": "ok",
-      "last_run_id": "r-myea2ggfg2n",
-      "count": 276
+      "last_run_id": "r-myea2lsym03",
+      "count": 277
     },
     "webtest": {
       "name": "webtest",
