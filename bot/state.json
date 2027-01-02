@@ -2,6 +2,27 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye5navd9vh",
+      "at": "2027-01-02T08:23:45.586Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Any Chiang Mai night market open on Sunday?",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"Chiang Mai night market open Sunday\" (tavily):\n\n1. Sunday Night Market Chiang Mai: Hours & Location\n   https://www.bonvoyagethailand.com/travel-tips/chiang-mai-sunday-walking-street-market\n   SundayMarket Chiang Mai ## What time is the Sunday night market in Chiang Mai? The market is open every Sunday from 5 pm to about 10:30 pm on Rachadamnoen Road, from Tha Phae Gate into the heart of the Old City. ## How long should you spend\n2. Charming Chiang Mai: A Trip To The Sunday Night Market\n   https://catmotors.net/travel/sunday-night-market\n   The Sunday Night Market (Google Map) is nestled in the heart of Chiang Mai’s old city, along Ratchadamnoen Road and its side streets. Starting at Tha Phae Gate, the market stretches for about a kilometer (about half a mile) until Wat Phra S\n3. Chiang Mai Sunday Night Market: Ultimate Guide to Tha Phae Walking Street\n   https://www.topasiatour.com/attraction/chiang-mai-sunday-night-market.html\n   # Chiang Mai Sunday Night Market Chiang Mai’s Sunday Night Market, also known as Sunday Walking Street, is a must‑visit for foreign travelers. Every Sunday evening, historic Ratchadamnoen Road in the old city closes to traffic, turning into\n4. Explore Chiang Mai’s Vibrant Sunday Night Market: Food, Crafts & Fun\n   https://www.lemon8-app.com/@scrambleddiaries/7690810175363531284?region=sg\n   # sunday night market literally just like its name suggests, it only opens on sundays, with handmade crafts, street food & entertainment for everyone! 📍/Sunday night market - Rachadamnoen Rd Old City Tambon Si Phum, Mueang Chiang Mai Distr\n5. Amazing Experience at Sunday Night Market in Chiang Mai | BestPrice Travel\n   https://www.bestpricetravel.com/travel-guide/amazing-experience-at-sunday-night-market-in-chiang-mai-1243.html\n   # Amazing Experience at Sunday Night Market in Chiang Mai ## Where is Chiang Mai Sunday Night Market? Chiang Mai Night Market is open from 16:00 to 24:00 on every Sunday night, so you should take advantage of this time to visit Chiang Mai o\n6. Chiang Mai Sunday Night Market: Hours, Map And Food Guide\n   https://passportandstamps.com/sunday-night-market-chiang-mai\n   The Chiang Mai Sunday Night Market (also called the Sunday Walking Street or Tha Phae Walking Street) runs every Sunday along Ratchadamnoen Road, from Tha Phae Gate to Wat Phra Singh. Stalls are up from 4 PM, the busiest time is 7 PM to 10 ",
+          "ok": true
+        }
+      ],
+      "answer": "Yes — the Sunday Night Market (Sunday Walking Street) is open every Sunday evening on Ratchadamnoen Road in the Old City, from around Tha Phae Gate to Wat Phra Singh. Stalls set up from about 4–5 PM and it runs until around 10:30 PM.",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 4329
+    },
+    {
       "id": "r-mye5lpbjvwy",
       "at": "2027-01-02T08:22:39.480Z",
       "bot": "main",
@@ -719,24 +740,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 1215
-    },
-    {
-      "id": "r-mychmmnwuoz",
-      "at": "2027-01-01T04:23:35.119Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "say one word",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 2195
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:22:39.480Z",
+  "updated_at": "2027-01-02T08:23:45.586Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -768,10 +775,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:22:39.480Z",
+      "last_run": "2027-01-02T08:23:45.586Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5lpbjvwy",
-      "count": 252
+      "last_run_id": "r-mye5navd9vh",
+      "count": 253
     },
     "webtest": {
       "name": "webtest",
