@@ -394,7 +394,9 @@ async function nameThread(env, rec, token, turn) {
     }
     let title = t ? t[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 60) : "";
     let group = g ? g[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 30) : "";
-    if (!title || /^(new chat|chat|conversation|untitled)$/i.test(title)) return null;
+    // A model that echoes the template is not naming anything: "<name>" is a placeholder, not a title.
+    if (!title || /[<>]/.test(title) || /^(new chat|chat|conversation|untitled|name|title)$/i.test(title)) return null;
+    if (group && /[<>]/.test(group)) group = "";
     if (group === "-" || /^(none|n\/a)$/i.test(group)) group = "";
     return { title: title, group: group, named_at: Date.now() };
   } catch (e) {
@@ -2444,7 +2446,9 @@ export default {
           // At most one naming attempt a minute: a refused call (the API's own rate limit) must not
           // turn every message into another refused call. The next turn tries again.
           const lastTry = Number((after && after.named_try_at) || 0);
-          if (!(threads[turn] && threads[turn].title) && Date.now() - lastTry > 60000) {
+          const held = threads[turn] && threads[turn].title ? String(threads[turn].title) : "";
+          const usable = held && !/[<>]/.test(held);
+          if (!usable && Date.now() - lastTry > 60000) {
             await sessPut(env, sid0, { named_try_at: Date.now() });
             const named = await nameThread(env, after, after.token, turn);
             if (named) {
