@@ -486,6 +486,8 @@
   var keyOfMsg = new WeakMap();
   var msgOfKey = {};
   var newestKey = null;
+  var rowOf = {}; // key -> row, rebuilt by every render
+  var adPending = null; // { key, hit } - an ad waiting for a live row
   // What was placed, by key, so a rebuild can put it back instead of deciding again.
   var placed = {};
 
@@ -530,7 +532,7 @@
     if (!row || !row.isConnected) { eloNote("pending-row"); return; }
     var hit = adPending.hit;
     adPending = null;
-    if (hit) { placed[newestKey] = { kind: "elo", hit: hit }; mountElo(row, hit, newestKey); return; }
+    if (hit) { mountElo(row, hit, newestKey); return; }
     placed[newestKey] = { kind: "koah" };
     eloNote("placed-koah");
     mountKoah(row, (msgOfKey[newestKey] || {}).text || "");
@@ -544,12 +546,26 @@
     if (!p) return;
     var row = rowOf[newestKey];
     if (!row || !row.isConnected) return;
-    if (p.kind === "elo") { mountElo(row, p.hit, newestKey); return; }
+    if (p.kind === "elo") { reattachElo(row, p); return; }
     if (p.kind === "koah") reattachKoah(row);
+  }
+
+  // The slot is kept, not thrown away and rebuilt: a rebuild moves this node into the new row.
+  // Re-mounting on every poll would ask the SDK to draw the same ad again, and an ad that counts
+  // an impression when it is drawn would count one per poll.
+  function reattachElo(row, p) {
+    try {
+      if (!p || !p.slot) return;
+      if (p.slot.parentNode) p.slot.parentNode.removeChild(p.slot);
+      row.appendChild(p.slot);
+      eloNote("reattached-elo");
+    } catch (e) {}
   }
 
   function mountElo(row, hit, key) {
     try {
+      var known = placed[key];
+      if (known && known.slot) { reattachElo(row, known); return; }
       var slot = document.createElement("div");
       slot.className = "eloslot";
       slot.style.cssText = "margin:8px 0 0";
@@ -558,6 +574,7 @@
         sponsoredLabel: "Sponsored",
         openUrl: function (u) { window.open(u, "_blank", "noopener"); },
       });
+      placed[key] = { kind: "elo", hit: hit, slot: slot };
       eloShownFor = key;
       eloNote("placed-elo");
     } catch (e) {
@@ -680,6 +697,21 @@
     }
     if (keep || has) toBottom();
   }
+
+  // A hook for the render test, and only when the page is opened with ?test=1. It exposes the
+  // three things a test needs to reproduce a poll arriving in the middle of an ad request: add a
+  // message, re-render, and start the ad request for a turn. Nothing here changes behaviour.
+  try {
+    if (new URLSearchParams(location.search).get("test") === "1") {
+      window.__consoleTest = {
+        add: function (m) { add(m); },
+        render: function () { render(); },
+        eloStart: function (q) { eloStart(q); },
+        thread: function () { return THREAD.slice(); },
+        placed: function () { return Object.keys(placed); },
+      };
+    }
+  } catch (e) {}
 
   function setOnline(on) {
     dot.className = "dot" + (on ? " on" : "");
