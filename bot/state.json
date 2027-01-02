@@ -2,6 +2,27 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye5jsqf8g8",
+      "at": "2027-01-02T08:21:04.079Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Do those Chiang Mai markets take cards or cash only?",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"Chiang Mai markets payment cards or cash only\" (tavily):\n\n1. Money in Chiang Mai: Cash, Cards & ATMs Guide | Nomado Travel\n   https://www.nomadotravel.app/en/guides/chiang-mai-money-guide\n   # Money in Chiang Mai: Cash, Cards, ATMs & Currency Exchange ## TL;DR - Credit and debit cards work reliably at hotels, larger restaurants, and malls, but most markets and street food vendors are cash-only. - Bring some USD, EUR, or GBP fro\n2. Money & banking in Chiang Mai: cash, cards & ATMs — Ada House CNX\n   https://adahouse-cnx.com/en/blog/banking-money-chiang-mai\n   Lanna-style illustration of a Chiang Mai market stall where a customer pays by phone QR, a smiling vendor and baskets of produce under warm lantern light Move here· June 22, 2026 # Money & banking in Chiang Mai: cash, cards & ATMs ByThe Ada\n3. Chiang Mai Money: Cash or Card? A Calm, Practical Guide\n   https://phiphiparadise.travel/en/guides/chiang-mai-money-cash-atm-guide\n   The short version: Chiang Mai still runs on cash at street level. Cards are fine in hotels, malls and many sit-down restaurants. But the market stalls, the red songthaews and the temple donation boxes want notes. Here is how we tell our gue\n4. The only Chiang Mai markets that are worth your time | The Blond Travels\n   https://www.theblondtravels.com/best-markets-in-chiang-mai\n   # The only Chiang Mai markets that are worth your time ## Life-saving tips for markets in Chiang Mai ### Bargaining One app, all things money.From easy money management, to travel perks and investments. Open your account in a flash. Get a f\n5. Chiang Mai Sunday Night Market: Hours, Map And Food Guide\n   https://passportandstamps.com/sunday-night-market-chiang-mai\n   # Chiang Mai Sunday Night Market at a glance | Category | Amount | |---|---| | Payment | Cash. Most vendors don’t take cards, so bring small bills | | Getting there | Scooter, taxi or songthaew. Ratchadamnoen Road closes to motorbikes from \n6. Chiang Mai Travel Guide: Temples, Night Markets, and Elephants – Wen the Travel Begins\n   https://wenthetravelbegins.com/chiang-mai-travel-guide-en\n   # Chiang Mai Travel Guide: Temples, Night Markets, and Elephants ## Pre-departure Preparation ### Currency Exchange For your Chiang Mai trip, I suggest exchanging a small amount of Thai Baht (THB) in your home country and then exchanging th",
+          "ok": true
+        }
+      ],
+      "answer": "Most Chiang Mai markets are cash-only — the Sunday Night Market, for example, explicitly says \"Cash. Most vendors don't take cards, so bring small bills.\" Cards work reliably at hotels, malls, and many sit-down restaurants, but market stalls, street food vendors, songthaews, and temple donation boxes want notes. Some stalls may accept Thai QR (PromptPay) via phone, but cards are generally not accepted. Bring small bills.",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 6296
+    },
+    {
       "id": "r-mye5itwwm7h",
       "at": "2027-01-02T08:20:20.887Z",
       "bot": "main",
@@ -699,24 +720,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 1338
-    },
-    {
-      "id": "r-mychlgpu9hu",
-      "at": "2027-01-01T04:22:39.708Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "say one word",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 1146
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:20:20.887Z",
+  "updated_at": "2027-01-02T08:21:04.079Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -748,10 +755,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:20:20.887Z",
+      "last_run": "2027-01-02T08:21:04.079Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5itwwm7h",
-      "count": 250
+      "last_run_id": "r-mye5jsqf8g8",
+      "count": 251
     },
     "webtest": {
       "name": "webtest",
