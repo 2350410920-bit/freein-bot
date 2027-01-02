@@ -2,6 +2,39 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye8xt81u2f",
+      "at": "2027-01-02T09:56:02.069Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 -w '\\nHTTP:%{http_code}\\n' https://freein-ai.pages.dev/v1/health; echo '---'; curl -s -m 20 -w '\\nHTTP:%{http_code}\\n' https://freein-ai.pages.dev/health",
+          "result": "{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":4,\"impression_buffer\":{\"buffered\":31,\"tries\":255,\"flushed_total\":3,\"last_failure\":\"storage_error\",\"note\":\"impressions are buffered and retried; a failure here delays the count, it does not lose it\"},\"generated_epoch\":1798883750,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-02T09:55:51.252Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"cost\":\"five rewarded ad views per key, spent when the key is granted\",\"fallback_grants_per_address_per_hour\":1,\"per_address_rate_limit\":null,\"on_refusal\":\"402 ad_gate_required when no views are unspent\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600},\"tokens\":{\"per_day\":1000000,\"per\":\"person\",\"window_seconds\":86400,\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":25,\"ads_per_day\":4,\"on_refusal\":\"402 quota_exhausted with topup_url\"}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":75,\"ok\":74,\"failed\":1,\"answered_on_retry\":0,\"stranded_capacity\":0,\"capacity_refusals\":0,\"unattributed_refusals\":0,\"unknown_model\":1,\"caller_error\":0,\"upstream_unavailable\":1,\"attempts\":203,\"retry_window_seconds\":120,\"retired_requests\":127,\"retired_failed\":1,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":98.7,\"rate_meaningful\":true,\"rate_note\":null,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 74 of 75 real requests were answered (98.7%); 1 named a model we do not serve; 1 failed at the upstream.\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-02T09:50:03.000Z\",\"last_latency_ms\":1020,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":99.1,\"probes_24h\":99,\"probes_7d\":229}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"2026-12-30T00:50:03.000Z\",\"probes\":\n… (ตัด 4399 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/health -o /tmp/h.json -w 'HTTP:%{http_code}\\n'; head -c 600 /tmp/h.json; echo; echo '==='; curl -s -m 20 https://freein-ai.pages.dev/v1/health | python3 -c \"import sys,json;d=json.load(sys.stdin);print('status',d.get('status'),'ok',d.get('ok'),'degraded_by',d.get('degraded_by'))\"",
+          "result": "HTTP:200\n{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"auto\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":true},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":false,\"degraded\":true,\"note\":\"degraded; the upstream splices its own text into this model's short answers\"}],\"models_source\":\"gateway\",\"daily_token_cap\":1000000,\"daily_allowance\":{\"tokens_per_day\":1000000,\"per\":\"person\",\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":25,\"ads_per_day\":4,\"refused_as\":\"402 quota_exhausted\",\"topup_url\":\"https://freein-ai.pages.dev/#key\"},\"limits\n===\nstatus operational ok True degraded_by []\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cd bot/work && printf '%s\\n' \"$(date -u +%FT%TZ) /v1/health status=operational ok=true degraded_by=[] ; /health HTTP 200 status=ok model=auto ; deepseek-v4.1-flash degraded=true (upstream splices text)\" >> ops-report.txt; tail -n 5 ops-report.txt",
+          "result": "v1/health: degraded (degraded_by: traffic, code: success_rate_low - 86/96 requests succeeded, 89.6%)\n/health: ok (model auto: ok, model deepseek-v4.1-flash: degraded - upstream splices its own text into short answers)2027-01-02T09:55:59Z /v1/health status=operational ok=true degraded_by=[] ; /health HTTP 200 status=ok model=auto ; deepseek-v4.1-flash degraded=true (upstream splices text)\n",
+          "ok": true
+        }
+      ],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nสรุป: /v1/health ให้ status = operational (ok=true, degraded_by = []) — ไม่มีอะไร degraded ในตอนนี้\nโมเดล: /health (HTTP 200) status = ok, model = auto; deepseek-v4.1-flash ยัง degraded (upstream แทรกข้อความเองในคำตอบสั้น) — บันทึกลง bot/work/ops-report.txt แล้ว",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 11620
+    },
+    {
       "id": "r-mye8ekh69jr",
       "at": "2027-01-02T09:41:07.002Z",
       "bot": "ops",
@@ -859,24 +892,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 5531
-    },
-    {
-      "id": "r-mydwlniatda",
-      "at": "2027-01-02T04:10:37.708Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "I want to buy a cheap air fryer under $60, what do you recommend?",
-      "status": "ok",
-      "steps": [],
-      "answer": "I don't have live price or stock data here, so I can't confirm current prices — treat any model name below as a starting point to check, not a quote.\n\nIn the under-$60 range, what usually matters more than brand:\n- Basket style, roughly 2–4 litres, if you're cooking for one or two people; larger ones cost more and heat less evenly when full.\n- Around 1500W or more, and a nonstick basket that's easy to clean.\n- A model with decent recent reviews and a warranty, rather than the cheapest unknown brand — cheap air fryers often fail on the heating element or the nonstick coating.\n- Sales are common, so a model that normally runs a bit above $60 may dip under it.\n\nWorth checking: COSORI, Instant Vortex, and Tefal entry models are commonly seen in that bracket. Check the actual price at the retailer before buying, and confirm the wattage and basket size for your needs.\n\nWhat's your country and roughly how many people are you cooking for? That narrows it a lot.",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 9930
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T09:41:07.274Z",
+  "updated_at": "2027-01-02T09:56:02.402Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -890,10 +909,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2027-01-02T09:41:07.002Z",
+      "last_run": "2027-01-02T09:56:02.069Z",
       "last_status": "ok",
-      "last_run_id": "r-mye8ekh69jr",
-      "count": 5
+      "last_run_id": "r-mye8xt81u2f",
+      "count": 6
     },
     "handoff": {
       "name": "handoff",

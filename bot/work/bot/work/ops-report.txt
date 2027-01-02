@@ -1,2 +1,2 @@
 v1/health: degraded (degraded_by: traffic, code: success_rate_low - 86/96 requests succeeded, 89.6%)
-/health: ok (model auto: ok, model deepseek-v4.1-flash: degraded - upstream splices its own text into short answers)
+/health: ok (model auto: ok, model deepseek-v4.1-flash: degraded - upstream splices its own text into short answers)2027-01-02T09:55:59Z /v1/health status=operational ok=true degraded_by=[] ; /health HTTP 200 status=ok model=auto ; deepseek-v4.1-flash degraded=true (upstream splices text)
