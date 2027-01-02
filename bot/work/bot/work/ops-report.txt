@@ -16,3 +16,7 @@ impression_buffer: buffered=25 tries=166 flushed_total=3 last_error=D1_ERROR too
   impression_buffer: buffered=25 tries=166 last_error="D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR" flushed_total=3
   success_rate_1h: 16/16 ok (too few to read a rate) | models(auto)=ok latency 996ms uptime_24h 99
   /health status=ok model=auto; models_source=gateway; deepseek-v4.1-flash flagged degraded (upstream splices text into short answers)
+[2027-01-02T02:55Z] /v1/health status=operational ok=true degraded_by=[] storage=ok state_age=369s
+  impression_buffer: buffered=25 tries=171 last_error="D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR" flushed_total=3 (same error as 02:31Z, buffer not draining)
+  success_rate_1h: 14/14 ok (too few to read a rate) | models(auto)=ok latency 1036ms uptime_24h 99
+  /health status=ok model=auto; models_source=gateway; deepseek-v4.1-flash flagged degraded (upstream splices text into short answers)
