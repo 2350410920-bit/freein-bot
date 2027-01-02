@@ -438,9 +438,28 @@ async function appSay(req, env, ctx) {
   // fetch in series - 2.7 s measured on one send. What stays in front of the 200 is only what can
   // refuse the message: the id, the rate ceiling, the session, the allowance and the queue write.
   const later = (p) => { try { if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(Promise.resolve(p).catch(() => {})); } catch {} };
+  // The body is read once, as text, and parsed from there. `req.json()` on its own leaves nothing
+  // to fall back to: a body that is not exactly JSON - a plain string, a form post, a content type
+  // a proxy changed, a byte a client got wrong - became an empty message and a 400, which a person
+  // reads as "freein refused this request" and has no way to get past. A message is a message
+  // whatever the envelope looks like, so the text is taken from wherever it can be found.
+  const raw = await req.text().catch(() => "");
   let b = {};
-  try { b = await req.json(); } catch {}
-  const text = String(b.text || "").trim();
+  try { b = JSON.parse(raw) || {}; } catch { b = {}; }
+  let text = String(b.text || "").trim();
+  if (!text && raw) {
+    const body = raw.trim();
+    if (!body.startsWith("{")) {
+      // A form post (text=...) or a bare body. Decoded so a percent-encoded Thai message arrives
+      // as the words the person typed rather than as escapes.
+      if (/^text=/.test(body)) {
+        try { text = decodeURIComponent(body.slice(5).replace(/\+/g, " ")).trim(); } catch { text = body.slice(5).trim(); }
+      } else {
+        text = body;
+      }
+    }
+  }
+  text = text.slice(0, 4000);
   const key = String(b.key || "").trim();
   if (!text) return json({ ok: false, code: "empty", error: "Write something first." }, 400);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";

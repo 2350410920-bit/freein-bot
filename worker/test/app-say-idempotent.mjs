@@ -109,5 +109,33 @@ const say = (env, body, headers = {}) => worker.fetch(new Request("https://freei
   check("the header carries the id too", j.duplicate === true && pushed.length === 1, j);
 }
 
+// A message is a message whatever the envelope. A body that is not JSON used to become an empty
+// message and a 400, which a person reads as "freein refused this request" and cannot get past.
+{
+  const { env, pushed } = makeEnv();
+  const post = (body, type) => worker.fetch(new Request("https://freein.test/api/app/say", {
+    method: "POST",
+    headers: { "content-type": type, "cf-connecting-ip": "203.0.113.9" },
+    body,
+  }), env, { waitUntil: () => {} });
+
+  const plain = await post("วันนี้ราคาทองเท่าไหร่", "text/plain");
+  const plainBody = await plain.json();
+  check("a plain text body is accepted, not refused as empty", plain.status === 200 && plainBody.ok === true, plainBody);
+  check("and the words reach the queue as typed", pushed.some((p) => p.text === "วันนี้ราคาทองเท่าไหร่"), pushed.map((p) => p.text));
+
+  const form = await post("text=" + encodeURIComponent("ราคาทองวันนี้"), "application/x-www-form-urlencoded");
+  const formBody = await form.json();
+  check("a form body is accepted", form.status === 200 && formBody.ok === true, formBody);
+  check("and its text is decoded", pushed.some((p) => p.text === "ราคาทองวันนี้"), pushed.map((p) => p.text));
+
+  const json = await post(JSON.stringify({ text: "json still works" }), "application/json");
+  check("a JSON body still works", (await json.json()).ok === true, null);
+
+  const empty = await post("", "application/json");
+  const emptyBody = await empty.json();
+  check("an empty body is still refused, with the reason", empty.status === 400 && emptyBody.code === "empty", emptyBody);
+}
+
 console.log("\n" + pass + "/" + (pass + fail) + " passed");
 if (fail) process.exit(1);
