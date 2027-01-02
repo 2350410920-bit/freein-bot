@@ -4,3 +4,8 @@ checked 2027-01-02T09:00Z--- checked 2027-01-02T10:31Z (scheduled) ---
 /v1/health: status=operational, ok=true, degraded_by=[], storage=ok, state_age=618s, success_rate_1h=100% (128/128)
 /health: status=ok, model=auto, models_source=gateway; deepseek-v4.1-flash flagged degraded (upstream splices its own text into short answers)
 routes: /v1/chat/completions refusals_15m=4 upstream_capacity (capacity, not an outage)
+
+--- checked 2027-01-02T10:46Z (scheduled) ---
+/v1/health: status=degraded, ok=false, degraded_by=[{path:/v1/chat/completions, code:upstream_capacity, refusals_15m:9}], storage=ok, success_rate_1h=100% (151/151), 16 capacity refusals answered on retry, state_age_seconds=null
+/health: status=ok, model=auto, deepseek-v4.1-flash flagged degraded (upstream splices its own text into short answers)
+note: capacity refusals rising (4 -> 9 in 15m); not an outage, callers answered on retry
