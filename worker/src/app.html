@@ -696,7 +696,21 @@
 
   // The answer an ad belongs under is the last one in the thread; `newestKey` is computed in
   // render() from the stable key, not from an object that the next poll replaces.
+  // System notices are rendered from their type, never from stored text: an old notice must not
+  // replay wording we have since changed or a language we no longer use. Anything that looks like
+  // one of the old notices and carries no type is dropped rather than shown frozen.
+  var NOTICE_TEXT = {
+    quota: "Today's allowance is spent. Tap the percentage by the model, then Top up, to keep going."
+  };
+  var STALE_NOTICE = /โควตาวันนี้หมดแล้ว|การเพิ่มโควตาด้วยโฆษณา|allowance is spent\. Tap the dot/i;
+
   function bubble(m) {
+    if (m.notice) {
+      m = Object.assign({}, m, { text: NOTICE_TEXT[m.notice] || "" });
+      if (!m.text) return;
+    } else if (!m.err && STALE_NOTICE.test(String(m.text || ""))) {
+      return;
+    }
     var row = document.createElement("div");
     row.className = "row " + (m.role === "me" ? "me" : "bot");
     var b = document.createElement("div");
@@ -1004,8 +1018,9 @@
       try { localStorage.setItem("freein-quota-notice", quotaToday()); } catch (e) {}
       add({
         role: "bot",
-        text: "Today's allowance is spent. Tap the dot by the model, then Top up, to keep going.",
+        text: NOTICE_TEXT.quota,
         at: new Date().toISOString(),
+        notice: "quota",
         quota: true,
         quota_action: true
       });

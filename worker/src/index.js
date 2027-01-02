@@ -1281,7 +1281,7 @@ async function appClaim(req, env) {
     }
     if (!tok) {
       const why = r.why === "unknown" && looksLikeAdminKey(b.code)
-        ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+        ? "That is the admin key, not an invite code."
         : r.why === "unknown" ? "That code is not one of ours."
         : r.why === "revoked" ? "That code was switched off."
         : r.why === "used" ? "That code has been used already."
@@ -1438,7 +1438,7 @@ async function botEnter(req, env) {
   try { rec = (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec; } catch {}
   if (!rec || rec.revoked) {
     const msg = looksLikeAdminKey(b.code)
-      ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+      ? "That is the admin key, not an invite code."
       : "That code is not one of ours.";
     return json({ ok: false, error: msg }, 403);
   }
@@ -2368,7 +2368,6 @@ export default {
       src: env.ADSTERRA_SRC || ("https://bauval.org/22/" + (env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890")),
       w: 320, h: 50 });
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
-    if (url.pathname === "/codes") return codesPage(req, env);
     if ((url.pathname === "/api/bot/enter" || url.pathname === "/api/codes/enter") && req.method === "POST") return botEnter(req, env);
     if (url.pathname === "/api/app/clear" && req.method === "POST") {
       if (!(await adminOk(req, env))) return json({ ok: false }, 404);
