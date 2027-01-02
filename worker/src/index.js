@@ -46,6 +46,13 @@ const BRANCH = "main";
 // service worker's cache with no network and says the bot is offline instead of showing nothing.
 const MANIFEST = {
   name: "freein bot", short_name: "bot", description: "A bot with its own computer: shell, files, memory.",
+  // start_url "/app" with scope "/" is deliberate and untouched (2 Jan 2027). It is the
+  // installed-app scope, which is a different thing from the service worker's scope: the worker
+  // is registered to /app (see the registration in app.html) so it can never intercept the rest
+  // of the site, while an installed icon is allowed to open any page on this origin. Narrowing
+  // this was considered alongside the service worker fix and left alone on purpose, so the two
+  // scopes are not changed in one go. If it is ever narrowed, /app must stay inside the new
+  // scope or the installed app opens outside its own window.
   start_url: "/app", scope: "/", display: "standalone", orientation: "portrait",
   background_color: "#ffffff", theme_color: "#ffffff", lang: "en", dir: "ltr",
   icons: [
