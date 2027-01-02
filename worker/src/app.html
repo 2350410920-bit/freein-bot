@@ -705,9 +705,10 @@
     row.appendChild(b);
 
     // The sponsor is its own line under the answer. It is never part of the answer text.
-    // An unsold slot draws nothing at all: no placeholder, no gap. A real sponsor always has a
-    // link, so the line shows only when there is somebody to show.
-    if (m.ad && m.ad.headline && m.ad.link) {
+    // An unsold slot draws nothing at all: no placeholder, no gap, in any language and including
+    // answers stored before this rule existed. A real sponsor always has a link and its own name.
+    var unsold = m.ad && (m.ad.id === "unsold" || /ยังไม่มีคนซื้อ|no sponsor yet|slot is for sale/i.test(String(m.ad.headline || "") + " " + String(m.ad.label || "")));
+    if (m.ad && m.ad.headline && m.ad.link && !unsold) {
       var sp = document.createElement("div");
       sp.className = "sponsor";
       var lab = document.createElement("span");
