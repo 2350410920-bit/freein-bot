@@ -975,9 +975,12 @@ async function appAccount(req, env) {
 }
 
 async function appQuotaTest(req, env) {
+  // The operator's key, or the dedicated test key this worker already holds: both are secrets on
+  // this worker and neither is reachable from a page.
+  const got = String(req.headers.get("x-quota-test-key") || req.headers.get("x-test-key") || "");
   const want = String(env.QUOTA_TEST_KEY || "");
-  const got = String(req.headers.get("x-quota-test-key") || "");
-  if (!want || got !== want) return json({ ok: false }, 404);
+  const alt = String(env.TEST_SESSION_KEY || "");
+  if (!got || (got !== want && got !== alt)) return json({ ok: false }, 404);
   const sid = await readSid(req, env);
   const rec = sid ? await sessGet(env, sid) : null;
   if (!sid || !rec || !(rec.gate || rec.uid)) return json({ ok: false, error: "no session" }, 401);
