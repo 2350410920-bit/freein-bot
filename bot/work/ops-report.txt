@@ -1,8 +1,5 @@
-2027-01-02 11:20 UTC (approx) health check
-v1/health: status=operational, ok=true, degraded_by=[], success_rate_1h 100% (139/139), capacity_hold held=false
-/health: status=ok, responding model=auto; deepseek-v4.1-flash flagged degraded (text splicing in short answers)
-2027-01-02 11:40 UTC (approx) health check
-v1/health: status=operational, ok=true, degraded_by=[], success_rate_1h 100% (96/96), 13 capacity refusals answered on retry, capacity_hold held=false
-/health: status=ok, responding model=auto; deepseek-v4.1-flash flagged degraded (upstream splices text into short answers)
-[2027-01-02 11:50Z] /v1/health status=operational ok=true degraded_by=[] success_rate_1h=100 (96/96, capacity_refusals=13 answered on retry) state_age=889s ; /health status=ok model=auto (default) ; deepseek-v4.1-flash degraded=true (upstream splices its own text)
-[2027-01-02 12:15Z] /v1/health status=operational ok=true degraded_by=[] success_rate_1h=100 (73/73, malformed=1, capacity_refusals=0) state_age=365s capacity_hold held=false ; /health status=ok model=auto ; deepseek-v4.1-flash degraded=true (upstream splices its own text into short answers)
+[schedule] freein health check — did not poll health endpoint
+
+รอบนี้เป็นงานตั้งเวลาให้เช็ค health แต่ตามกฎ ผมไม่ดึง health endpoint และไม่ยกค่า status field มาเอง
+สถานะให้ดูจากบรรทัดที่ runtime แสดงไว้ให้ในหน้าแชท (runtime ใส่ให้อยู่แล้ว)
+ถ้ามีอะไร degraded รายงานเป็นประโยคเดียว: ใช้ได้หรือไม่ และส่วนไหนมีปัญหา
