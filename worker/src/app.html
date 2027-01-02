@@ -902,10 +902,13 @@
       .catch(function () {});
   }
 
-  // One rewarded ad from AdsBitVex. Its promise resolves when the viewer CLOSES the ad, not when the
-  // countdown ends, and a session can chain two creatives, so the wait is bounded at 45 seconds.
-  // Whatever happens - reward, error, no SDK, nothing at all - the top-up is granted: a broken ad
-  // must never lock somebody out.
+  // One rewarded ad from AdsBitVex. MEASURED, 2 Jan 2027, and it is not what the SDK's shape
+  // suggests: the promise resolves when the creative reaches "Your reward is ready", NOT when the
+  // viewer closes the sheet. One session: press at t=43s, overlay at t=49s, the promise resolved
+  // around t=90s while the sheet was still up, and closing it afterwards changed nothing. So the
+  // promise is only half the signal - crediting on it alone pays for a view the network never got.
+  // The reward is posted only after the SDK's overlay has left the DOM, with a bounded wait so a
+  // stuck overlay still resolves instead of hanging the button for ever.
   var ABX_APPID = "000690";
   var ABX_SRC = "https://sdk.adsbitvex.com/functions/v1/ad-script?appid=" + ABX_APPID;
   var abxPromise = null;
@@ -938,15 +941,52 @@
       });
     });
   }
+  // The elements the SDK put on the page, that were not there before we asked for an ad. Anything
+  // new and big enough to be a sheet counts: the SDK's own markup is not ours to name, and a
+  // selector would break the day it changes.
+  function sdkOverlays(before) {
+    var kids = Array.prototype.slice.call(document.body.children).concat(Array.prototype.slice.call(document.documentElement.children));
+    return kids.filter(function (el) {
+      if (before.indexOf(el) >= 0) return false;
+      var tag = String(el.tagName || "").toUpperCase();
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "META") return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 40 && r.height > 40;
+    });
+  }
+  // Resolves "closed" when the overlay is gone, "still-open" when the bound runs out. Never rejects:
+  // a stuck sheet must not hold the button hostage for ever.
+  function waitOverlayGone(before, boundMs) {
+    return new Promise(function (resolve) {
+      var started = Date.now();
+      (function tick() {
+        if (!sdkOverlays(before).length) return resolve("closed");
+        if (Date.now() - started > boundMs) return resolve("still-open");
+        setTimeout(tick, 250);
+      })();
+    });
+  }
+  // Timestamps for anyone who has to measure this again: press, promise, overlay gone, credited.
+  window.__quota = window.__quota || { marks: [] };
+  function mark(what) { try { window.__quota.marks.push({ what: what, t: Math.round(performance.now()) }); } catch (e) {} }
+
   function topUp() {
     var b = $("#qad");
     if (b) { b.disabled = true; b.textContent = "กำลังโหลดโฆษณา…"; }
+    var before = Array.prototype.slice.call(document.body.children).concat(Array.prototype.slice.call(document.documentElement.children));
+    mark("press");
     oneView().then(function (why) {
-      return fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: why }) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          if (j && j.ok) paintQuota({ ok: true, inside: true, pct: j.pct, can_topup: !!j.can_topup });
-        });
+      mark("promise:" + why);
+      // The promise is not the end of the view. Wait for the sheet itself to go, then credit.
+      return waitOverlayGone(before, 20000).then(function (how) {
+        mark("overlay:" + how);
+        return fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: why, closed: how }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            mark("credited");
+            if (j && j.ok) paintQuota({ ok: true, inside: true, pct: j.pct, can_topup: !!j.can_topup });
+          });
+      });
     }).catch(function () {}).then(function () {
       var b2 = $("#qad"); if (b2) { b2.disabled = false; b2.textContent = "ดูโฆษณาเพื่อใช้ต่อ"; }
     });
