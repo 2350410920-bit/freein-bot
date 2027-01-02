@@ -912,13 +912,13 @@
       .catch(function () {});
   }
 
-  // The rewarded ad slot, with no network in it. AdsBitVex is out (Ash, 2 Jan 2027) and Monetag is
-  // being chosen by the lane that owns the networks; until its zone id, call and completion signal
-  // arrive there is no ad here, and the top-up button stays hidden rather than crediting for an ad
-  // that earns nothing. When the network lands it fills in one place: AD_NETWORK below, whose
-  // oneView() must resolve only after the ad is finished with - and even then the credit waits for
-  // the overlay to leave the DOM, because a promise that fires early is exactly what went wrong with
-  // the last network.
+  // The rewarded ad slot, with no network in it. The last network is out (Ash, 2 Jan 2027) and the
+  // replacement is being chosen by the lane that owns the networks; until its zone id, call and
+  // completion signal arrive there is no ad here, and the top-up button stays hidden rather than
+  // crediting for an ad that earns nothing. When the network lands it fills in one place: AD_NETWORK
+  // below, whose oneView() must resolve only after the ad is finished with - and even then the credit
+  // waits for the overlay to leave the DOM, because a promise that fires early is exactly what went
+  // wrong with the last one.
   var AD_NETWORK = null; // { start: function (done) { ... } } - done(how) once the ad is over
 
   function oneView() {
