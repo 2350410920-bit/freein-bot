@@ -940,7 +940,9 @@
   // same pool pays for a bot turn and for a key, so a count kept in this page would be a second,
   // disagreeing answer. Percentage only, and only shown when the day is nearly or entirely gone.
   // Behind ?quota=1 until it is signed off, so it can be looked at before it is the default.
-  var QUOTA_ON = (function () { try { return new URLSearchParams(location.search).get("quota") === "1"; } catch (e) { return false; } })();
+  // The allowance control is part of the page now, not a staging flag: the pill in the model row
+  // shows the percentage and opens the panel. Nothing here needs ?quota=1 any more.
+  var QUOTA_ON = true;
 
   // The panel is never shown on its own: the dot opens it, a second tap or a few seconds closes it.
   // Nothing here reveals a bar over the conversation unasked.
