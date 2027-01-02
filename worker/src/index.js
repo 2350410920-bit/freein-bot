@@ -1,4 +1,8 @@
 import PAGE from "./page.html";
+// The Elo ad SDK, bundled and served from this worker: a page that holds prompts should not
+// depend on a third-party CDN for a script it needs. Built from @elo-ads/web-sdk@0.9.0 with
+// esbuild, ESM, minified; it exports EloSDK and mountEloAd, which is all the console uses.
+import ELO_SDK from "./elo-sdk.js";
 import CODES_HTML from "./codes.html";
 import CODES_LOCK_HTML from "./codes-lock.html";
 
@@ -2073,6 +2077,11 @@ export default {
     if (url.pathname === "/auth/google/callback" && req.method === "GET") return googleCallback(req, env, url);
     if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
+    if (url.pathname === "/elo-sdk.js") {
+      return new Response(ELO_SDK, {
+        headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=86400" },
+      });
+    }
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/delete" && req.method === "POST") return appDelete(req, env);
     if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);

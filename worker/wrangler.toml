@@ -26,7 +26,7 @@ id = "545a188b6b5e45eda9a8279bcc38ccd7"
 
 [[rules]]
 type = "Text"
-globs = ["**/*.html"]
+globs = ["**/*.html", "**/elo-sdk.js"]
 fallthrough = true
 
 # A worker cannot fetch a sibling worker on workers.dev (error 1042); a service binding can.

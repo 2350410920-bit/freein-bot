@@ -9,16 +9,17 @@
 <!-- Koah: one ad under an answer, never over the composer. Async, so every call is gated on
      window.koah existing rather than assuming it loaded first. -->
 <script async id="koahsdk" src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
-<!-- Elo: a second ad surface, off unless the page is opened with ?elo=1. It is loaded as a
-     module and everything about it is optional: if the module fails, the promise rejects and the
-     console behaves exactly as it did before. -->
+<!-- Elo: a second ad surface, off unless the page is opened with ?elo=1. The SDK is served by
+     this worker at /elo-sdk.js rather than imported from a CDN, so a page holding prompts does not
+     depend on a third party for a script it needs. Everything about it is optional: if the module
+     fails, the promise rejects and the console behaves exactly as it did before. -->
 <script type="module">
   window.__eloReady = (async function () {
     var on = false;
     try { on = new URLSearchParams(location.search).get("elo") === "1"; } catch (e) { on = false; }
     if (!on) return null;
     try {
-      var mod = await import("https://esm.sh/@elo-ads/web-sdk@0.9.0");
+      var mod = await import("/elo-sdk.js");
       var sdk = new mod.EloSDK({
         publisherId: "6b3863e0f69731418af2b39f",
         adUnitId: "6b38662bf69731418af2c500",
