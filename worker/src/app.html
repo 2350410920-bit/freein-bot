@@ -9,6 +9,29 @@
 <!-- Koah: one ad under an answer, never over the composer. Async, so every call is gated on
      window.koah existing rather than assuming it loaded first. -->
 <script async id="koahsdk" src="https://app.koah.ai/js?token=a827f0b7-5431-4cba-b045-27d751dd6a60"></script>
+<!-- Elo: a second ad surface, off unless the page is opened with ?elo=1. It is loaded as a
+     module and everything about it is optional: if the module fails, the promise rejects and the
+     console behaves exactly as it did before. -->
+<script type="module">
+  window.__eloReady = (async function () {
+    var on = false;
+    try { on = new URLSearchParams(location.search).get("elo") === "1"; } catch (e) { on = false; }
+    if (!on) return null;
+    try {
+      var mod = await import("https://esm.sh/@elo-ads/web-sdk/core@0.9.0");
+      var sdk = new mod.EloSDK({
+        publisherId: "6b3863e0f69731418af2b39f",
+        adUnitId: "6b38662bf69731418af2c500",
+      });
+      await sdk.init();
+      return { sdk: sdk, mount: mod.mountEloAd };
+    } catch (e) {
+      // Fail open: no card, no error on screen, the sponsor line still runs.
+      return null;
+    }
+  })();
+</script>
+
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
@@ -425,6 +448,66 @@
       });
     } catch (e) { koahSlot.innerHTML = ""; }
   }
+  // Elo: one request per turn, started the moment the message is sent so it runs beside the model
+  // call rather than in front of it. The answer takes far longer than the ad request's own 3 s
+  // limit, so by the time a bubble exists the result is in hand. Everything here is optional: no
+  // module, no fill, an error, or a late answer all end the same way - no card, sponsor line as
+  // before.
+  var eloPending = null;
+  var eloAbort = null;
+  var eloShownFor = null;
+  function eloStart(question) {
+    eloPending = null;
+    if (!window.__eloReady) return;
+    var seq = ++koahSeq;
+    if (eloAbort) { try { eloAbort.abort(); } catch (e) {} }
+    eloAbort = (window.AbortController ? new AbortController() : null);
+    var messages = [];
+    THREAD.forEach(function (m) {
+      if (m.err || !m.text) return;
+      messages.push({ role: m.role === "me" ? "user" : "assistant", content: m.text });
+    });
+    eloPending = {
+      seq: seq,
+      promise: window.__eloReady.then(function (elo) {
+        if (!elo) return null;
+        return elo.sdk.fetchAds({
+          messages: messages,
+          chatId: CONV_ID,
+          placementType: "in_chat",
+          signal: eloAbort ? eloAbort.signal : undefined,
+        }).then(function (r) { return r && r.ad ? { elo: elo, ad: r.ad } : null; });
+      }).catch(function () { return null; }),
+    };
+  }
+  // The card, or the sponsor line if there is no card. Never both under one answer.
+  function mountAds(row, answer, isNewest) {
+    if (eloPending && isNewest) {
+      var p = eloPending;
+      eloPending = null;
+      p.promise.then(function (hit) {
+        if (!hit || !row.isConnected) { mountKoah(row, answer); return; }
+        try {
+          var slot = document.createElement("div");
+          slot.className = "eloslot";
+          slot.style.cssText = "margin:8px 0 0";
+          row.appendChild(slot);
+          hit.elo.mount(slot, hit.elo.sdk, hit.ad, {
+            sponsoredLabel: "Sponsored",
+            openUrl: function (u) { window.open(u, "_blank", "noopener"); },
+          });
+          eloShownFor = answer;
+        } catch (e) {
+          mountKoah(row, answer);
+        }
+      }).catch(function () { mountKoah(row, answer); });
+      return;
+    }
+    // A turn that already carries an Elo card keeps it: re-rendering the thread must not swap in
+    // the sponsor line underneath the same answer.
+    if (eloShownFor !== null && answer === eloShownFor) return;
+    mountKoah(row, answer);
+  }
   function mountKoah(row, answer) {
     var p = { row: row, answer: answer, seq: ++koahSeq };
     koahPending = p;
@@ -432,6 +515,9 @@
     koahRender(p);
   }
 
+  // The answer an ad belongs under: the last one in the thread. Without this the oldest answer in
+  // a re-render would take the newest ad, because the whole thread is rebuilt on every poll.
+  var newestAnswer = null;
   function bubble(m) {
     var row = document.createElement("div");
     row.className = "row " + (m.role === "me" ? "me" : "bot");
@@ -470,7 +556,7 @@
     // row that is not connected, and when the SDK is already loaded there is no later attempt to
     // fall back on. One slot for the whole page, moved under the newest answer: a slot per bubble
     // would turn a three-answer thread into an ad column.
-    if (m.role !== "me" && !m.err && m.text) mountKoah(row, m.text);
+    if (m.role !== "me" && !m.err && m.text) mountAds(row, m.text, m === newestAnswer);
   }
 
   function render() {
@@ -479,6 +565,10 @@
     var has = THREAD.length > 0;
     empty.hidden = has;
     thread.hidden = !has;
+    newestAnswer = null;
+    for (var i = THREAD.length - 1; i >= 0; i--) {
+      if (THREAD[i].role !== "me" && !THREAD[i].err && THREAD[i].text) { newestAnswer = THREAD[i]; break; }
+    }
     THREAD.forEach(bubble);
     if (waiting) {
       var w = document.createElement("div");
@@ -586,6 +676,9 @@
     $("#send").disabled = true;
     lastQuestion = text;
     add({ role: "me", text: text, at: new Date().toISOString() });
+    // Beside the model call, never in front of it: the ad request is fired here and awaited only
+    // when there is an answer to hang it under.
+    eloStart(text);
     waiting = true;
     // Ask straight away: the slow idle cadence may be a quarter of a minute out, and the answer
     // should be drawn as soon as it exists.
