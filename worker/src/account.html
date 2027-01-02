@@ -45,6 +45,7 @@
     <div class="row"><span>Conversation turns</span><span id="turns">—</span></div>
     <div class="row"><span>Account since</span><span id="since">—</span></div>
     <div class="row"><span>Sign-in</span><span id="kind">—</span></div>
+    <p class="note" id="keyline" hidden></p>
     <p class="note">The allowance and the conversation belong to the account, so signing in on a
       second device shows the same percentage and the same thread. A device that never signs in has
       its own allowance and keeps its own thread on that device.</p>
@@ -70,7 +71,9 @@
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
 
-  fetch("/api/app/account", { cache: "no-store" })
+  var heldKey = "";
+  try { heldKey = localStorage.getItem("freein-key") || ""; } catch (e) {}
+  fetch("/api/app/account" + (heldKey ? "?key=" + encodeURIComponent(heldKey) : ""), { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (a) {
       if (!a || !a.ok) { el("who").textContent = "You are not signed in."; return; }
@@ -84,6 +87,13 @@
       el("recent").innerHTML = (a.recent && a.recent.length)
         ? a.recent.map(function (m) { return '<div class="msg">' + esc(String(m.text || "").slice(0, 160)) + "</div>"; }).join("")
         : '<p class="note">Nothing stored yet.</p>';
+      if (a.has_key && a.key_linked === false) {
+        var kl = document.getElementById("keyline");
+        if (kl) {
+          kl.hidden = false;
+          kl.textContent = "The key this device holds has its own allowance. Signing in once joins it to this account, so the key and the app share one pool.";
+        }
+      }
       if (pct <= 0 && a.can_topup) {
         el("topup").hidden = false;
         el("topup").addEventListener("click", function () {

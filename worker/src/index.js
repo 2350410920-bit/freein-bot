@@ -947,6 +947,8 @@ async function appReward(req, env) {
 // cannot disagree: the address Google gave us, when the account started, how much allowance is left,
 // and how many turns are stored for it.
 async function appAccount(req, env) {
+  const u = new URL(req.url);
+  const askedKey = String(u.searchParams.get("key") || "").trim();
   const sid = await readSid(req, env);
   const rec = sid ? await sessGet(env, sid) : null;
   const inside = !!(rec && (rec.gate || rec.uid));
@@ -961,6 +963,19 @@ async function appAccount(req, env) {
     // An allowance we cannot read is not evidence that it is spent.
     pct = 100;
   }
+  // Whether the key this device holds already belongs to the account's allowance. The worker never
+  // stores a person's key, so the page says which one it has and the API answers for that unit.
+  let keyLinked = null;
+  if (/^fi_[0-9a-f]{32}$/.test(askedKey)) {
+    try {
+      const unit = "key:" + (await sha256Hex(askedKey)).slice(0, 32);
+      const r = await apiCall(env, "/v1/internal/quota?fresh=1&person=" + encodeURIComponent(person) + "&unit=" + encodeURIComponent(unit), { headers: internalHeaders(env) });
+      const j = await r.json();
+      keyLinked = typeof j.linked === "boolean" ? j.linked : null;
+    } catch {
+      keyLinked = null;
+    }
+  }
   const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.text; });
   return json({
     ok: true,
@@ -968,6 +983,8 @@ async function appAccount(req, env) {
     kind: rec && rec.uid ? "google" : "invite code",
     since: rec && rec.gate && rec.gate.at ? String(rec.gate.at).slice(0, 10) : null,
     turns: msgs.length,
+    has_key: /^fi_[0-9a-f]{32}$/.test(askedKey),
+    key_linked: keyLinked,
     pct: pct,
     can_topup: can_topup,
     recent: msgs.slice(-5).map(function (m) {
