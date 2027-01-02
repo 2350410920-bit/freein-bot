@@ -23,3 +23,4 @@ impression_buffer: buffered=25 tries=166 flushed_total=3 last_error=D1_ERROR too
 [2027-01-02T03:12Z] /v1/health status=operational ok=true degraded_by=[] state_age=226s
   /health status=ok model=auto (degraded model: deepseek-v4.1-flash)
   note: impression_buffer last_error "D1_ERROR: too many SQL variables", buffered=25, tries=174, flushed_total=3
+[2027-01-02T03:30Z] /v1/health status=operational ok=true degraded_by=[] storage=ok state_age=622s; impression_buffer: buffered=25 tries=178 last_error="D1_ERROR: too many SQL variables at offset 432: SQLITE_ERROR" flushed_total=3 (buffer not draining). /health status=ok model=auto; models: auto default ok, unlimited ok, deepseek-v4.1-flash degraded (upstream splices text into short answers). No real requests in last hour (success_rate null).
