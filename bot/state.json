@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye5fnojoxy",
+      "at": "2027-01-02T08:17:48.370Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "What is a DNS record type?",
+      "status": "ok",
+      "steps": [],
+      "answer": "A DNS record type is the kind of data a DNS entry holds, identified by a code and a short name. Common ones: A (IPv4 address), AAAA (IPv6 address), CNAME (alias to another name), MX (mail server), TXT (text, often used for verification and email security like SPF/DKIM), NS (authoritative nameserver), SOA (zone information), and PTR (reverse lookup, IP to hostname).",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 3759
+    },
+    {
       "id": "r-mye5eobbgzf",
       "at": "2027-01-02T08:17:02.684Z",
       "bot": "main",
@@ -679,24 +693,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 1589
-    },
-    {
-      "id": "r-mychhldkj2n",
-      "at": "2027-01-01T04:19:39.159Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "say one word",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello.",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 1183
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:17:02.684Z",
+  "updated_at": "2027-01-02T08:17:48.370Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -728,10 +728,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:17:02.684Z",
+      "last_run": "2027-01-02T08:17:48.370Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5eobbgzf",
-      "count": 246
+      "last_run_id": "r-mye5fnojoxy",
+      "count": 247
     },
     "webtest": {
       "name": "webtest",
