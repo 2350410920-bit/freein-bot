@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myea4fm2gi0",
+      "at": "2027-01-02T10:29:03.347Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "fast B",
+      "status": "ok",
+      "steps": [],
+      "answer": "ไม่แน่ใจว่าคุณหมายถึงอะไร บอกเพิ่มเติมหน่อยได้ไหมครับว่าอยากให้ทำอะไร",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 4329
+    },
+    {
       "id": "r-myea4bnvmdq",
       "at": "2027-01-02T10:28:57.465Z",
       "bot": "main",
@@ -918,24 +932,10 @@
       "model": "auto",
       "person": "web:BuB0nIsdcIaf",
       "ms": 9274
-    },
-    {
-      "id": "r-mye5gqx04kc",
-      "at": "2027-01-02T08:18:39.927Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Now a completely different thing: write a one-line pitch for a sponsor slot on a developer tools site.",
-      "status": "ok",
-      "steps": [],
-      "answer": "Sponsor the tools developers open every morning — one line, one click, one brand they already trust.",
-      "model": "auto",
-      "person": "web:BuB0nIsdcIaf",
-      "ms": 4467
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:28:57.465Z",
+  "updated_at": "2027-01-02T10:29:03.347Z",
   "routines": {
     "9": {
       "name": "9",
@@ -976,10 +976,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:28:57.465Z",
+      "last_run": "2027-01-02T10:29:03.347Z",
       "last_status": "ok",
-      "last_run_id": "r-myea4bnvmdq",
-      "count": 278
+      "last_run_id": "r-myea4fm2gi0",
+      "count": 279
     },
     "webtest": {
       "name": "webtest",
