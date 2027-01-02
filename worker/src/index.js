@@ -2677,15 +2677,15 @@ export default {
       return json({ ok: true, set: text, cached: back && back.text });
     }
     // The ad network's unit, when one is configured. Nothing here means the slot stays hidden.
-    // The Adsterra unit is switched off: what it served under an answer was gambling and
-    // soft-porn creative. Nothing is configured here, so the slot never appears; the code path
-    // stays for a network whose fill we can stand behind.
-    // The small strip: the site's own 320x50 unit, the same approved domain the site already
-    // serves. One per page, below the composer, and it never touches the answer.
-    if (url.pathname === "/api/app/adunit") return json({ ok: true,
-      key: env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890",
-      src: env.ADSTERRA_SRC || ("https://bauval.org/22/" + (env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890")),
-      w: 320, h: 50 });
+    // No display unit on the app. This used to hand the page an Adsterra unit and the page drew
+    // it as a 320x50 strip below the composer, plus an in-answer slot. The key was the one the
+    // site's own map labels AdsBitVex, but the unit is served from bauval.org and boroka.org, and
+    // the domain is what identifies the network: it is Adsterra, and AdsBitVex is the only network
+    // Ash allows (2 Jan 2027). Pointing this at the AdsBitVex banner would mean writing their
+    // banner invocation from scratch, because nothing in our repos shows it - only their rewarded
+    // SDK - so the slot returns nothing instead of guessing at a snippet. The page already hides
+    // the strip when no key arrives, so an empty answer is the whole change.
+    if (url.pathname === "/api/app/adunit") return json({ ok: true, unit: null });
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
     if ((url.pathname === "/api/bot/enter" || url.pathname === "/api/codes/enter") && req.method === "POST") return botEnter(req, env);
     if (url.pathname === "/api/app/clear" && req.method === "POST") {

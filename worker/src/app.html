@@ -1208,7 +1208,7 @@
     // /api/app/key, which returns it only after it has checked the key.
     // Only the ids the API serves. `unlimited` and `deepseek-v4.1-flash` are retired, and a
     // picker that offers one is a button that returns 429 every time it is pressed.
-    var LABELS = { auto: "auto (pick a free model)", "freein-coder": "freein-coder" };
+    var LABELS = { auto: "auto (pick a free model)" };
     function addModels(models) {
       if (!models || !models.length) return;
       models.forEach(function (id) {
