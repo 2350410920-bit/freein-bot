@@ -456,6 +456,11 @@
   // limit, so by the time a bubble exists the result is in hand. Everything here is optional: no
   // module, no fill, an error, or a late answer all end the same way - no card, sponsor line as
   // before.
+  //
+  // Nothing here is keyed by a message object. THREAD is rebuilt from the server on every poll, so
+  // the object an ad was fetched for is a different object a second later; comparing by reference
+  // marked every ad stale one render after it was placed. A message's identity is its position and
+  // its text, which survive a rebuild, and the ad is bound to that key.
   var eloPending = null;
   var eloAbort = null;
   var eloShownFor = null;
@@ -472,6 +477,18 @@
       if (eloLog.length > 200) eloLog.shift();
     } catch (e) {}
   }
+
+  // A message's identity across renders: where it sits and what it says. Position alone would move
+  // when the thread grows at the top; text alone would collide on two identical answers.
+  function keyOf(m, i) {
+    return (m && m.role ? m.role : "?") + "#" + i + "#" + String((m && m.text) || "").slice(0, 80);
+  }
+  var keyOfMsg = new WeakMap();
+  var msgOfKey = {};
+  var newestKey = null;
+  // What was placed, by key, so a rebuild can put it back instead of deciding again.
+  var placed = {};
+
   function eloStart(question) {
     eloPending = null;
     if (!window.__eloReady) { eloNote("no-module-script"); return; }
@@ -504,31 +521,34 @@
       }),
     };
   }
-  // The card, or the sponsor line if there is no card. Never both under one answer.
-  //
-  // Nothing here holds a row. render() empties #thread and rebuilds every bubble on every poll, so
-  // a row captured now is detached by the time an ad request settles - and mounting into it drew
-  // the sponsor line into a node nobody could see, which cost the impression as well as the card.
-  // What is held instead is the message the ad belongs to, and the row is looked up at the moment
-  // it is mounted: `rowOf` is rebuilt by each render, and `applyAd` runs at the end of one.
-  var rowOf = new WeakMap();
-  var adPending = null; // { m: message, hit: elo hit or null for the sponsor line }
 
+  // Place whatever is waiting, into the row that exists now.
   function applyAd() {
     if (!adPending) return;
-    var m = adPending.m;
-    // The ad belongs under the newest answer, and only while that is still the newest one.
-    if (m !== newestAnswer) { eloNote("dropped-stale", { had: !!adPending.hit }); adPending = null; return; }
-    var row = rowOf.get(m);
-    if (!row || !row.isConnected) { eloNote("pending-row"); return; } // the next render tries again
+    if (adPending.key !== newestKey) { eloNote("dropped-stale", { had: !!adPending.hit }); adPending = null; return; }
+    var row = rowOf[adPending.key];
+    if (!row || !row.isConnected) { eloNote("pending-row"); return; }
     var hit = adPending.hit;
     adPending = null;
-    if (hit) { mountElo(row, hit, m.text); return; }
+    if (hit) { placed[newestKey] = { kind: "elo", hit: hit }; mountElo(row, hit, newestKey); return; }
+    placed[newestKey] = { kind: "koah" };
     eloNote("placed-koah");
-    mountKoah(row, m.text);
+    mountKoah(row, (msgOfKey[newestKey] || {}).text || "");
   }
 
-  function mountElo(row, hit, answer) {
+  // Put a placed ad back after a rebuild. Without this the row map is rebuilt and the decision is
+  // not, so every poll wiped a card that had been placed correctly.
+  function reapplyAds() {
+    if (!newestKey) return;
+    var p = placed[newestKey];
+    if (!p) return;
+    var row = rowOf[newestKey];
+    if (!row || !row.isConnected) return;
+    if (p.kind === "elo") { mountElo(row, p.hit, newestKey); return; }
+    if (p.kind === "koah") reattachKoah(row);
+  }
+
+  function mountElo(row, hit, key) {
     try {
       var slot = document.createElement("div");
       slot.className = "eloslot";
@@ -538,35 +558,47 @@
         sponsoredLabel: "Sponsored",
         openUrl: function (u) { window.open(u, "_blank", "noopener"); },
       });
-      eloShownFor = answer;
+      eloShownFor = key;
       eloNote("placed-elo");
     } catch (e) {
       eloNote("mount-error", { error: String((e && e.message) || e).slice(0, 120) });
       // A card that cannot be drawn is not an answer to leave blank: the sponsor line goes in its
       // place, into the row that exists now.
-      mountKoah(row, answer);
+      mountKoah(row, (msgOfKey[key] || {}).text || "");
     }
   }
 
-  function mountAds(m, isNewest) {
-    if (eloPending && isNewest) {
+  function mountAds(m) {
+    var key = keyOfMsg.get(m);
+    if (!key) return;
+    if (eloPending && key === newestKey) {
       var p = eloPending;
       eloPending = null;
       p.promise.then(function (hit) {
-        adPending = { m: m, hit: hit || null };
+        adPending = { key: key, hit: hit || null };
         applyAd();
       }).catch(function () {
-        adPending = { m: m, hit: null };
+        adPending = { key: key, hit: null };
         applyAd();
       });
       return;
     }
     // A turn that already carries an Elo card keeps it: re-rendering the thread must not swap in
     // the sponsor line underneath the same answer.
-    if (eloShownFor !== null && m.text === eloShownFor) return;
-    adPending = { m: m, hit: null };
+    if (eloShownFor !== null && key === eloShownFor) return;
+    adPending = { key: key, hit: null };
     applyAd();
   }
+  // Moving the sponsor slot back under the newest answer after a rebuild. It does not request a
+  // second ad: the same slot is reattached, so a poll cannot buy another impression.
+  function reattachKoah(row) {
+    try {
+      if (!koahSlot || !koahSlot.childNodes.length) return;
+      if (koahSlot.parentNode) koahSlot.parentNode.removeChild(koahSlot);
+      row.appendChild(koahSlot);
+    } catch (e) {}
+  }
+
   function mountKoah(row, answer) {
     var p = { row: row, answer: answer, seq: ++koahSeq };
     koahPending = p;
@@ -574,9 +606,8 @@
     koahRender(p);
   }
 
-  // The answer an ad belongs under: the last one in the thread. Without this the oldest answer in
-  // a re-render would take the newest ad, because the whole thread is rebuilt on every poll.
-  var newestAnswer = null;
+  // The answer an ad belongs under is the last one in the thread; `newestKey` is computed in
+  // render() from the stable key, not from an object that the next poll replaces.
   function bubble(m) {
     var row = document.createElement("div");
     row.className = "row " + (m.role === "me" ? "me" : "bot");
@@ -615,8 +646,8 @@
     // row that is not connected, and when the SDK is already loaded there is no later attempt to
     // fall back on. One slot for the whole page, moved under the newest answer: a slot per bubble
     // would turn a three-answer thread into an ad column.
-    rowOf.set(m, row);
-    if (m.role !== "me" && !m.err && m.text) mountAds(m, m === newestAnswer);
+    rowOf[keyOfMsg.get(m)] = row;
+    if (m.role !== "me" && !m.err && m.text) mountAds(m);
   }
 
   // Rebuilding every bubble on every poll is what makes any asynchronous mount fragile: a row
@@ -631,12 +662,16 @@
     var has = THREAD.length > 0;
     empty.hidden = has;
     thread.hidden = !has;
-    newestAnswer = null;
-    for (var i = THREAD.length - 1; i >= 0; i--) {
-      if (THREAD[i].role !== "me" && !THREAD[i].err && THREAD[i].text) { newestAnswer = THREAD[i]; break; }
+    keyOfMsg = new WeakMap();
+    msgOfKey = {};
+    newestKey = null;
+    THREAD.forEach(function (m, i) { var k = keyOf(m, i); keyOfMsg.set(m, k); msgOfKey[k] = m; });
+    for (var j = THREAD.length - 1; j >= 0; j--) {
+      if (THREAD[j].role !== "me" && !THREAD[j].err && THREAD[j].text) { newestKey = keyOfMsg.get(THREAD[j]); break; }
     }
     THREAD.forEach(bubble);
     applyAd();
+    reapplyAds();
     if (waiting) {
       var w = document.createElement("div");
       w.className = "waiting";
