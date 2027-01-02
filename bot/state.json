@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeas8y9f1f",
+      "at": "2027-01-02T10:47:32.316Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "end-to-end probe 3: reply with the number 3 only",
+      "status": "ok",
+      "steps": [],
+      "answer": "3",
+      "model": "auto",
+      "person": "anon",
+      "ms": 2187
+    },
+    {
       "id": "r-myeas6ywe9a",
       "at": "2027-01-02T10:47:29.994Z",
       "bot": "main",
@@ -694,24 +708,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 88532
-    },
-    {
-      "id": "r-mye9iu09x82",
-      "at": "2027-01-02T10:12:13.855Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "parallel test A",
-      "status": "ok",
-      "steps": [],
-      "answer": "Received. Standing by for instructions.",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 2614
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:47:29.994Z",
+  "updated_at": "2027-01-02T10:47:32.316Z",
   "routines": {
     "9": {
       "name": "9",
@@ -752,10 +752,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:47:29.994Z",
+      "last_run": "2027-01-02T10:47:32.316Z",
       "last_status": "ok",
-      "last_run_id": "r-myeas6ywe9a",
-      "count": 303
+      "last_run_id": "r-myeas8y9f1f",
+      "count": 304
     },
     "webtest": {
       "name": "webtest",
