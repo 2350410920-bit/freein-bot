@@ -421,6 +421,28 @@ async function appSay(req, env) {
   const key = String(b.key || "").trim();
   if (!text) return json({ ok: false, code: "empty", error: "Write something first." }, 400);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  // One press, one turn. The client sends the id of the message it is trying to deliver and the
+  // same id on every attempt, so a retry after a connection it never saw answered cannot become a
+  // second turn: the first arrival is queued and remembered, a repeat gets that answer back, and a
+  // repeat carrying different words is refused instead of being answered with the old text, which
+  // would tell the person something they never asked.
+  const msgId = String(b.client_msg_id || req.headers.get("x-freein-msg-id") || "").trim().slice(0, 96);
+  const bodyHash = await sha256Hex(text.slice(0, 800) + "|" + String(b.model || ""));
+  let dedupeKey = "";
+  if (msgId) {
+    const sid0 = await readSid(req, env);
+    dedupeKey = "msgid:" + (sid0 || ip) + ":" + msgId;
+    let seen = null;
+    try { seen = await env.BOTKV.get(dedupeKey); } catch {}
+    if (seen) {
+      let was = {};
+      try { was = JSON.parse(seen); } catch {}
+      if (was.hash && was.hash !== bodyHash) {
+        return json({ ok: false, code: "msg_id_reused", error: "That message id was already used for different words. Send this one with a new id." }, 409);
+      }
+      return json({ ok: true, duplicate: true, route: was.route || "queued", pending: !!was.pending, left: was.left, tok: was.tok || undefined });
+    }
+  }
   if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "Too fast. Wait a moment and send it again." }, 429);
 
   // The key path is unchanged: whoever brings the key is never asked for anything.
@@ -473,7 +495,7 @@ async function appSay(req, env) {
   // Every model the API serves is offered to a trial and to a key alike: an invite is not a lesser
   // credential (Ash, 1 Jan). The list is the two ids /v1/models publishes; `unlimited` and
   // `deepseek-v4.1-flash` are retired, and asking for one is a guaranteed refusal.
-  const MODELS_OK = ["auto", "freein-coder"];
+  const MODELS_OK = ["auto"];
   const want = String(b.model || "").trim();
   let keyOk = false;
   if (key && rec && rec.uid && /^fi_[0-9a-f]{32}$/.test(key)) {
@@ -510,6 +532,13 @@ async function appSay(req, env) {
   // answered when it wakes instead of being handed to GitHub, which never answered one.
   const alive = await studioAlive(env);
   await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+  // Remembered for a day: long enough to cover a client that retried through a bad network, short
+  // enough that the ids a phone generates never accumulate.
+  if (dedupeKey) {
+    try {
+      await env.BOTKV.put(dedupeKey, JSON.stringify({ hash: bodyHash, at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || "" }), { expirationTtl: 86400 });
+    } catch {}
+  }
   if (alive) sponsorLine(env, "cc.statusline", "th", 2500).catch(() => {});
   // The token goes back to the page that asked, and to nobody else: it is the only way to read
   // this one answer, and reading it deletes it.

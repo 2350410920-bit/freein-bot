@@ -1,0 +1,97 @@
+// One press, one turn. The page sends the id of the message it is delivering and the same id on
+// every retry, so a retry that arrives after the first attempt actually succeeded must not become a
+// second turn - and a retry carrying different words must be refused rather than answered with the
+// old text. Driven through the worker's own route with a queue that counts what it was given.
+import worker from "./_build/index.mjs";
+
+let pass = 0, fail = 0;
+function check(name, cond, extra) {
+  if (cond) { pass++; console.log("PASS |", name); }
+  else { fail++; console.log("FAIL |", name, extra === undefined ? "" : "| " + JSON.stringify(extra)); }
+}
+
+function makeEnv() {
+  const kv = new Map();
+  const pushed = [];
+  const env = {
+    DEMO_KEY: "demo-key",
+    BOTKV: {
+      async get(k) { return kv.has(k) ? kv.get(k) : null; },
+      async put(k, v) { kv.set(k, v); },
+      async delete(k) { kv.delete(k); },
+    },
+    QUEUE: {
+      idFromName: (n) => n,
+      get: () => ({
+        // The worker calls the Durable Object as fetch(url, init), not with a Request.
+        async fetch(req, init) {
+          const url = new URL(typeof req === "string" ? req : req.url);
+          if (init && init.body) req = { json: async () => JSON.parse(init.body) };
+          if (url.pathname === "/push") { pushed.push(await req.json()); return Response.json({ ok: true }); }
+          if (url.pathname === "/pull") return Response.json({ ok: true, updates: [] });
+          if (url.pathname === "/cron") return Response.json({ ok: true, last_cron: null });
+          return Response.json({ ok: true });
+        },
+      }),
+    },
+  };
+  return { env, pushed, kv };
+}
+
+const say = (env, body, headers = {}) => worker.fetch(new Request("https://freein.test/api/app/say", {
+  method: "POST",
+  headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.7", ...headers },
+  body: JSON.stringify(body),
+}), env, { waitUntil: () => {} });
+
+// 1. the first send is queued once
+{
+  const { env, pushed } = makeEnv();
+  const r = await say(env, { key: "demo-key", text: "explain DNS", client_msg_id: "m-1" });
+  const j = await r.json();
+  check("the first send is accepted and queued", r.status === 200 && j.ok === true && j.duplicate !== true, j);
+  check("and it put exactly one turn in the queue", pushed.length === 1 && pushed[0].text === "explain DNS", pushed);
+}
+
+// 2. the retry with the same id is answered, not queued again
+{
+  const { env, pushed } = makeEnv();
+  const first = await (await say(env, { key: "demo-key", text: "explain DNS", client_msg_id: "m-1" })).json();
+  const again = await say(env, { key: "demo-key", text: "explain DNS", client_msg_id: "m-1" });
+  const j = await again.json();
+  check("a retry with the same id is not a second turn", pushed.length === 1, pushed.length);
+  check("and says it is the same one", again.status === 200 && j.ok === true && j.duplicate === true, j);
+  check("returning the same route the first attempt got", j.route === first.route, { first, j });
+}
+
+// 3. the same id with different words is refused
+{
+  const { env, pushed } = makeEnv();
+  await say(env, { key: "demo-key", text: "explain DNS", client_msg_id: "m-2" });
+  const r = await say(env, { key: "demo-key", text: "explain TCP instead", client_msg_id: "m-2" });
+  const j = await r.json();
+  check("a reused id with different words is refused", r.status === 409 && j.code === "msg_id_reused", j);
+  check("and nothing extra was queued", pushed.length === 1, pushed.length);
+}
+
+// 4. no id at all still works, as it always did
+{
+  const { env, pushed } = makeEnv();
+  // Two different addresses, because the send path already refuses a second message from one
+  // address within fifteen seconds; that limiter is not what this test is about.
+  const a = await say(env, { key: "demo-key", text: "hello" }, { "cf-connecting-ip": "203.0.113.8" });
+  const b = await say(env, { key: "demo-key", text: "hello" }, { "cf-connecting-ip": "203.0.113.9" });
+  check("without an id two sends are two turns", a.status === 200 && b.status === 200 && pushed.length === 2, pushed.length);
+}
+
+// 5. the header works as well as the body
+{
+  const { env, pushed } = makeEnv();
+  await say(env, { key: "demo-key", text: "hi" }, { "x-freein-msg-id": "h-1" });
+  const r = await say(env, { key: "demo-key", text: "hi" }, { "x-freein-msg-id": "h-1" });
+  const j = await r.json();
+  check("the header carries the id too", j.duplicate === true && pushed.length === 1, j);
+}
+
+console.log("\n" + pass + "/" + (pass + fail) + " passed");
+if (fail) process.exit(1);

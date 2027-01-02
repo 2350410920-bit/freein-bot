@@ -421,6 +421,28 @@ async function appSay(req, env) {
   const key = String(b.key || "").trim();
   if (!text) return json({ ok: false, code: "empty", error: "Write something first." }, 400);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  // One press, one turn. The client sends the id of the message it is trying to deliver and the
+  // same id on every attempt, so a retry after a connection it never saw answered cannot become a
+  // second turn: the first arrival is queued and remembered, a repeat gets that answer back, and a
+  // repeat carrying different words is refused instead of being answered with the old text, which
+  // would tell the person something they never asked.
+  const msgId = String(b.client_msg_id || req.headers.get("x-freein-msg-id") || "").trim().slice(0, 96);
+  const bodyHash = await sha256Hex(text.slice(0, 800) + "|" + String(b.model || ""));
+  let dedupeKey = "";
+  if (msgId) {
+    const sid0 = await readSid(req, env);
+    dedupeKey = "msgid:" + (sid0 || ip) + ":" + msgId;
+    let seen = null;
+    try { seen = await env.BOTKV.get(dedupeKey); } catch {}
+    if (seen) {
+      let was = {};
+      try { was = JSON.parse(seen); } catch {}
+      if (was.hash && was.hash !== bodyHash) {
+        return json({ ok: false, code: "msg_id_reused", error: "That message id was already used for different words. Send this one with a new id." }, 409);
+      }
+      return json({ ok: true, duplicate: true, route: was.route || "queued", pending: !!was.pending, left: was.left, tok: was.tok || undefined });
+    }
+  }
   if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "Too fast. Wait a moment and send it again." }, 429);
 
   // The key path is unchanged: whoever brings the key is never asked for anything.
@@ -473,7 +495,7 @@ async function appSay(req, env) {
   // Every model the API serves is offered to a trial and to a key alike: an invite is not a lesser
   // credential (Ash, 1 Jan). The list is the two ids /v1/models publishes; `unlimited` and
   // `deepseek-v4.1-flash` are retired, and asking for one is a guaranteed refusal.
-  const MODELS_OK = ["auto", "freein-coder"];
+  const MODELS_OK = ["auto"];
   const want = String(b.model || "").trim();
   let keyOk = false;
   if (key && rec && rec.uid && /^fi_[0-9a-f]{32}$/.test(key)) {
@@ -510,6 +532,13 @@ async function appSay(req, env) {
   // answered when it wakes instead of being handed to GitHub, which never answered one.
   const alive = await studioAlive(env);
   await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+  // Remembered for a day: long enough to cover a client that retried through a bad network, short
+  // enough that the ids a phone generates never accumulate.
+  if (dedupeKey) {
+    try {
+      await env.BOTKV.put(dedupeKey, JSON.stringify({ hash: bodyHash, at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || "" }), { expirationTtl: 86400 });
+    } catch {}
+  }
   if (alive) sponsorLine(env, "cc.statusline", "th", 2500).catch(() => {});
   // The token goes back to the page that asked, and to nobody else: it is the only way to read
   // this one answer, and reading it deletes it.
@@ -972,8 +1001,10 @@ async function quotaRead(env, person) {
   if (!r || !r.ok) throw new Error("quota unreadable");
   return await r.json();
 }
-async function quotaGrantAd(env, person) {
-  const r = await apiCall(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify({ person, ad: true }) });
+async function quotaGrantAd(env, person, viewId) {
+  const body = { person, ad: true };
+  if (viewId) body.view_id = String(viewId).slice(0, 96);
+  const r = await apiCall(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
   if (!r || !r.ok) throw new Error("grant failed");
   return await r.json();
 }
@@ -1002,7 +1033,11 @@ async function appQuota(req, env) {
   if (!inside) return json({ ok: true, inside: false, pct: 100, can_topup: false, reset_at: resetAtISO() });
   try {
     const q = await quotaRead(env, await personOf(env, rec, sid));
+    // The counts a person acts on, not just the percentage: "7 of 20 views, 35% of your allowance
+    // back" is a sentence the page can print, and `capped` is the state where another view buys
+    // nothing and must be said rather than swallowed.
     return json({ ok: true, inside: true, pct: q.pct, can_topup: !!q.can_topup, ads_left: q.ads_left,
+      views_today: q.views_today, views_needed: q.views_needed, percent_back: q.percent_back, capped: !!q.capped,
       reset_at: resetAtISO(), person: await personOf(env, rec, sid) });
   } catch {
     // Fail open: an allowance we cannot read is not evidence that someone spent it.
@@ -1017,9 +1052,15 @@ async function appReward(req, env) {
   const rec = sid ? await sessGet(env, sid) : null;
   if (!sid || !rec) return json({ ok: false, error: "no session" }, 401);
   const person = await personOf(env, rec, sid);
+  let vb = {};
+  try { vb = await req.json(); } catch {}
   try {
-    const j = await quotaGrantAd(env, person);
-    return json({ ok: true, granted: !!j.granted, pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left });
+    const j = await quotaGrantAd(env, person, vb && vb.view_id);
+    // `credited` is the worker's answer to "did this press count": false for a repeat of a view it
+    // already credited and false at the cap. The page must show that, not a hopeful increment.
+    return json({ ok: true, credited: !!j.credited, granted: !!j.granted, reason: j.reason || null,
+      pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left,
+      views_today: j.views_today, views_needed: j.views_needed, percent_back: j.percent_back, capped: !!j.capped });
   } catch {
     return json({ ok: true, granted: true, pct: 100, unknown: true });
   }
@@ -2677,15 +2718,15 @@ export default {
       return json({ ok: true, set: text, cached: back && back.text });
     }
     // The ad network's unit, when one is configured. Nothing here means the slot stays hidden.
-    // The Adsterra unit is switched off: what it served under an answer was gambling and
-    // soft-porn creative. Nothing is configured here, so the slot never appears; the code path
-    // stays for a network whose fill we can stand behind.
-    // The small strip: the site's own 320x50 unit, the same approved domain the site already
-    // serves. One per page, below the composer, and it never touches the answer.
-    if (url.pathname === "/api/app/adunit") return json({ ok: true,
-      key: env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890",
-      src: env.ADSTERRA_SRC || ("https://bauval.org/22/" + (env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890")),
-      w: 320, h: 50 });
+    // No display unit on the app. This used to hand the page an Adsterra unit and the page drew
+    // it as a 320x50 strip below the composer, plus an in-answer slot. The key was the one the
+    // site's own map labels AdsBitVex, but the unit is served from bauval.org and boroka.org, and
+    // the domain is what identifies the network: it is Adsterra, and AdsBitVex is the only network
+    // Ash allows (2 Jan 2027). Pointing this at the AdsBitVex banner would mean writing their
+    // banner invocation from scratch, because nothing in our repos shows it - only their rewarded
+    // SDK - so the slot returns nothing instead of guessing at a snippet. The page already hides
+    // the strip when no key arrives, so an empty answer is the whole change.
+    if (url.pathname === "/api/app/adunit") return json({ ok: true, unit: null });
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
     if ((url.pathname === "/api/bot/enter" || url.pathname === "/api/codes/enter") && req.method === "POST") return botEnter(req, env);
     if (url.pathname === "/api/app/clear" && req.method === "POST") {
