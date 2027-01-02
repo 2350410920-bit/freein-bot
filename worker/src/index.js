@@ -858,12 +858,12 @@ function internalHeaders(env) {
   return { "content-type": "application/json", "x-internal-key": String(env.INTERNAL_KEY || "") };
 }
 async function quotaRead(env, person) {
-  const r = await api(env, "/v1/internal/quota?person=" + encodeURIComponent(person), { headers: internalHeaders(env) });
+  const r = await apiCall(env, "/v1/internal/quota?person=" + encodeURIComponent(person), { headers: internalHeaders(env) });
   if (!r || !r.ok) throw new Error("quota unreadable");
   return await r.json();
 }
 async function quotaGrantAd(env, person) {
-  const r = await api(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify({ person, ad: true }) });
+  const r = await apiCall(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify({ person, ad: true }) });
   if (!r || !r.ok) throw new Error("grant failed");
   return await r.json();
 }
@@ -872,7 +872,7 @@ async function quotaGrantAd(env, person) {
 // links a unit it has seen used by this signed-in session.
 async function linkUnit(env, body) {
   try {
-    await api(env, "/v1/internal/link", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
+    await apiCall(env, "/v1/internal/link", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
   } catch {}
 }
 
@@ -923,7 +923,7 @@ async function appQuotaTest(req, env) {
   const mode = String((b && b.mode) || "spent");
   const body = mode === "clear" ? { person, reset: true } : { person, set_tokens: 1000000 };
   try {
-    const r = await api(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
+    const r = await apiCall(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
     const j = await r.json();
     return json({ ok: true, mode, scope: "this session's own pool", pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left });
   } catch {
