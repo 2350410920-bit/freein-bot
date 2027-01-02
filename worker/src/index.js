@@ -2441,7 +2441,13 @@ export class Queue {
   }
 }
 
-const queue = (env) => env.QUEUE.get(env.QUEUE.idFromName("main"));
+// The queue object is named per code generation, not "main". A Durable Object keeps running the
+// code it started with until it goes idle, and the twenty long-polling runners mean it never does:
+// the object created at 17:40 answered /depth with a 404 and kept three unanswerable {item, idem}
+// updates at the head of the queue, so every later message sat behind them. A new name is a new
+// object on the code just deployed, with an empty queue.
+const QUEUE_OBJECT = "main-g2";
+const queue = (env) => env.QUEUE.get(env.QUEUE.idFromName(QUEUE_OBJECT));
 
 export default {
   // The clock for routines. GitHub's own cron is a 5 minute floor with a long, unpredictable
