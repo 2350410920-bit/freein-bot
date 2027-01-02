@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye9tnmgh9n",
+      "at": "2027-01-02T10:20:38.595Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "name one thing DNS does",
+      "status": "ok",
+      "steps": [],
+      "answer": "DNS translates human-readable domain names (like example.com) into IP addresses that computers use to connect.",
+      "model": "auto",
+      "person": "web:iPKOXt6TZCKA",
+      "ms": 2411
+    },
+    {
       "id": "r-mye9taxnhf7",
       "at": "2027-01-02T10:20:24.534Z",
       "bot": "main",
@@ -845,24 +859,10 @@
       "model": "auto",
       "person": "web:Qzd7ooMgH1F0",
       "ms": 2266
-    },
-    {
-      "id": "r-mye55qm9orj",
-      "at": "2027-01-02T08:10:05.306Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "one more",
-      "status": "ok",
-      "steps": [],
-      "answer": "One more of what? Give me a hint and I'll go.",
-      "model": "auto",
-      "person": "web:Qzd7ooMgH1F0",
-      "ms": 3449
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:20:24.534Z",
+  "updated_at": "2027-01-02T10:20:38.595Z",
   "routines": {
     "9": {
       "name": "9",
@@ -903,10 +903,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:20:24.534Z",
+      "last_run": "2027-01-02T10:20:38.595Z",
       "last_status": "ok",
-      "last_run_id": "r-mye9taxnhf7",
-      "count": 271
+      "last_run_id": "r-mye9tnmgh9n",
+      "count": 272
     },
     "webtest": {
       "name": "webtest",
