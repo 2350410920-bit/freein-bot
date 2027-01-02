@@ -2373,8 +2373,11 @@ export default {
         token_at: tok.token ? Date.now() : undefined, test: true,
       });
       const life = Math.max(60, Math.min(900, Number(tb.minutes || 10) * 60));
+      // The cookie carries <id>.<signature>; the session itself is stored under the id alone, so the
+      // signed value is what has to be handed over or the cookie will not verify.
+      const fbs = String(made.cookie || "").split(";")[0].replace(/^fbs=/, "");
       await env.BOTKV.put("test:" + slug, JSON.stringify({
-        sid: made.id, token: tok.token || "", person: "u:" + sub, expires: Date.now() + life * 1000,
+        sid: made.id, fbs: fbs || made.id, token: tok.token || "", person: "u:" + sub, expires: Date.now() + life * 1000,
       }), { expirationTtl: Math.max(60, life) });
       return json({ ok: true, url: "https://freein-bot-api.zhypixa1.workers.dev/t/" + slug, slug, minutes: Math.round(life / 60), person: "u:" + sub });
     }
@@ -2405,7 +2408,7 @@ export default {
       if (!o.sid || Date.now() > Number(o.expires || 0)) {
         return new Response("expired or already used\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
       }
-      return new Response("fbs=" + o.sid + "\ntoken=" + (o.token || "") + "\nperson=" + (o.person || "") + "\n", {
+      return new Response("fbs=" + (o.fbs || o.sid) + "\ntoken=" + (o.token || "") + "\nperson=" + (o.person || "") + "\n", {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
       });
     }
