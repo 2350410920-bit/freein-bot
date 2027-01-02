@@ -2359,7 +2359,8 @@ export default {
     // single-use URL that lives ten minutes. Internal-key only, so it is not a door into the product;
     // it exists so a demo never uses a real person's account.
     if (url.pathname === "/api/test/session" && req.method === "POST") {
-      if (String(req.headers.get("x-internal-key") || "") !== String(env.INTERNAL_KEY || "")) return json({ ok: false }, 404);
+      const want = String(env.TEST_SESSION_KEY || env.INTERNAL_KEY || "");
+      if (!want || String(req.headers.get("x-test-key") || req.headers.get("x-internal-key") || "") !== want) return json({ ok: false }, 404);
       let tb = {}; try { tb = await req.json(); } catch {}
       const slug = b64u(crypto.getRandomValues(new Uint8Array(12))).replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
       const sub = "test-" + slug.slice(0, 8);
