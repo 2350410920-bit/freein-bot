@@ -1,2 +1,2 @@
-v1/health: status=degraded | degraded_by: traffic(code=success_rate_low), /v1/chat/completions(code=upstream_capacity, refusals_15m=73)
-/health: status=ok | model=auto ok, deepseek-v4.1-flash degraded
+v1/health: status=degraded, degraded_by=traffic:success_rate_low (47 of 210 real requests answered, 22.4%)
+/health: status=ok, model=auto, models=[auto, unlimited, deepseek-v4.1-flash(degraded)]
