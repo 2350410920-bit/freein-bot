@@ -5,3 +5,6 @@
   /health: status=ok, model=auto, degraded model: deepseek-v4.1-flash (upstream splices text)
 [2027-01-02T07:36Z] /v1/health status=operational ok=true degraded_by=[] storage=ok success_rate_1h=93.5% (43/46) | /health status=ok model=auto (deepseek-v4.1-flash degraded: upstream splices text into short answers)
 [2027-01-02T07:51:19Z] /v1/health status=operational ok=true degraded_by=[] ; /health status=ok model=auto (deepseek-v4.1-flash degraded)
+=== 2027-01-02T07:56:01Z health check ===
+/v1/health: status=operational ok=true degraded_by=[] success_rate_1h=95.1 (58/61) state_age_seconds=285
+/health: status=ok model=auto; deepseek-v4.1-flash degraded=true (upstream splices text into short answers)
