@@ -2441,7 +2441,11 @@ export default {
           // Named after the answer has landed, never before, and only when this thread has no name
           // yet: one model call per thread, not one per message.
           const threads = (after && after.threads) || {};
-          if (!(threads[turn] && threads[turn].title)) {
+          // At most one naming attempt a minute: a refused call (the API's own rate limit) must not
+          // turn every message into another refused call. The next turn tries again.
+          const lastTry = Number((after && after.named_try_at) || 0);
+          if (!(threads[turn] && threads[turn].title) && Date.now() - lastTry > 60000) {
+            await sessPut(env, sid0, { named_try_at: Date.now() });
             const named = await nameThread(env, after, after.token, turn);
             if (named) {
               const nextThreads = Object.assign({}, threads);
