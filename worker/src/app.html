@@ -326,6 +326,7 @@
   <div class="qbar"><i id="qfill"></i></div>
   <p class="qtext" id="qtext"></p>
   <button class="qad" id="qad" type="button" hidden>ดูโฆษณาเพื่อใช้ต่อ</button>
+  <p class="qtext" id="qnote" hidden></p>
 </div>
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
@@ -891,7 +892,16 @@
     var f = $("#qfill"); if (f) f.style.width = pct + "%";
     var t = $("#qtext"); if (t) t.textContent = out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้";
     var b = $("#qad");
-    if (b) { b.hidden = !(out && q.can_topup); b.disabled = false; b.textContent = "ดูโฆษณาเพื่อใช้ต่อ"; }
+    if (b) {
+      b.hidden = !(out && q.can_topup && !!AD_NETWORK);
+      b.disabled = false;
+      b.textContent = "ดูโฆษณาเพื่อใช้ต่อ";
+    }
+    var note = $("#qnote");
+    if (note) {
+      note.hidden = !(out && q.can_topup && !AD_NETWORK);
+      note.textContent = "การเพิ่มโควตาด้วยโฆษณายังไม่พร้อมใช้งานตอนนี้";
+    }
   }
 
   function loadQuota() {
@@ -902,43 +912,22 @@
       .catch(function () {});
   }
 
-  // One rewarded ad from AdsBitVex. MEASURED, 2 Jan 2027, and it is not what the SDK's shape
-  // suggests: the promise resolves when the creative reaches "Your reward is ready", NOT when the
-  // viewer closes the sheet. One session: press at t=43s, overlay at t=49s, the promise resolved
-  // around t=90s while the sheet was still up, and closing it afterwards changed nothing. So the
-  // promise is only half the signal - crediting on it alone pays for a view the network never got.
-  // The reward is posted only after the SDK's overlay has left the DOM, with a bounded wait so a
-  // stuck overlay still resolves instead of hanging the button for ever.
-  var ABX_APPID = "000690";
-  var ABX_SRC = "https://sdk.adsbitvex.com/functions/v1/ad-script?appid=" + ABX_APPID;
-  var abxPromise = null;
-  function loadAbx() {
-    if (abxPromise) return abxPromise;
-    abxPromise = new Promise(function (resolve) {
-      if (typeof window.showadsbitvex === "function") return resolve(true);
-      var sc = document.createElement("script");
-      sc.src = ABX_SRC; sc.async = true;
-      var done = function (ok) { resolve(ok); };
-      sc.onload = function () { done(typeof window.showadsbitvex === "function"); };
-      sc.onerror = function () { done(false); };
-      setTimeout(function () { done(typeof window.showadsbitvex === "function"); }, 4000);
-      document.head.appendChild(sc);
-    });
-    return abxPromise;
-  }
+  // The rewarded ad slot, with no network in it. AdsBitVex is out (Ash, 2 Jan 2027) and Monetag is
+  // being chosen by the lane that owns the networks; until its zone id, call and completion signal
+  // arrive there is no ad here, and the top-up button stays hidden rather than crediting for an ad
+  // that earns nothing. When the network lands it fills in one place: AD_NETWORK below, whose
+  // oneView() must resolve only after the ad is finished with - and even then the credit waits for
+  // the overlay to leave the DOM, because a promise that fires early is exactly what went wrong with
+  // the last network.
+  var AD_NETWORK = null; // { start: function (done) { ... } } - done(how) once the ad is over
+
   function oneView() {
     return new Promise(function (resolve) {
+      if (!AD_NETWORK) return resolve("no-network");
       var settled = false, timer = setTimeout(function () { finish("timeout"); }, 45000);
       function finish(how) { if (settled) return; settled = true; clearTimeout(timer); resolve(how); }
       if (!navigator.onLine) return finish("offline");
-      loadAbx().then(function (ok) {
-        if (!ok || typeof window.showadsbitvex !== "function") return finish("no-sdk");
-        try {
-          var p = window.showadsbitvex();
-          if (p && typeof p.then === "function") p.then(function () { finish("reward"); })["catch"](function () { finish("error"); });
-          else finish("reward");
-        } catch (e) { finish("error"); }
-      });
+      try { AD_NETWORK.start(finish); } catch (e) { finish("error"); }
     });
   }
   // The elements the SDK put on the page, that were not there before we asked for an ad. Anything
@@ -971,6 +960,7 @@
   function mark(what) { try { window.__quota.marks.push({ what: what, t: Math.round(performance.now()) }); } catch (e) {} }
 
   function topUp() {
+    if (!AD_NETWORK) return; // no network, no credit: an ad that earns nothing is worse than none
     var b = $("#qad");
     if (b) { b.disabled = true; b.textContent = "กำลังโหลดโฆษณา…"; }
     var before = Array.prototype.slice.call(document.body.children).concat(Array.prototype.slice.call(document.documentElement.children));
