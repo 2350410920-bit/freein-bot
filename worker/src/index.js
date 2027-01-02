@@ -381,8 +381,11 @@ async function nameThread(env, rec, token, turn) {
     });
     const j = await r.json();
     const text = String(((j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "")).trim();
-    const t = /title:\s*(.+)/i.exec(text);
-    const g = /group:\s*(.+)/i.exec(text);
+    // Tolerant of a model that answers plainly: "title:" and "group:" when it follows the shape, a
+    // first line and a "group" mention when it does not. An empty or generic answer is no name.
+    const t = /title:\s*(.+)/i.exec(text) || (/^\s*([^\n:]{2,60})\s*$/m.test(text) && !/group:/i.test(text.split("\n")[0]) ? /^\s*([^\n]{2,60})/m.exec(text) : null);
+    const g = /group:\s*(.+)/i.exec(text) || /^\s*group\b[^:\n]*:\s*(.+)$/im.exec(text);
+    if (!t) console.error("freein bot: naming reply had no title: " + text.slice(0, 160));
     let title = t ? t[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 60) : "";
     let group = g ? g[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 30) : "";
     if (!title || /^(new chat|chat|conversation|untitled)$/i.test(title)) return null;
