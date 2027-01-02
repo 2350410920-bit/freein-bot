@@ -377,7 +377,7 @@ async function nameThread(env, rec, token, turn) {
     const r = await apiCall(env, "/v1/chat/completions", {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ model: "auto", max_tokens: 32, temperature: 0.2, messages: [{ role: "user", content: ask }] }),
+      body: JSON.stringify({ model: "auto", max_tokens: 200, temperature: 0.2, messages: [{ role: "user", content: ask }] }),
     });
     const j = await r.json();
     const text = String(((j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "")).trim();
