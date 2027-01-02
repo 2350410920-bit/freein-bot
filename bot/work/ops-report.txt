@@ -1,3 +1,4 @@
 v1/health: status=operational ok=true degraded_by=[] (HTTP 200)
 /health: status=ok model=auto (deepseek-v4.1-flash degraded)
 checked 2027-01-02T04:10:55Z
+2027-01-02T07:06:19Z v1/health status=operational ok=true degraded_by=[] storage=ok auto=slow(29.7s) | /health status=ok model=auto; deepseek-v4.1-flash=degraded
