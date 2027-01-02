@@ -2355,6 +2355,59 @@ export default {
         headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=86400" },
       });
     }
+    // A throwaway session for a screenshot: a synthetic person with its own pool, handed over as a
+    // single-use URL that lives ten minutes. Internal-key only, so it is not a door into the product;
+    // it exists so a demo never uses a real person's account.
+    if (url.pathname === "/api/test/session" && req.method === "POST") {
+      if (String(req.headers.get("x-internal-key") || "") !== String(env.INTERNAL_KEY || "")) return json({ ok: false }, 404);
+      let tb = {}; try { tb = await req.json(); } catch {}
+      const slug = b64u(crypto.getRandomValues(new Uint8Array(12))).replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
+      const sub = "test-" + slug.slice(0, 8);
+      const tok = await accountToken(env, sub);
+      const made = await newSid(env);
+      await sessPut(env, made.id, {
+        gate: { type: "account", code: "", sub, at: new Date().toISOString() },
+        uid: sub, email: null,
+        token: tok.token || undefined, token_expires_in: tok.expires_in || undefined,
+        token_at: tok.token ? Date.now() : undefined, test: true,
+      });
+      const life = Math.max(60, Math.min(900, Number(tb.minutes || 10) * 60));
+      await env.BOTKV.put("test:" + slug, JSON.stringify({
+        sid: made.id, token: tok.token || "", person: "u:" + sub, expires: Date.now() + life * 1000,
+      }), { expirationTtl: Math.max(60, life) });
+      return json({ ok: true, url: "https://freein-bot-api.zhypixa1.workers.dev/t/" + slug, slug, minutes: Math.round(life / 60), person: "u:" + sub });
+    }
+    if (url.pathname === "/api/test/session/delete" && req.method === "POST") {
+      if (String(req.headers.get("x-internal-key") || "") !== String(env.INTERNAL_KEY || "")) return json({ ok: false }, 404);
+      let db = {}; try { db = await req.json(); } catch {}
+      const slug = String(db.slug || "");
+      if (!slug) return json({ ok: false, error: "slug required" }, 400);
+      const raw = await env.BOTKV.get("test:" + slug);
+      await env.BOTKV.delete("test:" + slug);
+      let gone = false;
+      if (raw) {
+        try {
+          const o = JSON.parse(raw);
+          await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(o.sid), { method: "DELETE" });
+          gone = true;
+        } catch {}
+      }
+      return json({ ok: true, deleted: !!raw, session_deleted: gone });
+    }
+    if (url.pathname.indexOf("/t/") === 0 && req.method === "GET") {
+      const slug = url.pathname.slice(3).replace(/[^A-Za-z0-9]/g, "");
+      const raw = slug ? await env.BOTKV.get("test:" + slug) : null;
+      if (!raw) return new Response("expired or already used\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      await env.BOTKV.delete("test:" + slug);
+      let o = {};
+      try { o = JSON.parse(raw); } catch {}
+      if (!o.sid || Date.now() > Number(o.expires || 0)) {
+        return new Response("expired or already used\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      }
+      return new Response("fbs=" + o.sid + "\ntoken=" + (o.token || "") + "\nperson=" + (o.person || "") + "\n", {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/delete" && req.method === "POST") return appDelete(req, env);
     if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);
