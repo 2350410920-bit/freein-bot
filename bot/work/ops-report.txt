@@ -4,3 +4,4 @@ v1/health: status=operational, ok=true, degraded_by=[], success_rate_1h 100% (13
 2027-01-02 11:40 UTC (approx) health check
 v1/health: status=operational, ok=true, degraded_by=[], success_rate_1h 100% (96/96), 13 capacity refusals answered on retry, capacity_hold held=false
 /health: status=ok, responding model=auto; deepseek-v4.1-flash flagged degraded (upstream splices text into short answers)
+[2027-01-02 11:50Z] /v1/health status=operational ok=true degraded_by=[] success_rate_1h=100 (96/96, capacity_refusals=13 answered on retry) state_age=889s ; /health status=ok model=auto (default) ; deepseek-v4.1-flash degraded=true (upstream splices its own text)
