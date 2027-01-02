@@ -896,14 +896,24 @@ async function linkUnit(env, body) {
   } catch {}
 }
 
+// The reset every surface prints: the next midnight in Asia/Bangkok, as an ISO instant. Computed
+// here once so the app, the console and the desktop cannot each roll their own.
+function resetAtISO() {
+  const now = new Date();
+  const bkk = new Date(now.getTime() + 7 * 3600 * 1000);
+  const next = Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth(), bkk.getUTCDate() + 1, 0, 0, 0) - 7 * 3600 * 1000;
+  return new Date(next).toISOString();
+}
+
 async function appQuota(req, env) {
   const sid = await readSid(req, env);
   const rec = sid ? await sessGet(env, sid) : null;
   const inside = !!(rec && (rec.gate || rec.uid));
-  if (!inside) return json({ ok: true, inside: false, pct: 100, can_topup: false });
+  if (!inside) return json({ ok: true, inside: false, pct: 100, can_topup: false, reset_at: resetAtISO() });
   try {
     const q = await quotaRead(env, await personOf(env, rec, sid));
-    return json({ ok: true, inside: true, pct: q.pct, can_topup: !!q.can_topup, ads_left: q.ads_left });
+    return json({ ok: true, inside: true, pct: q.pct, can_topup: !!q.can_topup, ads_left: q.ads_left,
+      reset_at: resetAtISO(), person: await personOf(env, rec, sid) });
   } catch {
     // Fail open: an allowance we cannot read is not evidence that someone spent it.
     return json({ ok: true, inside: true, pct: 100, can_topup: false, unknown: true });
