@@ -2,6 +2,39 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeejt60k12",
+      "at": "2027-01-02T12:33:15.264Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "วันนี้ราคาทองเท่าไหร่",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"ราคาทองวันนี้ ไทย baht gold price today\" (tinyfish):\n\n1. Gold Price Today\n   https://thaigold.com/pages/gold-price-today?srsltid=AU8ASPhHVgeGnvEHKPSkKxuZ7aO3whXU0Xzflg5XYiaXtAJdG23IKVOO\n   Gold Price Today. Live Gold Price. flag. USD, EUR, CAD, THB, JPY. $3,730.86. Ounce: $3,730.86. Gram: $119.95. Kilo: $119,950.00. XAUUSD ...\n2. Gold Price ราคาทองคำวันนี้ – Gold Price Thai ราคาทองคำวันนี้ ราคาทองคำ 96.5% ราคาทองครึ่งสลึง ,ทอง 1 สลึง , ทอง 2 สลึง , ราคาทอง 1 บาท, กราฟทองคำ ราคาทองคำย้อนหลัง\n   https://goldprice.in.th\n   | รายการ | รวมกำเหน็จ | ราคาไม่รวม | ราคารับซื้อ | น้ำหนักทอง | |---|---|---|---|---| | ราคาทอง 1 บาท | 59,700.00 | 58,500.00 | 57,134.00 | 15.16 กรัม | | ราคาทอง 2 สลึง (50สตางค์) |\n3. Live Gold Price in Thai Baht (THB)\n   https://goldbroker.com/charts/gold-price/thb\n   Today, the gold price per gram is THB 3,914.67 for pure gold (24 carats). One troy ounce equals 31.1035 g, corresponding to THB 121,760.00 per ounce, THB ...\n4. ราคาทองวันนี้ เรียลไทม์ ทอง 96.5% และ XAUUSD | ThongRoo\n   https://thongroo.com/gold-price-today\n   # ราคาทองวันนี้ (อัปเดตเรียลไทม์) ราคาทองวันนี้แบบเรียลไทม์ ทองคำ 96.5% ต่อบาททองเป็นเงินบาท ราคาทองโลก XAUUSD สูงสุด-ต่ำสุดของวัน กราฟทองคำ และวิธีคิดราคาทองไทยจากราคาทองโลก ## 🏛️\n5. Gold Price\n   https://www.huasengheng.com/en/\n   Buy Sell 56,440.68 58,600 Gold Bars 99.99% Buy Sell 59,160 34.125 *Prices are subject to change. Please contact support.\n6. Gold Spot Price & Charts in Thai Baht\n   https://www.jmbullion.com/charts/gold-price-thb/\n   Live & Historical Gold Spot Prices Chart & History. View Gold Prices Today Per Ounce, Gram & Kilo in Thai Baht. Buy Gold Coins/Bars At Low Prices!\n\nNote: no general web engine answered from this host, so these come only from Wikipedia, Stack Overflow and Hacker News. Say so if it matters to the answer.",
+          "ok": true
+        },
+        {
+          "tool": "web_fetch",
+          "arg": "",
+          "result": "Source: https://goldprice.in.th/\n\n[GP Gold Price ราคาทองคำวันนี้](https://goldprice.in.th/)\n\n- [ราคาทองคำ](https://goldprice.in.th/%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%97%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3)\n- [ราคาทองคำวันนี้](https://goldprice.in.th/%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%97%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%A7%E0%B8%B1%E0%B8%99%E0%B8%99%E0%B8%B5%E0%B9%89)\n- [กราฟราคาทองคำ](https://goldprice.in.th/%E0%B8%81%E0%B8%A3%E0%B8%B2%E0%B8%9F%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%97%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3)\n- [เปลี่ยนลายทอง](https://goldprice.in.th/%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B8%B5%E0%B9%88%E0%B8%A2%E0%B8%99%E0%B8%A5%E0%B8%B2%E0%B8%A2%E0%B8%97%E0%B8%AD%E0%B8%87)\n- [ราคาทองแพงที่สุด](https://goldprice.in.th/%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%97%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%9E%E0%B8%87%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%AA%E0%B8%B8%E0%B8%94)\n\nค้นหาข้อมูลราคาทองคำ\n\nตลาดปิด\n\nราคาทอง “ทรงตัว”\n\nรอบ 02 ม.ค. 2027 09:00 – 03 ม.ค. 2027 09:00 · อัปเดตล่าสุด 2 ม.ค. 2570 09:02 น.\n\nทองรูปพรรณ \\[ขายออก\\]\n\n58,600\n\n---\n\nทองรูปพรรณ \\[รับซื้อ\\]\n\n56,441\n\nทองคำแท่ง \\[ขายออก\\]\n\n57,800\n\n---\n\nทองคำแท่ง \\[รับซื้อ\\]\n\n57,600\n\nGold Spot USD/oz\n\n3,578.00\n\nค่าเงิน THB/USD\n\n34\\.11\n\nราคาทองคำ อ้างอิงจากสมาคมค้าทองคำ\n\nราคาของวันล่าสุด · 02 ม.ค. 2027\n\n<table>\n<thead>\n<tr>\n<th>Δ</th>\n<th>แท่ง ขายออก</th>\n<th>แท่ง รับซื้อ</th>\n<th>รูปพรรณ ขายออก</th>\n<th>รูปพรรณ รับซื้อ</th>\n<th>Spot</th>\n<th>FX</th>\n<th>เวลา</th>\n<th>ครั้งที่</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>+0</td>\n<td>57,800</td>\n<td>57,600</td>\n<td>58,600</td>\n<td>56,441</td>\n<td>3,578.00</td>\n<td>34.11</td>\n<td>2 ม.ค. 2570 09:02 น.</td>\n<td>1</td>\n</tr>\n</tbody>\n<tfoot>\n<tr>\n<td colspan=\"8\"> รวม Δ (ผลรวม adjust ทั้งหมด): 0 • </td>\n<td>Σ</td>\n</tr>\n</tfoot>\n</table>\n\n## ราคาทองรูปพรรณ 96.5% (ขายออกคำนวณจากทองแท่ง)\n\nอ้างอิงประกาศรูปพรรณขายออกล่าสุด (1 บ.): **58,600**\n\n| รายการ | รวมกำเหน็จ | ราคาไม่รวม | ราคารับซื้อ | น้ำหนักทอง |\n| --- | --- | --- | --- | --- |\n| ราคาทอง 1 บาท | 59,000.00 | 57,800.00 | 56,448.00 | 15\\.16 กรัม |\n| ราคาทอง 2 สลึง (50สตางค์) | 29,800.00 | 28,900.00 | 28,224.00 | 7\\.58 กรัม |\n| ราคาทอง 1 สลึง | 15,250.00 | 14,450.00 | 14,112.00 | 3\\.79 กรัม |\n| ครึ่งสลึง (เฟื้อง) | 7,625.00 | 7,225.00 | 7,056.00 | 1\\.9 กรัม |\n| 1 กรัม | 3,932.66 | 3,812.66 | 3,723.48 | 1 กรัม |\n\nอัปเดตล่าสุด: 2027-01-02 09:02:00 • j\\_buy\\_factor=0.98\n\n[—](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-238)\n\n[สรุปราคาทอง-รายวัน](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-238)\n\n[ช่วงเปิดตลาด • 1 ม.ค. 2513…](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-238)\n\n[2 ม.ค. 2570](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-238)\n\n[—](https://goldprice.in.th/%e0%b8%82%e0%b9%88%e0%b8%b2%e0%b8%a7%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89/%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89-%e0%b8%a0%e0%b8%b2%e0%b8%9e%e0%b8%a3%e0%b8%a7%e0%b8%a1-310)\n\n[ข่าวทองคำวันนี้](https://goldprice.in.th/%e0%b8%82%e0%b9%88%e0%b8%b2%e0%b8%a7%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89/%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89-%e0%b8%a0%e0%b8%b2%e0%b8%9e%e0%b8%a3%e0%b8%a7%e0%b8%a1-310)\n\n[สรุปสถานการณ์ประจำวันที่ 2…](https://goldprice.in.th/%e0%b8%82%e0%b9%88%e0%b8%b2%e0%b8%a7%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89/%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89-%e0%b8%a0%e0%b8%b2%e0%b8%9e%e0%b8%a3%e0%b8%a7%e0%b8%a1-310)\n\n[2 ม.ค. 2570](https://goldprice.in.th/%e0%b8%82%e0%b9%88%e0%b8%b2%e0%b8%a7%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89/%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89-%e0%b8%a0%e0%b8%b2%e0%b8%9e%e0%b8%a3%e0%b8%a7%e0%b8%a1-310)\n\n[—](https://goldprice.in.th/goldpricetoday/goldprice-2-1-2570)\n\n[ราคาทองคำวันนี้](https://goldprice.in.th/goldpricetoday/goldprice-2-1-2570)\n\n[🌅 ราคาทองช่วงเปิดตลาด — 2 …](https://goldprice.in.th/goldpricetoday/goldprice-2-1-2570)\n\n[2 ม.ค. 2570](https://goldprice.in.th/goldpricetoday/goldprice-2-1-2570)\n\n[—](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-237)\n\n[สรุปราคาทอง-รายวัน](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-237)\n\n[ช่วงเปิดตลาด • 1 ม.ค. 2513…](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-237)\n\n[1 ม.ค. 2570](https://goldprice.in.th/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87-%e0%b8%a3%e0%b8%b2%e0%b8%a2%e0%b8%a7%e0%b8%b1%e0%b8%99/%e0%b8%aa%e0%b8%a3%e0%b8%b8%e0%b8%9b%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%8a%e0%b9%88%e0%b8%a7%e0%b8%87%e0%b9%80%e0%b8%9b%e0%b8%b4%e0%b8%94%e0%b8%95%e0%b8%a5-237)\n\n[—](https://goldprice.in.th/%e0%b8%82%e0%b9%88%e0%b8%b2%e0%b8%a7%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89/%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89-%e0%b8%a0%e0%b8%b2%e0%b8%9e%e0%b8%a3%e0%b8%a7%e0%b8%a1-309)\n\n[ข่าวทองคำวันนี้](https://goldprice.in.th/%e0%b8%82%e0%b9%88%e0%b8%b2%e0%b8%a7%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89/%e0%b8%a3%e0%b8%b2%e0%b8%84%e0%b8%b2%e0%b8%97%e0%b8%ad%e0%b8%87%e0%b8%84%e0%b8%b3%e0%b8%a7%e0%b8%b1%e0%b8%99%e0%b8%99%e0%b8%b5%e0%b9%89-%e0%b8%a0%e0%b8%b2%e0%b8%9e%e0%b8%a3%e0%b8%a7%e0%b8%a\n\n[text cut off here: 19814 characters total, showing the first 8000]",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ date",
+          "result": "Sat Jan  2 12:33:11 UTC 2027\n",
+          "ok": true
+        }
+      ],
+      "answer": "วันนี้ (2 ม.ค. 2570) ราคาทองไทย (ทอง 96.5%) ตาม goldprice.in.th:\n\n- ทองคำแท่ง ขายออก: 57,800 บาท / รับซื้อ: 57,600 บาท\n- ทองรูปพรรณ ขายออก: 58,600 บาท / รับซื้อ: 56,441 บาท\n\nตลาดปิด, ราคาทรงตัว. Spot USD/oz 3,578.00, อัตราแลกเปลี่ยน 34.11 บาท/ดอลลาร์.",
+      "model": "auto",
+      "person": "anon",
+      "ms": 20376
+    },
+    {
       "id": "r-myeej05t2xk",
       "at": "2027-01-02T12:32:43.853Z",
       "bot": "main",
@@ -609,24 +642,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 3566
-    },
-    {
-      "id": "r-myea2lsym03",
-      "at": "2027-01-02T10:27:36.329Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "cool B",
-      "status": "ok",
-      "steps": [],
-      "answer": "Not sure what you're after — what do you need?",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 2599
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T12:32:43.853Z",
+  "updated_at": "2027-01-02T12:33:15.264Z",
   "routines": {
     "9": {
       "name": "9",
@@ -667,10 +686,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T12:32:43.853Z",
+      "last_run": "2027-01-02T12:33:15.264Z",
       "last_status": "ok",
-      "last_run_id": "r-myeej05t2xk",
-      "count": 316
+      "last_run_id": "r-myeejt60k12",
+      "count": 317
     },
     "webtest": {
       "name": "webtest",
