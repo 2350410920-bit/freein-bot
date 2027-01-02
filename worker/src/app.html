@@ -482,32 +482,64 @@
     };
   }
   // The card, or the sponsor line if there is no card. Never both under one answer.
-  function mountAds(row, answer, isNewest) {
+  //
+  // Nothing here holds a row. render() empties #thread and rebuilds every bubble on every poll, so
+  // a row captured now is detached by the time an ad request settles - and mounting into it drew
+  // the sponsor line into a node nobody could see, which cost the impression as well as the card.
+  // What is held instead is the message the ad belongs to, and the row is looked up at the moment
+  // it is mounted: `rowOf` is rebuilt by each render, and `applyAd` runs at the end of one.
+  var rowOf = new WeakMap();
+  var adPending = null; // { m: message, hit: elo hit or null for the sponsor line }
+
+  function applyAd() {
+    if (!adPending) return;
+    var m = adPending.m;
+    // The ad belongs under the newest answer, and only while that is still the newest one.
+    if (m !== newestAnswer) { adPending = null; return; }
+    var row = rowOf.get(m);
+    if (!row || !row.isConnected) return; // no row this pass: the next render tries again
+    var hit = adPending.hit;
+    adPending = null;
+    if (hit) { mountElo(row, hit, m.text); return; }
+    mountKoah(row, m.text);
+  }
+
+  function mountElo(row, hit, answer) {
+    try {
+      var slot = document.createElement("div");
+      slot.className = "eloslot";
+      slot.style.cssText = "margin:8px 0 0";
+      row.appendChild(slot);
+      hit.elo.mount(slot, hit.elo.sdk, hit.ad, {
+        sponsoredLabel: "Sponsored",
+        openUrl: function (u) { window.open(u, "_blank", "noopener"); },
+      });
+      eloShownFor = answer;
+    } catch (e) {
+      // A card that cannot be drawn is not an answer to leave blank: the sponsor line goes in its
+      // place, into the row that exists now.
+      mountKoah(row, answer);
+    }
+  }
+
+  function mountAds(m, isNewest) {
     if (eloPending && isNewest) {
       var p = eloPending;
       eloPending = null;
       p.promise.then(function (hit) {
-        if (!hit || !row.isConnected) { mountKoah(row, answer); return; }
-        try {
-          var slot = document.createElement("div");
-          slot.className = "eloslot";
-          slot.style.cssText = "margin:8px 0 0";
-          row.appendChild(slot);
-          hit.elo.mount(slot, hit.elo.sdk, hit.ad, {
-            sponsoredLabel: "Sponsored",
-            openUrl: function (u) { window.open(u, "_blank", "noopener"); },
-          });
-          eloShownFor = answer;
-        } catch (e) {
-          mountKoah(row, answer);
-        }
-      }).catch(function () { mountKoah(row, answer); });
+        adPending = { m: m, hit: hit || null };
+        applyAd();
+      }).catch(function () {
+        adPending = { m: m, hit: null };
+        applyAd();
+      });
       return;
     }
     // A turn that already carries an Elo card keeps it: re-rendering the thread must not swap in
     // the sponsor line underneath the same answer.
-    if (eloShownFor !== null && answer === eloShownFor) return;
-    mountKoah(row, answer);
+    if (eloShownFor !== null && m.text === eloShownFor) return;
+    adPending = { m: m, hit: null };
+    applyAd();
   }
   function mountKoah(row, answer) {
     var p = { row: row, answer: answer, seq: ++koahSeq };
@@ -557,9 +589,16 @@
     // row that is not connected, and when the SDK is already loaded there is no later attempt to
     // fall back on. One slot for the whole page, moved under the newest answer: a slot per bubble
     // would turn a three-answer thread into an ad column.
-    if (m.role !== "me" && !m.err && m.text) mountAds(row, m.text, m === newestAnswer);
+    rowOf.set(m, row);
+    if (m.role !== "me" && !m.err && m.text) mountAds(m, m === newestAnswer);
   }
 
+  // Rebuilding every bubble on every poll is what makes any asynchronous mount fragile: a row
+  // captured by a callback outlives the render that made it. `rowOf` + `applyAd` make that safe
+  // today. The real fix, when this page is next touched properly, is a stable row per message id
+  // that render() updates in place instead of replacing - then a row identity is worth capturing
+  // and none of this bookkeeping is needed. Not done now: it is a rewrite of the render loop, and
+  // this page is in use.
   function render() {
     var keep = atBottom();
     thread.innerHTML = "";
@@ -571,6 +610,7 @@
       if (THREAD[i].role !== "me" && !THREAD[i].err && THREAD[i].text) { newestAnswer = THREAD[i]; break; }
     }
     THREAD.forEach(bubble);
+    applyAd();
     if (waiting) {
       var w = document.createElement("div");
       w.className = "waiting";
