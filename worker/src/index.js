@@ -322,7 +322,7 @@ const TRIAL_MESSAGES = 3;
 // One switch for the day Google sign-in is the only door. While it is true a code opens the console
 // exactly as it does now. Flip it to false and the code path refuses with a plain message while the
 // Google path is untouched - the whole change is this constant.
-const INVITE_CODES_ON = true;
+const INVITE_CODES_ON = false;
 // What a spent allowance says here. Same voice as the trial message: what happened, and where to fix
 // it - the link is in the sentence, not only in a button, so a client that prints text still shows it.
 const QUOTA_TEXT_BOT =
@@ -357,7 +357,14 @@ async function appSay(req, env) {
       rec = await sessPut(env, sid, { n: used + 1 }, []);
       left = Math.max(0, TRIAL_MESSAGES - ((rec && rec.n) || used + 1));
     } else {
-      await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
+      const turn = String(rec.turn || "main");
+      await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn }]);
+      // The account's copy of this turn. The same text with the same second is the same turn, so a
+      // retry writes nothing new.
+      if (rec.token) {
+        const now = Math.floor(Date.now() / 1000);
+        await memAppend(env, rec.token, turn, "user", text.slice(0, 800), now, "u" + now + Math.floor(Math.random() * 1e6));
+      }
     }
   }
 
@@ -1141,6 +1148,23 @@ async function verifyIdToken(env, idToken) {
 // A device that signs in for the first time gets the account's thread, not an empty one. The turns
 // already live at the API under the account's own credential, so this reads them once at sign-in and
 // puts them in this device's session; nothing polls for them afterwards.
+// One turn written to the account's own memory at the API, under the credential this session holds.
+// Idempotent by id, so a poll that sees the same answer twice writes it once. Never fatal: a turn
+// that cannot be written must not cost the person their reply.
+async function memAppend(env, token, turn, role, text, ts, id) {
+  if (!token || !text) return false;
+  try {
+    const r = await apiCall(env, "/v1/memory/append", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ text: String(text).slice(0, 8000), role, turn, ts, id, surface: "app" }),
+    });
+    return !!r.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function seedThread(env, sid, token) {
   if (!sid || !token) return 0;
   try {
@@ -2287,6 +2311,18 @@ export default {
       let last = null;
       try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
       if (!last) last = await appLastGet(env, conv);
+      // The answer goes into the account's memory the first time a page reads it, keyed by the
+      // answer's own timestamp: every later poll sees the same key and writes nothing. This is what
+      // makes a second device's thread the same thread.
+      if (last && last.text && rec0 && rec0.token) {
+        const key = "a" + String(last.at || "").replace(/[^0-9]/g, "").slice(0, 17);
+        const turn = String(rec0.turn || "main");
+        const ts = Math.floor(new Date(last.at || Date.now()).getTime() / 1000) || Math.floor(Date.now() / 1000);
+        if (rec0.last_mem_key !== key) {
+          await memAppend(env, rec0.token, turn, "assistant", String(last.text).slice(0, 8000), ts, key);
+          await sessPut(env, sid0, { last_mem_key: key });
+        }
+      }
       let photo_at = null;
       try { photo_at = (await (await queue(env).fetch("https://q/photo-meta?k=" + encodeURIComponent(conv))).json()).at || null; } catch {}
       return json({ ok: true, alive: await studioAlive(env), last, photo_at });

@@ -377,9 +377,8 @@
       <div class="acctrow"><span>Signed in with</span><span id="acctkind">&mdash;</span></div>
       <div class="acctrow"><span>Account since</span><span id="acctsince">&mdash;</span></div>
       <div class="acctrow"><span>Conversation turns</span><span id="acctturns">&mdash;</span></div>
-      <p class="acctnote">The allowance and the conversation belong to the account. Signing in on a
-        second device shows the same percentage and the same thread. A device that never signs in
-        keeps its own allowance and its own thread.</p>
+      <p class="acctnote">The allowance belongs to the account, so signing in on a second device
+        shows the same percentage. A device that never signs in keeps its own allowance.</p>
     </div>
     <div class="acctsec">
       <p class="acctnote" style="margin:0 0 10px">Deleting removes the stored conversation and what
@@ -701,7 +700,9 @@
     row.appendChild(b);
 
     // The sponsor is its own line under the answer. It is never part of the answer text.
-    if (m.ad && m.ad.headline) {
+    // An unsold slot draws nothing at all: no placeholder, no gap. A real sponsor always has a
+    // link, so the line shows only when there is somebody to show.
+    if (m.ad && m.ad.headline && m.ad.link) {
       var sp = document.createElement("div");
       sp.className = "sponsor";
       var lab = document.createElement("span");
