@@ -328,6 +328,72 @@ const INVITE_CODES_ON = false;
 const QUOTA_TEXT_BOT =
   "Today's allowance is spent. Tap the percentage by the model, then Top up, to keep going. It comes back at midnight Bangkok.";
 
+// ---- threads: the assistant names them and decides where one ends ---------------------------
+// No model call decides the boundary: a cheap word-overlap test does, so a message never costs a
+// model call of its own. A follow-up that shares a word with the thread's recent turns stays in it;
+// a message that shares nothing, once the thread has some substance, starts a new one. The model is
+// asked exactly once per thread - after the answer has landed - to put a name and a group on it.
+const STOP_WORDS = new Set(("the a an and or but if then than that this these those is are was were be been being do does did doing have has had having i you he she it we they me my your our their of to in on for with at by from as not no so just about into over under can could should would will shall may might must what which who whom whose how why when where there here it's im i'm you're we're they're dont don't cant can't").split(" "));
+function threadWords(text) {
+  const out = new Set();
+  String(text || "").toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f ]+/g, " ").split(/\s+/).forEach(function (w) {
+    if (w.length > 2 && !STOP_WORDS.has(w)) out.add(w);
+  });
+  return out;
+}
+function sharesWord(a, b) {
+  for (const w of a) if (b.has(w)) return true;
+  return false;
+}
+// The thread this message belongs to. Returns the id it should be filed under and whether that is a
+// new thread, so the caller can name it later without asking the model anything now.
+function threadFor(rec, text) {
+  const cur = String((rec && rec.turn) || "main");
+  const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.role === "user" && m.text; });
+  const words = threadWords(text);
+  if (msgs.length < 3) return { turn: cur, isNew: cur === "main" && msgs.length === 0 ? false : false };
+  const recent = msgs.slice(-3).map(function (m) { return threadWords(m.text); });
+  const related = recent.some(function (w) { return sharesWord(words, w); });
+  if (related || !words.size) return { turn: cur, isNew: false };
+  const n = Number((rec && rec.turn_seq) || 1) + 1;
+  return { turn: "t" + n, isNew: true, seq: n };
+}
+// One cheap call, after the answer has landed, to name a thread and put it in a group. The groups
+// already in use are offered so a lone thread never invents a category of its own.
+async function nameThread(env, rec, token, turn) {
+  if (!token) return null;
+  const threads = (rec && rec.threads) || {};
+  const cur = threads[turn] || {};
+  if (cur.title) return cur;
+  const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.text && String(m.turn || "main") === turn; });
+  if (msgs.length < 2) return null;
+  const groups = Array.from(new Set(Object.values(threads).map(function (t) { return t && t.group; }).filter(Boolean))).slice(0, 8);
+  const convo = msgs.slice(0, 4).map(function (m) { return (m.role === "user" ? "Person: " : "Assistant: ") + String(m.text).slice(0, 300); }).join("\n");
+  const ask = "Name this conversation the way a person would label it: 2 to 4 words, English, specific. " +
+    "Never 'New chat', never a number. Then put it in a group of related conversations.\n" +
+    (groups.length ? "Existing groups: " + groups.join(", ") + ". Reuse one if it fits; only invent a new one if none does, and never a group for a single conversation.\n" : "There are no groups yet.\n") +
+    "Reply with exactly two lines:\ntitle: <the name>\ngroup: <the group, or - if it belongs on its own>\n\n" + convo;
+  try {
+    const r = await apiCall(env, "/v1/chat/completions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ model: "auto", max_tokens: 32, temperature: 0.2, messages: [{ role: "user", content: ask }] }),
+    });
+    const j = await r.json();
+    const text = String(((j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "")).trim();
+    const t = /title:\s*(.+)/i.exec(text);
+    const g = /group:\s*(.+)/i.exec(text);
+    let title = t ? t[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 60) : "";
+    let group = g ? g[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 30) : "";
+    if (!title || /^(new chat|chat|conversation|untitled)$/i.test(title)) return null;
+    if (group === "-" || /^(none|n\/a)$/i.test(group)) group = "";
+    return { title: title, group: group, named_at: Date.now() };
+  } catch (e) {
+    console.error("freein bot: could not name a thread: " + String((e && e.message) || e).slice(0, 120));
+    return null;
+  }
+}
+
 async function appSay(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
@@ -357,7 +423,9 @@ async function appSay(req, env) {
       rec = await sessPut(env, sid, { n: used + 1 }, []);
       left = Math.max(0, TRIAL_MESSAGES - ((rec && rec.n) || used + 1));
     } else {
-      const turn = String(rec.turn || "main");
+      const picked = threadFor(rec, text);
+      const turn = picked.turn;
+      if (picked.isNew) await sessPut(env, sid, { turn: turn, turn_seq: picked.seq });
       await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn }]);
       // The account's copy of this turn. The same text with the same second is the same turn, so a
       // retry writes nothing new.
@@ -2357,7 +2425,18 @@ export default {
         const ts = Math.floor(new Date(last.at || Date.now()).getTime() / 1000) || Math.floor(Date.now() / 1000);
         if (rec0.last_mem_key !== key) {
           await memAppend(env, rec0.token, turn, "assistant", String(last.text).slice(0, 8000), ts, key);
-          await sessPut(env, sid0, { last_mem_key: key });
+          const after = (await sessPut(env, sid0, { last_mem_key: key })) || rec0;
+          // Named after the answer has landed, never before, and only when this thread has no name
+          // yet: one model call per thread, not one per message.
+          const threads = (after && after.threads) || {};
+          if (!(threads[turn] && threads[turn].title)) {
+            const named = await nameThread(env, after, after.token, turn);
+            if (named) {
+              const nextThreads = Object.assign({}, threads);
+              nextThreads[turn] = named;
+              await sessPut(env, sid0, { threads: nextThreads });
+            }
+          }
         }
       }
       let photo_at = null;
@@ -2374,6 +2453,35 @@ export default {
     if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/quota") return appQuota(req, env);
+    if (url.pathname === "/api/app/threads") {
+      const tsid = await readSid(req, env);
+      const trec = tsid ? await sessGet(env, tsid) : null;
+      if (!trec || !(trec.gate || trec.uid)) return json({ ok: false, inside: false }, 401);
+      const names = trec.threads || {};
+      const byTurn = {};
+      ((trec.msgs) || []).forEach(function (m) {
+        if (!m || !m.text) return;
+        const t = String(m.turn || "main");
+        const row = byTurn[t] || (byTurn[t] = { id: t, messages: 0, updated_at: 0, first: "" });
+        row.messages++;
+        const at = Date.parse(m.at || "") || 0;
+        if (at > row.updated_at) row.updated_at = at;
+        if (!row.first && m.role === "user") row.first = String(m.text).slice(0, 80);
+      });
+      const rows = Object.keys(byTurn).map(function (t) {
+        const r = byTurn[t];
+        const meta = names[t] || {};
+        return {
+          id: t,
+          title: meta.title || null,
+          group: meta.group || null,
+          messages: r.messages,
+          updated_at: new Date(r.updated_at || Date.now()).toISOString(),
+          preview: r.first,
+        };
+      }).sort(function (a, b) { return (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0); });
+      return json({ ok: true, current: String(trec.turn || "main"), threads: rows });
+    }
     if (url.pathname === "/api/app/account") return appAccount(req, env);
     if (url.pathname === "/api/app/reward" && req.method === "POST") return appReward(req, env);
     if (url.pathname === "/api/app/quota/test" && req.method === "POST") return appQuotaTest(req, env);
