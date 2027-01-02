@@ -974,8 +974,9 @@ async function appAccount(req, env) {
       const j = await r.json();
       keyLinked = typeof j.linked === "boolean" ? j.linked : null;
       if (u.searchParams.get("debug") === "1") probe = { status: r.status, body: JSON.stringify(j).slice(0, 300), unit };
-    } catch {
+    } catch (e) {
       keyLinked = null;
+      if (u.searchParams.get("debug") === "1") probe = { error: String((e && e.message) || e).slice(0, 200), unit };
     }
   }
   const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.text; });
