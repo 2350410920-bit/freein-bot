@@ -2,6 +2,33 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye8ekh69jr",
+      "at": "2027-01-02T09:41:07.002Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s https://freein-ai.pages.dev/v1/health",
+          "result": "{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":521,\"impression_buffer\":{\"buffered\":28,\"tries\":250,\"flushed_total\":3,\"last_failure\":\"storage_error\",\"note\":\"impressions are buffered and retried; a failure here delays the count, it does not lose it\"},\"generated_epoch\":1798882337,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-02T09:32:18.681Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"cost\":\"five rewarded ad views per key, spent when the key is granted\",\"fallback_grants_per_address_per_hour\":1,\"per_address_rate_limit\":null,\"on_refusal\":\"402 ad_gate_required when no views are unspent\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600},\"tokens\":{\"per_day\":1000000,\"per\":\"person\",\"window_seconds\":86400,\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":25,\"ads_per_day\":4,\"on_refusal\":\"402 quota_exhausted with topup_url\"}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":66,\"ok\":65,\"failed\":1,\"answered_on_retry\":0,\"stranded_capacity\":0,\"capacity_refusals\":0,\"unattributed_refusals\":0,\"unknown_model\":1,\"caller_error\":0,\"upstream_unavailable\":1,\"attempts\":117,\"retry_window_seconds\":120,\"retired_requests\":50,\"retired_failed\":1,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":98.5,\"rate_meaningful\":true,\"rate_note\":null,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 65 of 66 real requests were answered (98.5%); 1 named a model we do not serve; 1 failed at the upstream.\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-02T09:20:03.000Z\",\"last_latency_ms\":1099,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":99.1,\"probes_24h\":97,\"probes_7d\":227}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"2026-12-30T00:50:03.000Z\",\"probes\"\n… (ตัด 2937 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s https://freein-ai.pages.dev/health",
+          "result": "{\"service\":\"freein\",\"status\":\"ok\",\"model\":\"auto\",\"models\":[{\"id\":\"auto\",\"label\":\"auto\",\"default\":true},{\"id\":\"unlimited\",\"label\":\"unlimited\",\"default\":false},{\"id\":\"deepseek-v4.1-flash\",\"label\":\"DeepSeek V4.1 Flash\",\"default\":false,\"degraded\":true,\"note\":\"degraded; the upstream splices its own text into this model's short answers\"}],\"models_source\":\"gateway\",\"daily_token_cap\":1000000,\"daily_allowance\":{\"tokens_per_day\":1000000,\"per\":\"person\",\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":25,\"ads_per_day\":4,\"refused_as\":\"402 quota_exhausted\",\"topup_url\":\"https://freein-ai.pages.dev/#key\"},\"limits\":{\"dsh\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per IP address\",\"key_required\":false},\"key\":{\"requests\":1200,\"window_seconds\":3600,\"scope\":\"per key\",\"key_required\":true,\"mint\":\"/v1/keys\"}},\"auth\":\"a short-lived session token from /v1/session for the dsh plugin; an API key for anything else\",\"client\":{\"header\":\"x-freein-sponsor\",\"value\":\"client\",\"only\":\"the freein plugin for DeepSeek Harness (dsh)\"},\"sessions\":{\"endpoint\":\"/v1/session\",\"ttl_seconds\":3600,\"ttl_max_seconds\":2592000,\"refresh\":\"the same install id mints a new token at any time; a long ttl is for a client that has nothing to refresh with\",\"legacy_client_header\":false},\"sponsor_mode\":\"slot\",\"endpoints\":[\"/v1/models\",\"/v1/session\",\"/v1/sponsor\",\"/v1/sponsor/requests\",\"/v1/keys\",\"/v1/chat/completions\",\"/v1/messages\",\"/v1/messages/count_tokens\",\"/v1/responses\"]}",
+          "ok": true
+        }
+      ],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nv1/health: operational (ok=true), degraded_by: []\n/health: status=ok, model=auto (unlimited degraded, deepseek-v4.1-flash degraded)",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 14352
+    },
+    {
       "id": "r-mye894s2e2n",
       "at": "2027-01-02T09:36:40.456Z",
       "bot": "main",
@@ -846,24 +873,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 9930
-    },
-    {
-      "id": "r-mydwik8fhzd",
-      "at": "2027-01-02T04:08:07.458Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "what is a good cheap desk lamp to buy?",
-      "status": "ok",
-      "steps": [],
-      "answer": "For a cheap desk lamp that's actually good, look at these:\n\n- **IKEA RANARP** (~$20-30) — clamp or base version, good build, warm light, adjustable arm.\n- **BenQ ScreenBar / cheaper clones like Baseus monitor lamp** (~$25-40) — sits on top of monitor, saves desk space, no glare on screen.\n- **TaoTronics / Baseus LED desk lamp** (~$20-35) — dimmable, color temp control, USB powered, common on Amazon.\n- **Lepro / Yageo basic LED lamp** (~$15-25) — no-frills, decent brightness, good for students.\n\nWhat to check before buying:\n- Color temperature adjustable (2700-6500K) — warm for evening, cool for focus.\n- CRI 80+ if you care about color accuracy (reading/art).\n- Clamp mount saves space vs. base.\n- USB-C power is convenient; check if it needs a wall adapter.\n\nIf you tell me your use (reading, screen work, drawing) and budget ceiling, I can narrow it down.",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 3891
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T09:36:40.456Z",
+  "updated_at": "2027-01-02T09:41:07.274Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -877,10 +890,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T05:06:18.421Z",
+      "last_run": "2027-01-02T09:41:07.002Z",
       "last_status": "ok",
-      "last_run_id": "r-my9o9sfb06h",
-      "count": 4
+      "last_run_id": "r-mye8ekh69jr",
+      "count": 5
     },
     "handoff": {
       "name": "handoff",
