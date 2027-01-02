@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye9taxnhf7",
+      "at": "2027-01-02T10:20:24.534Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "studio probe 01",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello! What would you like me to help with?",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 4795
+    },
+    {
       "id": "r-mye9q46jn0h",
       "at": "2027-01-02T10:17:55.451Z",
       "bot": "main",
@@ -845,24 +859,10 @@
       "model": "auto",
       "person": "web:Qzd7ooMgH1F0",
       "ms": 3449
-    },
-    {
-      "id": "r-mye4qurv2gb",
-      "at": "2027-01-02T07:58:29.893Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "What is an idempotency key, in one line?",
-      "status": "ok",
-      "steps": [],
-      "answer": "An idempotency key is a unique identifier sent with a request so the server can recognize retries and process the operation only once.",
-      "model": "auto",
-      "person": "web:KhVN1tsqlMRl",
-      "ms": 2490
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:17:55.451Z",
+  "updated_at": "2027-01-02T10:20:24.534Z",
   "routines": {
     "9": {
       "name": "9",
@@ -903,10 +903,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:17:55.451Z",
-      "last_status": "error",
-      "last_run_id": "r-mye9q46jn0h",
-      "count": 270
+      "last_run": "2027-01-02T10:20:24.534Z",
+      "last_status": "ok",
+      "last_run_id": "r-mye9taxnhf7",
+      "count": 271
     },
     "webtest": {
       "name": "webtest",
