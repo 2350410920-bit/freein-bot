@@ -2,43 +2,25 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-mye5q7cweqm",
-      "at": "2027-01-02T08:26:06.888Z",
-      "bot": "ops",
-      "trigger": "schedule",
-      "routine": "health-watch",
-      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "id": "r-mye5rhqb8g6",
+      "at": "2027-01-02T08:27:02.006Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Is Chiang Mai Sunday walking street worth it?",
       "status": "ok",
       "steps": [
         {
-          "tool": "run_shell",
-          "arg": "$ curl -s https://freein-ai.pages.dev/v1/health; echo; echo \"---\"; curl -s https://freein-ai.pages.dev/health; echo",
-          "result": "{\"status\":\"degraded\",\"ok\":false,\"storage\":\"ok\",\"state_age_seconds\":47,\"impression_buffer\":{\"buffered\":27,\"tries\":237,\"flushed_total\":3,\"last_failure\":\"storage_error\",\"note\":\"impressions are buffered and retried; a failure here delays the count, it does not lose it\"},\"generated_epoch\":1798878313,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-02T08:25:14.100Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"cost\":\"five rewarded ad views per key, spent when the key is granted\",\"fallback_grants_per_address_per_hour\":1,\"per_address_rate_limit\":null,\"on_refusal\":\"402 ad_gate_required when no views are unspent\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600},\"tokens\":{\"per_day\":1000000,\"per\":\"person\",\"window_seconds\":86400,\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":25,\"ads_per_day\":4,\"on_refusal\":\"402 quota_exhausted with topup_url\"}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[{\"path\":\"/v1/chat/completions\",\"refusals_15m\":8,\"top_code\":\"upstream_capacity\",\"top_code_count\":8,\"capacity_refusals_15m\":8,\"capacity_code\":\"upstream_capacity\"}],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":123,\"ok\":115,\"failed\":8,\"retired_requests\":37,\"retired_failed\":0,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":93.5,\"rate_meaningful\":true,\"rate_note\":null,\"capacity_refusals\":8,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 115 of 123 real requests succeeded (93.5%), and 8 were refused for capacity.\",\"degraded_by\":[{\"path\":\"/v1/chat/completions\",\"code\":\"upstream_capacity\",\"refusals_15m\":8}],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-02T08:20:03.000Z\",\"last_latency_ms\":1141,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":99.1,\"probes_24h\":97,\"probes_7d\":223}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T01:40:03.000Z\",\"ended\":\"2026-12-30T03:25:03.000Z\",\"probes\":7,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T00:05:03.000Z\",\"ended\":\"\n… (ตัด 4416 ตัวอักษร)",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ curl -s https://freein-ai.pages.dev/health | python3 -c \"import sys,json; d=json.load(sys.stdin); print(d.get('status'), d.get('model'), d.get('degraded_by'))\" 2>/dev/null || curl -s https://freein-ai.pages.dev/health | tail -c 1200",
-          "result": "ok auto None\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ date -u +%FT%TZ; cat >> bot/work/ops-report.txt <<'EOF'\n[$(date -u +%FT%TZ)] /v1/health: degraded, degraded_by=/v1/chat/completions code=upstream_capacity refusals_15m=8, success_rate_1h=93.5% (115/123). /health: ok (model auto). storage ok, impression_buffer last_failure=storage_error (buffered, retried).\nEOF\ntail -3 bot/work/ops-report.txt",
-          "result": "2027-01-02T08:26:03Z\n[2027-01-02T08:10Z] /v1/health: status=operational ok=true storage=ok degraded_by=[] success_rate_1h=96.9 (95/98) impression_buffer last_failure=storage_error\n[2027-01-02T08:10Z] /health: status=ok model=auto; degraded model: deepseek-v4.1-flash (upstream splices its own text into short answers)\n[$(date -u +%FT%TZ)] /v1/health: degraded, degraded_by=/v1/chat/completions code=upstream_capacity refusals_15m=8, success_rate_1h=93.5% (115/123). /health: ok (model auto). storage ok, impression_buffer last_failure=storage_error (buffered, retried).\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 - <<'PY'\nimport re\np='bot/work/ops-report.txt'\ns=open(p).read()\ns=s.replace('[$(date -u +%FT%TZ)]','[2027-01-02T08:26:03Z]')\nopen(p,'w').write(s)\nprint(s.strip().splitlines()[-1])\nPY",
-          "result": "[2027-01-02T08:26:03Z] /v1/health: degraded, degraded_by=/v1/chat/completions code=upstream_capacity refusals_15m=8, success_rate_1h=93.5% (115/123). /health: ok (model auto). storage ok, impression_buffer last_failure=storage_error (buffered, retried).\n",
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"Chiang Mai Sunday walking street worth it review 2024\" (tavily):\n\n1. Sunday Walking Street — Chiang Mai | JoyoTour Thailand\n   https://www.toursthailandtravel.com/attractions/sunday-walking-street\n   Sunday Walking Street # Sunday Walking Street A kilometre of Ratchadamnoen Road closed to traffic every Sunday evening, filled with crafts, food stalls and temple courtyards used as food courts. The Sunday Walking Street runs down Ratchadam\n2. Tha Phae Walking Street (Sunday Walking Street) Reviews – 4.5/5\n   https://www.trustindex.io/reviews/thaphaewalkingstreet.com\n   # What customers say about Tha Phae Walking Street (Sunday Walking Street) ## Recent reviews Vibrante mercado que hacen los domingos en Chiang Mai. Puestos de comida, bebida, ropa y souvenirs. Hay templos abiertos donde se convierten en str\n3. Tha Phae Walking Street in Chiang Mai, Thailand\n   https://www.visitthailandtoday.com/markets-shopping/chiang-mai/chiang-mai-sunday-walking-street\n   # Tha Phae Walking Street Sunday night only, and worth rearranging your Chiang Mai dates for if you can manage it. 4.5(6,835) Featured in: The 9 Best Markets in Chiang Mai, Ranked Featured in: The 9 Best Night Markets in Chiang Mai, Ranked \n4. Chiang Mai Night Markets: Sunday Walking Street vs. Night Bazaar\n   https://www.artmaigalleryhotel.com/post/chiang-mai-night-markets\n   # Chiang Mai Night Markets: Sunday Walking Street vs. Night Bazaar ## 1. The Sunday Walking Street for handicrafts and street food ### What makes it worth the walk Handmade things. Woven bags, hill tribe textiles, carved soap and paintings \n5. Chiang Mai Sunday Market: Thailandâ€™s Famous Walking Street\n   https://aramblingunicorn.com/chiang-mai-sunday-market-walking-street\n   The outside of Wat Samphao temple is transformed into an outdoor food hall every Sunday night Even if you don’t purchase any souvenirs, Chiang Mai Walking Street is worth a visit. The city is famous for its spectacular temples and there are\n6. Chiang Mai's Sunday Walking Street — Why It's Worth the Hype 🇹🇭\n   https://www.youtube.com/watch?v=ZRKSAbKX4So\n   # Chiang Mai's Sunday Walking Street — Why It's Worth the Hype 🇹🇭 ## Transcript The market [music] follows Ratchadaman Road through the old city. Its main route stretches from the fake gate towards the beautiful Wat Pro Singh temple. Ever",
           "ok": true
         }
       ],
-      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=degraded, ok=false, storage=ok; degraded by: /v1/chat/completions (upstream_capacity)\n\n/v1/health: degraded — degraded_by /v1/chat/completions code upstream_capacity (8 refusals in 15m), success rate 93.5% (115/123) last hour.\n/health: ok (model auto).",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 10216
+      "answer": "Yes, most reviews say it is worth it, especially if you can time your visit for a Sunday.\n\n- Runs Sunday evenings only, along Ratchadamnoen Road in the old city, about 1 km long\n- Best for handmade crafts (hill tribe textiles, carved soap, woven bags, paintings) and street food, with temple courtyards used as food courts\n- Rated around 4.5/5 across thousands of reviews\n- Even if you don't buy souvenirs, the temple setting and atmosphere are considered worth seeing\n\nIf you're flexible on dates, it's worth rearranging to include a Sunday.",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 5235
     },
     {
       "id": "r-mye5p9uzza8",
@@ -775,7 +757,7 @@
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:26:07.311Z",
+  "updated_at": "2027-01-02T08:27:02.006Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -789,10 +771,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2027-01-02T08:26:06.888Z",
+      "last_run": "2026-12-30T05:06:18.421Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5q7cweqm",
-      "count": 5
+      "last_run_id": "r-my9o9sfb06h",
+      "count": 4
     },
     "handoff": {
       "name": "handoff",
@@ -807,10 +789,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:25:18.934Z",
+      "last_run": "2027-01-02T08:27:02.006Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5p9uzza8",
-      "count": 254
+      "last_run_id": "r-mye5rhqb8g6",
+      "count": 255
     },
     "webtest": {
       "name": "webtest",
