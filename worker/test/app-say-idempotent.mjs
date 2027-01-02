@@ -77,11 +77,12 @@ const say = (env, body, headers = {}) => worker.fetch(new Request("https://freei
 // 4. no id at all still works, as it always did
 {
   const { env, pushed } = makeEnv();
-  // Two different addresses, because the send path already refuses a second message from one
-  // address within fifteen seconds; that limiter is not what this test is about.
-  const a = await say(env, { key: "demo-key", text: "hello" }, { "cf-connecting-ip": "203.0.113.8" });
-  const b = await say(env, { key: "demo-key", text: "hello" }, { "cf-connecting-ip": "203.0.113.9" });
+  // Same address, back to back: the fifteen-second cooldown that used to refuse the second one is
+  // gone, and this is the assertion that keeps it gone.
+  const a = await say(env, { key: "demo-key", text: "hello" });
+  const b = await say(env, { key: "demo-key", text: "and again" });
   check("without an id two sends are two turns", a.status === 200 && b.status === 200 && pushed.length === 2, pushed.length);
+  check("and a second send straight after the first is not refused as too fast", (await a.json()).ok === true, "first");
 }
 
 // 5. the header works as well as the body

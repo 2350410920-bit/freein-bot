@@ -87,6 +87,24 @@ async function getJson(env, path) {
   }
 }
 
+// Thirty messages a minute from one address: a person cannot reach it, a script hits it in seconds.
+// The counter resets on a fixed minute so the limit cannot be gamed by waiting out a rolling window,
+// and a store that cannot be written lets the message through - a limiter that fails closed takes
+// the bot down with it.
+const APP_MSGS_PER_MINUTE = 30;
+async function appRateLimited(env, ip) {
+  try {
+    const minute = Math.floor(Date.now() / 60000);
+    const k = "appmin:" + ip + ":" + minute;
+    const cur = Number((await env.BOTKV.get(k)) || 0);
+    if (cur >= APP_MSGS_PER_MINUTE) return true;
+    await env.BOTKV.put(k, String(cur + 1), { expirationTtl: 120 });
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 async function limited(env, key, seconds) {
   // Best effort: a KV write can fail (the free daily put limit does get hit), and a rate limiter
   // that cannot write must let the message through rather than take the bot down with it.
@@ -443,7 +461,12 @@ async function appSay(req, env) {
       return json({ ok: true, duplicate: true, route: was.route || "queued", pending: !!was.pending, left: was.left, tok: was.tok || undefined });
     }
   }
-  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "Too fast. Wait a moment and send it again." }, 429);
+  // A ceiling, not a cooldown. This used to refuse any send within fifteen seconds of the previous
+  // one from the same address, which is a wall in front of a person typing a second thought - the
+  // measured refusals were at 1.2 s, 2.5 s, 5 s and 7.4 s, and it is the "Too fast" Ash hit. The
+  // ceiling that replaces it is per address and per minute, high enough that nobody talking to
+  // their own bot can reach it, low enough that a script cannot fill the queue with one address.
+  if (await appRateLimited(env, ip)) return json({ ok: false, code: "slow", error: "That is a lot of messages in a minute. Give it a moment." }, 429);
 
   // The key path is unchanged: whoever brings the key is never asked for anything.
   const byok = !!key && key === env.DEMO_KEY;
