@@ -19,7 +19,10 @@
     try { on = new URLSearchParams(location.search).get("elo") === "1"; } catch (e) { on = false; }
     if (!on) return null;
     try {
-      var mod = await import("/elo-sdk.js");
+      // A cached script is worth keeping; a cached script with no way to invalidate it is the bug.
+      // The SDK is served with a day's cache, so its URL carries the version: bump SDK_V whenever
+      // elo-sdk.js changes and every edge fetches the new one on the next page load.
+      var mod = await import("/elo-sdk.js?v=" + SDK_V);
       var sdk = new mod.EloSDK({
         publisherId: "6b3863e0f69731418af2b39f",
         adUnitId: "6b38662bf69731418af2c500",
@@ -957,6 +960,7 @@
   // Behind ?quota=1 until it is signed off, so it can be looked at before it is the default.
   // The allowance control is part of the page now, not a staging flag: the pill in the model row
   // shows the percentage and opens the panel. Nothing here needs ?quota=1 any more.
+  var SDK_V = "1";
   var QUOTA_ON = true;
 
   // The panel is never shown on its own: the dot opens it, a second tap or a few seconds closes it.
