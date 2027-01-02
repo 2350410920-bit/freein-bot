@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myea6z4dpn2",
+      "at": "2027-01-02T10:31:00.700Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "para one",
+      "status": "ok",
+      "steps": [],
+      "answer": "Hello! What can I help you with today?",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 3087
+    },
+    {
       "id": "r-myea67gpbhs",
       "at": "2027-01-02T10:30:27.036Z",
       "bot": "main",
@@ -898,31 +912,10 @@
       "model": "auto",
       "person": "web:BuB0nIsdcIaf",
       "ms": 6296
-    },
-    {
-      "id": "r-mye5itwwm7h",
-      "at": "2027-01-02T08:20:20.887Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Which Chiang Mai market is best for street food at night?",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "web_search",
-          "arg": "",
-          "result": "Results for \"best Chiang Mai night market street food\" (tavily):\n\n1. Chiang Mai Food Guide: What to Eat & Where to Find the Best Street Food – Thailand Unlocked\n   https://thailandjourney.org/chiang-mai-food-guide-what-to-eat-where-to-find-the-best-street-food\n   # Street Food by Neighborhood ## Chang Puak (North Gate Area) The area around the north gate of the Old City is consistently rated as Chiang Mai’s best evening street food zone by locals. The Chang Puak Night Market along Chang Puak Road is\n2. Best Street Food at Chiang Mai Night Markets: Safe Eats & Top Stalls\n   https://www.feel-chiang-mai.com/street-food-markets/best-night-market-food-chiang-mai-guide\n   # Best Street Food at Chiang Mai Night Markets: Safe Eats & Top Stalls ## Key Takeaways - Best overall for first-timers: Sunday Walking Street (Ratchadamnoen Road) - biggest, most atmospheric, easiest to navigate - Best for serious food lov\n3. Chang Puak Gate Night Market | Pickyourtrail\n   https://pickyourtrail.com/attractions/chiang-mai/chang-puak-gate-night-market-chiang-mai\n   Chang Puak Gate Night Market is one of the best places in Chiang Mai to experience authentic Thai street food like a local. Located just outside the Old City walls, this popular evening market is famous for affordable dishes, vibrant food s\n4. Chiang Mai Gate Night Market: Top Street Food & Must-Order Dishes\n   https://www.feel-chiang-mai.com/street-food-markets/top-food-gate-night-market\n   street-food-markets # Chiang Mai Gate Night Market: Top Street Food & Must-Order Dishes Key Takeaways - Chiang Mai Gate Night Market is a nightly street food market just outside the south gate of the Old City, open roughly 5–11 pm daily (so\n5. Best local street food at Chiangmai South Gate night market - Cooking Class by Chef Chiang Mai Small House School\n   https://thaicookingchiangmai.com/street-food-chiangmai-gate-night-market\n   Chiangmai Gate night market is one the best street food in old town Chiang Mai located outside a building of the morning market. It’s very popular amount Thai people who live in the Southern part of old city having varieties rage of street \n6. Chiang Mai Night Markets: Best Markets to Visit in 2027 | AirAsia Move\n   https://www.airasia.com/blog/thailand/chiang-mai/night-markets-in-chiang-mai\n   Nightly beside the Old City's south gate, Chiang Mai Gate Market is the city's epicenter for northern street food. Highlights include creamy khao soi, spicy sausages, grilled meats, mango sticky rice, and fresh fruit shakes, all at local pr",
-          "ok": true
-        }
-      ],
-      "answer": "Based on what I found, it depends on what you want:\n\n- **Chang Puak (North Gate) Night Market** — consistently rated the best evening street food zone by locals; authentic, cheap, and focused on food rather than shopping.\n- **Chiang Mai Gate (South Gate) Night Market** — open every night, 5–11 pm; strong on northern Thai dishes like khao soi, sai ua sausage, and grilled meats.\n- **Sunday Walking Street (Ratchadamnoen Road)** — best for first-timers for atmosphere and easy navigation, though more touristy.\n\nIf you want the most \"local\" street-food experience, go with **Chang Puak (North Gate)**; if you want a nightly option with northern Thai specialties, pick **Chiang Mai Gate (South Gate)**.",
-      "model": "auto",
-      "person": "web:BuB0nIsdcIaf",
-      "ms": 8231
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:30:27.036Z",
+  "updated_at": "2027-01-02T10:31:00.700Z",
   "routines": {
     "9": {
       "name": "9",
@@ -963,10 +956,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:30:27.036Z",
+      "last_run": "2027-01-02T10:31:00.700Z",
       "last_status": "ok",
-      "last_run_id": "r-myea67gpbhs",
-      "count": 280
+      "last_run_id": "r-myea6z4dpn2",
+      "count": 281
     },
     "webtest": {
       "name": "webtest",
