@@ -340,7 +340,6 @@
   <div class="qbar"><i id="qfill"></i></div>
   <p class="qtext" id="qtext"></p>
   <button class="qad" id="qad" type="button" hidden>ดูโฆษณาเพื่อใช้ต่อ</button>
-  <p class="qtext" id="qnote" hidden></p>
 </div>
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
@@ -943,14 +942,9 @@
     var t = $("#qtext"); if (t) t.textContent = out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้";
     var b = $("#qad");
     if (b) {
-      b.hidden = !(out && quotaCanTopUp && !!AD_NETWORK);
-      b.disabled = false;
-      b.textContent = "ดูโฆษณาเพื่อใช้ต่อ";
-    }
-    var note = $("#qnote");
-    if (note) {
-      note.hidden = !(out && quotaCanTopUp && !AD_NETWORK);
-      note.textContent = "การเพิ่มโควตาด้วยโฆษณายังไม่พร้อมใช้งานตอนนี้";
+      b.hidden = !(out && quotaCanTopUp);
+      b.disabled = !!creditInFlight;
+      b.textContent = creditInFlight ? "กำลังเพิ่มโควตา…" : "เพิ่มโควตา";
     }
     // When the day is spent the notice belongs in the conversation, not in a bar: one message in
     // the thread, posted once, saying what happened and carrying the way to top up.
@@ -959,12 +953,10 @@
       try { localStorage.setItem("freein-quota-notice", quotaToday()); } catch (e) {}
       add({
         role: "bot",
-        text: AD_NETWORK
-          ? "โควตาวันนี้หมดแล้ว ดูโฆษณาสั้น ๆ เพื่อเพิ่มอีก 25% - แตะปุ่มด้านล่างได้เลย"
-          : "โควตาวันนี้หมดแล้ว การเพิ่มโควตาด้วยโฆษณายังไม่พร้อมใช้งานตอนนี้",
+        text: "โควตาวันนี้หมดแล้ว แตะจุดข้างโมเดล แล้วกดเพิ่มโควตาเพื่อใช้ต่อได้เลย",
         at: new Date().toISOString(),
         quota: true,
-        quota_action: !!AD_NETWORK
+        quota_action: true
       });
     }
   }
@@ -981,74 +973,32 @@
       .catch(function () {});
   }
 
-  // The rewarded ad slot, with no network in it. The last network is out (Ash, 2 Jan 2027) and the
-  // replacement is being chosen by the lane that owns the networks; until its zone id, call and
-  // completion signal arrive there is no ad here, and the top-up button stays hidden rather than
-  // crediting for an ad that earns nothing. When the network lands it fills in one place: AD_NETWORK
-  // below, whose oneView() must resolve only after the ad is finished with - and even then the credit
-  // waits for the overlay to leave the DOM, because a promise that fires early is exactly what went
-  // wrong with the last one.
-  var AD_NETWORK = null; // { start: function (done) { ... } } - done(how) once the ad is over
-
-  function oneView() {
-    return new Promise(function (resolve) {
-      if (!AD_NETWORK) return resolve("no-network");
-      var settled = false, timer = setTimeout(function () { finish("timeout"); }, 45000);
-      function finish(how) { if (settled) return; settled = true; clearTimeout(timer); resolve(how); }
-      if (!navigator.onLine) return finish("offline");
-      try { AD_NETWORK.start(finish); } catch (e) { finish("error"); }
-    });
-  }
-  // The elements the SDK put on the page, that were not there before we asked for an ad. Anything
-  // new and big enough to be a sheet counts: the SDK's own markup is not ours to name, and a
-  // selector would break the day it changes.
-  function sdkOverlays(before) {
-    var kids = Array.prototype.slice.call(document.body.children).concat(Array.prototype.slice.call(document.documentElement.children));
-    return kids.filter(function (el) {
-      if (before.indexOf(el) >= 0) return false;
-      var tag = String(el.tagName || "").toUpperCase();
-      if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "META") return false;
-      var r = el.getBoundingClientRect();
-      return r.width > 40 && r.height > 40;
-    });
-  }
-  // Resolves "closed" when the overlay is gone, "still-open" when the bound runs out. Never rejects:
-  // a stuck sheet must not hold the button hostage for ever.
-  function waitOverlayGone(before, boundMs) {
-    return new Promise(function (resolve) {
-      var started = Date.now();
-      (function tick() {
-        if (!sdkOverlays(before).length) return resolve("closed");
-        if (Date.now() - started > boundMs) return resolve("still-open");
-        setTimeout(tick, 250);
-      })();
-    });
-  }
+  // There is no ad behind the top-up any more (Ash, 2 Jan 2027: no tax id for the network that
+  // would have funded it). A press credits the allowance directly. The guard that mattered with an
+  // ad still matters without one: one credit per press, a double tap cannot credit twice, and the
+  // control stays disabled until the credit has landed.
   // Timestamps for anyone who has to measure this again: press, promise, overlay gone, credited.
   window.__quota = window.__quota || { marks: [] };
   function mark(what) { try { window.__quota.marks.push({ what: what, t: Math.round(performance.now()) }); } catch (e) {} }
 
+  var creditInFlight = false;
   function topUp() {
-    if (!AD_NETWORK) return; // no network, no credit: an ad that earns nothing is worse than none
+    if (creditInFlight) return; // a second tap while the first is landing is not a second credit
+    creditInFlight = true;
     var b = $("#qad");
-    if (b) { b.disabled = true; b.textContent = "กำลังโหลดโฆษณา…"; }
-    var before = Array.prototype.slice.call(document.body.children).concat(Array.prototype.slice.call(document.documentElement.children));
+    if (b) { b.disabled = true; b.textContent = "กำลังเพิ่มโควตา…"; }
     mark("press");
-    oneView().then(function (why) {
-      mark("promise:" + why);
-      // The promise is not the end of the view. Wait for the sheet itself to go, then credit.
-      return waitOverlayGone(before, 20000).then(function (how) {
-        mark("overlay:" + how);
-        return fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: why, closed: how }) })
-          .then(function (r) { return r.json(); })
-          .then(function (j) {
-            mark("credited");
-            if (j && j.ok) paintQuota({ ok: true, inside: true, pct: j.pct, can_topup: !!j.can_topup });
-          });
+    fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: "press" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        mark("credited");
+        if (j && j.ok) paintQuota({ ok: true, inside: true, pct: j.pct, can_topup: !!j.can_topup });
+      })
+      .catch(function () {})
+      .then(function () {
+        creditInFlight = false;
+        var b2 = $("#qad"); if (b2) { b2.disabled = false; b2.textContent = "เพิ่มโควตา"; }
       });
-    }).catch(function () {}).then(function () {
-      var b2 = $("#qad"); if (b2) { b2.disabled = false; b2.textContent = "ดูโฆษณาเพื่อใช้ต่อ"; }
-    });
   }
   (function () {
     var b = $("#qad");
