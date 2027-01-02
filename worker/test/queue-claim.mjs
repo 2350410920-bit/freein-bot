@@ -129,5 +129,30 @@ const ack = (dobj, body) => doFetch(dobj, "/ack", { method: "POST", body: JSON.s
   check("after both are read the newest stands in, so a reload is not blank", three.last && three.last.text === "the second answer", three);
 }
 
+// 7. the long poll: held while there is nothing, back the moment there is
+{
+  const { state } = makeState();
+  const dobj = new Queue(state, {});
+  const t0 = Date.now();
+  const empty = await pull(dobj, "?owner=r1&wait=300");
+  const held = Date.now() - t0;
+  check("an empty long poll is held until its ceiling", held >= 280 && empty.updates.length === 0, { held });
+  check("and says how long it waited", typeof empty.waited_ms === "number" && empty.waited_ms >= 250, empty);
+
+  const t1 = Date.now();
+  const fast = await pull(dobj, "?owner=r1&wait=0");
+  const immediate = Date.now() - t1;
+  check("wait=0 answers at once, which is what the cron drain uses", immediate < 150 && fast.updates.length === 0, { immediate });
+
+  const pending = pull(dobj, "?owner=r1&wait=5000");
+  await new Promise((r) => setTimeout(r, 120));
+  await push(dobj, { chat: "app:a", text: "arrived while waiting", message_id: "w1" });
+  const t2 = Date.now();
+  const woke = await pending;
+  const wokeIn = Date.now() - t2;
+  check("a push wakes the held poll instead of waiting out the ceiling", woke.updates.length === 1 && woke.updates[0].text === "arrived while waiting", woke.updates);
+  check("and it came back in well under the ceiling", woke.waited_ms < 1000, woke);
+}
+
 console.log("\n" + pass + "/" + (pass + fail) + " passed");
 if (fail) process.exit(1);

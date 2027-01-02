@@ -1757,9 +1757,13 @@ async function studioPull(req, env) {
     const v = u.searchParams.get(k);
     if (v) qs.set(k, v);
   }
+  // A runner that says nothing gets the long poll: twenty of them asking once a second is what put
+  // the Studio at load 9.5 with one turn running. ?wait=0 asks for the old behaviour back, which is
+  // what the cron drain uses so its own five-minute tick is not held for twenty seconds.
+  qs.set("wait", u.searchParams.has("wait") ? String(u.searchParams.get("wait")) : "20000");
   const r = await queue(env).fetch("https://q/pull?" + qs.toString());
   const j = await r.json();
-  return json({ ok: true, updates: j.updates || [], lease_ms: j.lease_ms || null, alive: true });
+  return json({ ok: true, updates: j.updates || [], lease_ms: j.lease_ms || null, waited_ms: j.waited_ms || 0, alive: true });
 }
 
 // The sponsor line under an answer: one line from the same catalog the terminal surfaces read.
@@ -1941,7 +1945,14 @@ async function tgReply(req, env) {
 // immediately by a read from another colo can miss for up to a minute, and that minute is the
 // whole point of moving the bot onto the Studio.
 export class Queue {
-  constructor(state, env) { this.state = state; this.env = env; }
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    // Runners waiting on a long poll. Twenty pollers asking once a second put the Studio at load
+    // 9.5 on four cores with one turn running; a held request that returns the moment work exists
+    // costs nothing while there is nothing to do.
+    this._waiters = new Set();
+  }
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === "/push") {
@@ -1953,6 +1964,10 @@ export class Queue {
       const list = (await this.state.storage.get("q")) || [];
       list.push(item);
       await this.state.storage.put("q", list.slice(-50));
+      // Work exists now, so every runner holding a poll gets an answer immediately. They all wake
+      // and try to claim; the storage transaction lets exactly one of them have it.
+      for (const wake of [...this._waiters]) { try { wake(); } catch {} }
+      this._waiters.clear();
       return json({ ok: true, n: list.length, id: item.id });
     }
     // One live turn: the runner appends, the page reads from where it left off. Bounded to the
@@ -2290,7 +2305,11 @@ export class Queue {
       const owner = String(url.searchParams.get("owner") || "").slice(0, 64) || ("runner-" + Math.random().toString(36).slice(2, 10));
       const leaseMs = Math.max(5000, Math.min(600000, Number(url.searchParams.get("lease_ms")) || 120000));
       const max = Math.max(1, Math.min(5, Number(url.searchParams.get("max")) || 1));
-      const claimed = await this.state.storage.transaction(async (txn) => {
+      // How long to hold the request when there is nothing to claim: 0 answers at once, 20000 is a
+      // long poll. Bounded below the worker's own request limits so the caller always gets an
+      // answer rather than a dropped connection.
+      const wait = Math.max(0, Math.min(25000, Number(url.searchParams.get("wait")) || 0));
+      const claimOnce = () => this.state.storage.transaction(async (txn) => {
         const list = (await txn.get("q")) || [];
         const now = Date.now();
         // One person at a time. A chat with a turn still leased gets nothing more, so a second
@@ -2312,7 +2331,19 @@ export class Queue {
         await txn.put("q", kept.slice(-50));
         return out;
       });
-      return json({ ok: true, updates: claimed, lease_ms: leaseMs });
+      const started = Date.now();
+      let claimed = await claimOnce();
+      if (!claimed.length && wait) {
+        // Held, not polled. The wait ends the moment a push arrives; the timer is the ceiling, and
+        // an empty answer at the ceiling is the normal answer, not a failure.
+        await new Promise((resolve) => {
+          const done = () => { clearTimeout(timer); this._waiters.delete(done); resolve(); };
+          const timer = setTimeout(done, wait);
+          this._waiters.add(done);
+        });
+        claimed = await claimOnce();
+      }
+      return json({ ok: true, updates: claimed, lease_ms: leaseMs, waited_ms: Date.now() - started });
     }
     // Done with an update: by id when the runner knows which one it took, by chat when it only
     // knows who it answered, which is the shape the reply already carries.
@@ -2366,7 +2397,7 @@ export default {
           // The drain claims like a runner does, up to five at a time and under its own name, and
           // acks each one it has handled. Without the ack the lease would expire and the Studio
           // would be handed a message GitHub already answered.
-          const r = await (await queue(env).fetch("https://q/pull?owner=cron&max=5")).json();
+          const r = await (await queue(env).fetch("https://q/pull?owner=cron&max=5&wait=0")).json();
           for (const u of (r.updates || [])) {
             // Only the Studio can answer a message typed into the page, and a slept Studio drains
             // its queue when it wakes. Every app message is held back here: the old check matched
