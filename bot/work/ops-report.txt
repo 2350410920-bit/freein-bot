@@ -1,3 +1,6 @@
 /v1/health: status=operational ok=true degraded_by=[]
 /health: status=ok model=auto; deepseek-v4.1-flash degraded (upstream splices text into short answers)
-checked: 2027-01-02T03:30:54Z
+checked: 2027-01-02T03:30:54Z2027-01-02 04:10 UTC check
+/v1/health: status=operational ok=true degraded_by=[] storage=ok
+/health: status=ok model=auto (models_source=gateway)
+note: impression_buffer last_error D1_ERROR too many SQL variables (tries 186, flushed_total 3) - not flagged degraded
