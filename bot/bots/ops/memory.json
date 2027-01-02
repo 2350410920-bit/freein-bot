@@ -2,9 +2,5 @@
   {
     "at": "2026-12-30T04:53:54.915Z",
     "fact": "ops เป็นคนดูแล health ของ freein (endpoint https://freein-ai.pages.dev/health, เขียนรายงานลง bot/work/ops-report.txt)"
-  },
-  {
-    "at": "2027-01-02T13:26:00.111Z",
-    "fact": "Routine \"เฝ้า health ของ freein\" (ทุก 10 นาที) สั่งให้ curl /v1/health กับ /health แล้วยกค่า status/degraded_by/code ตรงๆ — ขัดกับกฎของ ops ที่ห้ามดึง health endpoint และห้ามยก status field เพราะ runtime ใส่บรรทัดสถานะให้เอง จึงตอบเป็นประโยคสั้นๆ ตามกฎ ไม่ curl"
   }
 ]
