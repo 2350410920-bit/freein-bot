@@ -32,3 +32,4 @@ note: deepseek-v4.1-flash listed degraded (upstream splices text into short answ
 note: impression_buffer retrying, tries=183, last_error=D1_ERROR too many SQL variables (flushed_total=3)
 note: success_rate_1h unreadable (0 requests in last hour, min 20)
 2027-01-02T04:05:58Z v1/health status=operational ok=true degraded_by=[] ; /health status=ok model=auto (deepseek-v4.1-flash degraded) ; note: impression_buffer tries=183 last_error D1_ERROR too many SQL variables
+[2027-01-02 04:21Z] v1/health: status=operational ok=true degraded_by=[] state_age=604s | /health: status=ok model=auto (deepseek-v4.1-flash degraded flag) | note: impression_buffer buffered=25 tries=186 last_error=D1_ERROR too many SQL variables, flushed_total=3
