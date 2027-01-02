@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeadj09okv",
+      "at": "2027-01-02T10:36:06.183Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say the word apple",
+      "status": "ok",
+      "steps": [],
+      "answer": "apple",
+      "model": "auto",
+      "person": "web:IiAqPqUCalS0",
+      "ms": 2862
+    },
+    {
       "id": "r-myeac55qfp2",
       "at": "2027-01-02T10:35:01.400Z",
       "bot": "main",
@@ -857,31 +871,10 @@
       "model": "deepseek-v4.1-flash",
       "person": "owner",
       "ms": 16814
-    },
-    {
-      "id": "r-mye5rhqb8g6",
-      "at": "2027-01-02T08:27:02.006Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Is Chiang Mai Sunday walking street worth it?",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "web_search",
-          "arg": "",
-          "result": "Results for \"Chiang Mai Sunday walking street worth it review 2024\" (tavily):\n\n1. Sunday Walking Street — Chiang Mai | JoyoTour Thailand\n   https://www.toursthailandtravel.com/attractions/sunday-walking-street\n   Sunday Walking Street # Sunday Walking Street A kilometre of Ratchadamnoen Road closed to traffic every Sunday evening, filled with crafts, food stalls and temple courtyards used as food courts. The Sunday Walking Street runs down Ratchadam\n2. Tha Phae Walking Street (Sunday Walking Street) Reviews – 4.5/5\n   https://www.trustindex.io/reviews/thaphaewalkingstreet.com\n   # What customers say about Tha Phae Walking Street (Sunday Walking Street) ## Recent reviews Vibrante mercado que hacen los domingos en Chiang Mai. Puestos de comida, bebida, ropa y souvenirs. Hay templos abiertos donde se convierten en str\n3. Tha Phae Walking Street in Chiang Mai, Thailand\n   https://www.visitthailandtoday.com/markets-shopping/chiang-mai/chiang-mai-sunday-walking-street\n   # Tha Phae Walking Street Sunday night only, and worth rearranging your Chiang Mai dates for if you can manage it. 4.5(6,835) Featured in: The 9 Best Markets in Chiang Mai, Ranked Featured in: The 9 Best Night Markets in Chiang Mai, Ranked \n4. Chiang Mai Night Markets: Sunday Walking Street vs. Night Bazaar\n   https://www.artmaigalleryhotel.com/post/chiang-mai-night-markets\n   # Chiang Mai Night Markets: Sunday Walking Street vs. Night Bazaar ## 1. The Sunday Walking Street for handicrafts and street food ### What makes it worth the walk Handmade things. Woven bags, hill tribe textiles, carved soap and paintings \n5. Chiang Mai Sunday Market: Thailandâ€™s Famous Walking Street\n   https://aramblingunicorn.com/chiang-mai-sunday-market-walking-street\n   The outside of Wat Samphao temple is transformed into an outdoor food hall every Sunday night Even if you don’t purchase any souvenirs, Chiang Mai Walking Street is worth a visit. The city is famous for its spectacular temples and there are\n6. Chiang Mai's Sunday Walking Street — Why It's Worth the Hype 🇹🇭\n   https://www.youtube.com/watch?v=ZRKSAbKX4So\n   # Chiang Mai's Sunday Walking Street — Why It's Worth the Hype 🇹🇭 ## Transcript The market [music] follows Ratchadaman Road through the old city. Its main route stretches from the fake gate towards the beautiful Wat Pro Singh temple. Ever",
-          "ok": true
-        }
-      ],
-      "answer": "Yes, most reviews say it is worth it, especially if you can time your visit for a Sunday.\n\n- Runs Sunday evenings only, along Ratchadamnoen Road in the old city, about 1 km long\n- Best for handmade crafts (hill tribe textiles, carved soap, woven bags, paintings) and street food, with temple courtyards used as food courts\n- Rated around 4.5/5 across thousands of reviews\n- Even if you don't buy souvenirs, the temple setting and atmosphere are considered worth seeing\n\nIf you're flexible on dates, it's worth rearranging to include a Sunday.",
-      "model": "auto",
-      "person": "web:BuB0nIsdcIaf",
-      "ms": 5235
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:35:01.400Z",
+  "updated_at": "2027-01-02T10:36:06.183Z",
   "routines": {
     "9": {
       "name": "9",
@@ -922,10 +915,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:35:01.400Z",
+      "last_run": "2027-01-02T10:36:06.183Z",
       "last_status": "ok",
-      "last_run_id": "r-myeac55qfp2",
-      "count": 285
+      "last_run_id": "r-myeadj09okv",
+      "count": 286
     },
     "webtest": {
       "name": "webtest",
