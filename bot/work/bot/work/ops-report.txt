@@ -1,2 +1,2 @@
-v1/health: status=operational (ok)
-/health: status=ok, model degraded: deepseek-v4.1-flash (degraded=true, note: upstream splices its own text into this model's short answers)
+v1/health: status=degraded | degraded_by: traffic code=success_rate_low (84.7%), /v1/chat/completions code=upstream_capacity (18 refusals 15m)
+health: status=ok | models: auto=ok, unlimited=ok, deepseek-v4.1-flash=degraded (upstream splices text)
