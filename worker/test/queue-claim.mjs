@@ -13,9 +13,11 @@ function check(name, cond, extra) {
 function makeState() {
   const map = new Map();
   let lock = Promise.resolve();
+  const rows = { gets: 0, puts: 0 };
   const api = {
-    async get(k) { return map.has(k) ? structuredClone(map.get(k)) : undefined; },
-    async put(k, v) { map.set(k, structuredClone(v)); },
+    rows,
+    async get(k) { rows.gets++; return map.has(k) ? structuredClone(map.get(k)) : undefined; },
+    async put(k, v) { rows.puts++; map.set(k, structuredClone(v)); },
     async delete(k) { map.delete(k); },
     async transaction(fn) {
       // Serialised like the DO's input gate: the read and the write inside the callback cannot
@@ -26,7 +28,7 @@ function makeState() {
       return run;
     },
   };
-  return { state: { storage: api }, map };
+  return { state: { storage: api }, map, rows };
 }
 
 const doFetch = (dobj, path, init) => dobj.fetch(new Request("https://q" + path, init)).then((r) => r.json());
@@ -77,10 +79,10 @@ const ack = (dobj, body) => doFetch(dobj, "/ack", { method: "POST", body: JSON.s
   check("a runner claims the turn", first.updates.length === 1, first);
   const held = await pull(dobj, "?owner=other");
   check("while the lease holds, nobody else gets it", held.updates.length === 0, held);
-  // The runner dies: the lease runs out rather than being released.
-  const list = map.get("q");
-  list.forEach((it) => { it.lease_until = Date.now() - 1; });
-  map.set("q", list);
+  // The runner dies: the lease runs out rather than being released. The queue is the object's own
+  // memory now - that is what makes a held poll cost no storage rows - so the clock is moved on the
+  // copy the object reads, which is the same thing the storage edit used to do.
+  dobj._q.forEach((it) => { it.lease_until = Date.now() - 1; });
   const second = await pull(dobj, "?owner=other");
   check("after the lease expires the turn is claimable again", second.updates.length === 1 && second.updates[0].id === first.updates[0].id, second.updates);
   check("and it says how many times it has been tried", second.updates[0].attempts === 2, second.updates[0]);
@@ -160,16 +162,32 @@ const ack = (dobj, body) => doFetch(dobj, "/ack", { method: "POST", body: JSON.s
   const dobj = new Queue(state, {});
   const pending = pull(dobj, "?owner=r1&wait=5000");
   await new Promise((r) => setTimeout(r, 60));
-  // A write that lands without going through /push, which is the case a waiter cannot see: the
-  // item is in storage and nobody was woken.
-  const list = map.get("q") || [];
-  list.push({ id: "u-direct", chat: "app:direct", text: "landed quietly", ts: Date.now() });
-  map.set("q", list);
+  // An item that appears in the queue without waking anybody, which is the case the re-check
+  // exists for: the push lands in the gap between "nothing to claim" and "register the waiter".
+  // The queue is the object's memory now, so that is where the item goes; a storage write is no
+  // longer something the object reads, which is the whole point of the change.
+  await dobj.ready();
+  dobj._q.push({ id: "u-direct", chat: "app:direct", text: "landed quietly", ts: Date.now() });
   const t0 = Date.now();
   const got = await pending;
   const took = Date.now() - t0;
   check("a queued turn releases a held poll even with no wake", got.updates.length === 1 && got.updates[0].id === "u-direct", got.updates);
   check("and it does so in a fraction of a second, not at the ceiling", took < 500, { took });
+}
+
+// 9. a held poll costs no storage rows at all - the reason the object died on 2 Jan 2027
+{
+  const { state, rows } = makeState();
+  const dobj = new Queue(state, {});
+  await push(dobj, { chat: "app:warm", text: "warm", message_id: "w0" });
+  await pull(dobj, "?owner=warm");
+  const before = { ...rows };
+  const pending = pull(dobj, "?owner=r1&wait=800");
+  await new Promise((r) => setTimeout(r, 700));
+  await pending;
+  const held = { gets: rows.gets - before.gets, puts: rows.puts - before.puts };
+  check("an 800 ms held poll reads nothing from storage", held.gets === 0, held);
+  check("and writes nothing to storage", held.puts === 0, held);
 }
 
 console.log("\n" + pass + "/" + (pass + fail) + " passed");

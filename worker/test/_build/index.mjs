@@ -2107,16 +2107,58 @@ export class Queue {
     this._born = Date.now();
     this._lastPullAt = 0;
     this._lastClaimAt = 0;
+    // The queue and the beat live here, in the object's own memory. There is one instance, so its
+    // memory is the authoritative copy and storage is only what survives a restart.
+    //
+    // This is not a micro-optimisation. Reading the queue from storage on every check is what
+    // stopped this object dead on 2 Jan 2027: twenty held polls, each re-checking five times a
+    // second, is a hundred row reads a second - some eight and a half million a day - against the
+    // free tier's daily row allowance. Every call to the object then failed with "Exceeded allowed
+    // rows read or written in Durable Objects free tier", which took the whole bot down with it:
+    // no queue, no sends, no health. A check now costs nothing, and a write happens only when the
+    // queue actually changes.
+    this._q = null;
+    this._beat = 0;
+    this._beatSavedAt = 0;
+    // Answers and one-time tokens get the same treatment as the queue, for the same reason: while
+    // the row allowance is exhausted a storage write fails, and an answer that never lands is the
+    // one failure a person notices the second it happens.
+    this._ans = new Map();
+    this._lastNew = new Map();
+    this._lastQ = new Map();
+  }
+  // The one await a request is allowed before it touches the queue. After it, every change to the
+  // queue is synchronous, so two runners pulling at the same instant cannot both read the same
+  // unclaimed update: the object runs one call at a time and the claim itself never yields.
+  ready() {
+    if (!this._ready) this._ready = this.loadQ();
+    return this._ready;
+  }
+  async loadQ() {
+    if (this._q) return this._q;
+    let q = [];
+    try { q = (await this.state.storage.get("q")) || []; } catch { q = []; }
+    this._q = Array.isArray(q) ? q : [];
+    return this._q;
+  }
+  persistQ() {
+    // Best effort on purpose: an exhausted allowance or a storage error must never fail a person's
+    // send. The queue in memory is what the runners see; this is the copy for after a restart.
+    try {
+      const w = this.state.storage.put("q", this._q.slice(-50));
+      if (w && w.catch) w.catch(() => {});
+    } catch {}
+  }
+  async loadBeat() {
+    if (this._beat) return this._beat;
+    try { this._beat = Number((await this.state.storage.get("beat")) || 0); } catch { this._beat = 0; }
+    return this._beat;
   }
   async aliveNow() {
-    // The same five-second rule the worker uses: a beat inside the window means a machine is
-    // pulling. Read here so the send path does not need a second call to ask.
-    try {
-      // The same ninety seconds the worker's own probe uses: a beat every twenty seconds must not
-      // read as dead in the fifteen-second gap between two of them.
-      const at = Number((await this.state.storage.get("beat")) || 0);
-      return !!at && Date.now() - at < 90000;
-    } catch { return false; }
+    // A beat inside the window means a machine is pulling. Ninety seconds, so the twenty-second gap
+    // between two beats cannot read as dead.
+    const at = Number((await this.loadBeat()) || 0);
+    return !!at && Date.now() - at < 90000;
   }
 
   async fetch(req) {
@@ -2129,7 +2171,8 @@ export class Queue {
       const body = await req.json();
       const idem = body && body.idem && body.idem.key ? String(body.idem.key) : "";
       if (idem) {
-        const was = await this.state.storage.get("idem:" + idem);
+        let was = null;
+        try { was = await this.state.storage.get("idem:" + idem); } catch {}
         if (was) {
           let prev = {};
           try { prev = JSON.parse(was); } catch {}
@@ -2144,19 +2187,23 @@ export class Queue {
       // the order a person's turns come out in is the order they went in.
       if (!item.id) item.id = "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
       if (!item.ts) item.ts = Date.now();
-      const list = (await this.state.storage.get("q")) || [];
-      list.push(item);
-      await this.state.storage.put("q", list.slice(-50));
+      await this.ready();
+      this._q.push(item);
+      if (this._q.length > 50) this._q = this._q.slice(-50);
+      this.persistQ();
       // Work exists now, so every runner holding a poll gets an answer immediately. They all wake
-      // and try to claim; the storage transaction lets exactly one of them have it.
+      // and try to claim; the object handles one call at a time, so exactly one of them takes it.
       const alive = await this.aliveNow();
       if (idem) {
         const rec = { hash: String(body.idem.hash || ""), at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left: body.idem.left, tok: body.idem.tok || "" };
-        await this.state.storage.put("idem:" + idem, JSON.stringify(rec));
+        try {
+          const w = this.state.storage.put("idem:" + idem, JSON.stringify(rec));
+          if (w && w.catch) w.catch(() => {});
+        } catch {}
       }
       for (const wake of [...this._waiters]) { try { wake(); } catch {} }
       this._waiters.clear();
-      return json({ ok: true, n: list.length, id: item.id, alive });
+      return json({ ok: true, n: this._q.length, id: item.id, alive });
     }
     // One live turn: the runner appends, the page reads from where it left off. Bounded to the
     // last 400 events and swept after two hours, so a busy day cannot grow this without end.
@@ -2221,15 +2268,19 @@ export class Queue {
       const b = await req.json().catch(() => ({}));
       const tok = String(b.tok || "");
       if (!tok) return json({ ok: false }, 400);
-      await this.state.storage.put("ans:" + tok, { item: b.item || null, exp: Date.now() + 60 * 1000 });
+      const rec = { item: b.item || null, exp: Date.now() + 60 * 1000 };
+      this._ans.set(tok, rec);
+      try { const w = this.state.storage.put("ans:" + tok, rec); if (w && w.catch) w.catch(() => {}); } catch {}
       return json({ ok: true });
     }
     if (url.pathname === "/ans-get") {
       const tok = url.searchParams.get("tok") || "";
       const k = "ans:" + tok;
-      const v = await this.state.storage.get(k);
-      // Read once: the row is gone whether it was still fresh or not.
-      if (v) await this.state.storage.delete(k);
+      let v = this._ans.get(tok) || null;
+      // Read once: the value is gone whether it was still fresh or not.
+      if (v) this._ans.delete(tok);
+      if (!v) { try { v = await this.state.storage.get(k); } catch {} }
+      if (v) { try { const w = this.state.storage.delete(k); if (w && w.catch) w.catch(() => {}); } catch {} }
       if (!v || (v.exp || 0) < Date.now()) return json({ ok: true, item: null });
       return json({ ok: true, item: v.item });
     }
@@ -2287,10 +2338,17 @@ export class Queue {
     if (url.pathname === "/beat") {
       if (req.method === "POST") {
         const b = await req.json();
-        await this.state.storage.put("beat", b.at || Date.now());
+        this._beat = Number(b.at) || Date.now();
+        // The value only has to survive a restart, and the reader is in this instance: saving it
+        // once a minute instead of once per beat is a row write a minute instead of three a second
+        // per runner.
+        if (!this._beatSavedAt || Date.now() - this._beatSavedAt > 60000) {
+          this._beatSavedAt = Date.now();
+          try { const w = this.state.storage.put("beat", this._beat); if (w && w.catch) w.catch(() => {}); } catch {}
+        }
         return json({ ok: true });
       }
-      return json({ ok: true, at: (await this.state.storage.get("beat")) || 0 });
+      return json({ ok: true, at: await this.loadBeat() });
     }
     if (url.pathname === "/last") {
       // One answer per conversation, in order. A single slot per conversation was enough while one
@@ -2299,26 +2357,33 @@ export class Queue {
       // saw one answer. The answers queue now, and a read takes the oldest unread one, so a page
       // that polls once a second still draws every answer in the order they were produced.
       const k = url.searchParams.get("k") || "";
+      // Held in memory first, storage second: the object is one instance, and a read here must not
+      // depend on the row allowance. The stored copy is what a restart falls back to.
       if (req.method === "POST") {
         const item = await req.json();
-        const qk = "app_last_q:" + k;
-        const list = (await this.state.storage.get(qk)) || [];
+        const list = this._lastQ.get(k) || [];
         list.push(item);
-        await this.state.storage.put(qk, list.slice(-20));
-        // Kept as well, so a reader that only ever wants the newest (and a page that reloads with
-        // an empty queue) still finds one answer instead of nothing.
-        await this.state.storage.put("app_last:" + k, item);
+        this._lastQ.set(k, list.slice(-20));
+        this._lastNew.set(k, item);
+        try {
+          const w = this.state.storage.put("app_last_q:" + k, list.slice(-20));
+          if (w && w.catch) w.catch(() => {});
+          const w2 = this.state.storage.put("app_last:" + k, item);
+          if (w2 && w2.catch) w2.catch(() => {});
+        } catch {}
         return json({ ok: true, queued: list.length });
       }
-      const qk = "app_last_q:" + k;
-      const list = (await this.state.storage.get(qk)) || [];
+      const list = this._lastQ.get(k) || [];
       if (list.length) {
         const item = list.shift();
-        if (list.length) await this.state.storage.put(qk, list);
-        else await this.state.storage.delete(qk);
+        if (list.length) this._lastQ.set(k, list);
+        else this._lastQ.delete(k);
         return json({ ok: true, last: item });
       }
-      return json({ ok: true, last: (await this.state.storage.get("app_last:" + k)) || null });
+      if (this._lastNew.has(k)) return json({ ok: true, last: this._lastNew.get(k) });
+      let stored = null;
+      try { stored = (await this.state.storage.get("app_last:" + k)) || null; } catch {}
+      return json({ ok: true, last: stored });
     }
     if (url.pathname === "/hello") {
       if (req.method === "POST") {
@@ -2484,14 +2549,15 @@ export class Queue {
       return json({ ok: true, codes: out });
     }
     // A claim, not a peek. Three runners pull at the same instant and each update goes to exactly
-    // one of them: the read and the write happen inside one storage transaction, which is the only
-    // place in this service where "still unclaimed" and "mark it claimed" are the same step. The
-    // lease is what keeps a runner that dies mid-turn from stranding an update: past `lease_until`
-    // the update is claimable again, and a reply that lands first removes it, so a dead runner
-    // costs a retry rather than a lost message or a second answer.
+    // one of them: the object runs one request at a time, so "still unclaimed" and "mark it
+    // claimed" are one step in memory. The lease is what keeps a runner that dies mid-turn from
+    // stranding an update: past `lease_until` the update is claimable again, and a reply that lands
+    // first removes it, so a dead runner costs a retry rather than a lost message or a second
+    // answer.
     if (url.pathname === "/depth") {
-      const list = (await this.state.storage.get("q")) || [];
-      const beat = (await this.state.storage.get("beat")) || 0;
+      await this.ready();
+      const list = this._q;
+      const beat = (await this.loadBeat()) || 0;
       const now = Date.now();
       const last = Math.max(Number(beat) || 0, this._lastPullAt || 0, this._lastClaimAt || 0, this._born || 0);
       return json({
@@ -2510,8 +2576,13 @@ export class Queue {
       // long poll. Bounded below the worker's own request limits so the caller always gets an
       // answer rather than a dropped connection.
       const wait = Math.max(0, Math.min(25000, Number(url.searchParams.get("wait")) || 0));
-      const claimOnce = () => this.state.storage.transaction(async (txn) => {
-        const list = (await txn.get("q")) || [];
+      // Claimed from memory, not from a storage transaction. One instance means one writer, so the
+      // check-and-lease is still atomic without paying for a transaction on every held poll: the
+      // loop below runs it five times a second per waiter, and that is what emptied the row
+      // allowance. A claim writes storage once, and only when it actually took something.
+      const claimOnce = async () => {
+        await this.ready();
+        const list = this._q;
         const now = Date.now();
         // One person at a time. A chat with a turn still leased gets nothing more, so a second
         // message can never be answered before the first; different people are different chats
@@ -2529,9 +2600,10 @@ export class Queue {
             kept.push(hit);
           } else kept.push(it);
         }
-        await txn.put("q", kept.slice(-50));
+        this._q = kept.slice(-50);
+        if (out.length) this.persistQ();
         return out;
-      });
+      };
       const started = Date.now();
       let claimed = await claimOnce();
       if (!claimed.length && wait) {
@@ -2540,7 +2612,7 @@ export class Queue {
         // lands in that gap, wakes nobody, and the person waits out the whole ceiling. Measured
         // 2 Jan 2027 at 3.2 s and 3.6 s between the post and the claim for exactly that reason.
         // The wake still returns the instant it fires; the 200 ms check is what bounds the worst
-        // case, and it costs four storage reads a second against a Durable Object's own state.
+        // case, and it now reads the object's own memory, so it costs no storage rows at all.
         const until = started + wait;
         while (!claimed.length && Date.now() < until) {
           await new Promise((resolve) => {
@@ -2562,19 +2634,19 @@ export class Queue {
       const id = String(b.id || "");
       const chat = String(b.chat || "");
       if (!id && !chat) return json({ ok: false, error: "id or chat required" }, 400);
-      const done = await this.state.storage.transaction(async (txn) => {
-        const list = (await txn.get("q")) || [];
-        let hit = null;
+      await this.ready();
+      const list = this._q;
+      let done = null;
+      {
         const kept = [];
         for (const it of list) {
           // The oldest match wins: a person's turns leave in the order they arrived.
-          const match = !hit && (id ? String(it.id || "") === id : String(it.chat || "") === chat);
-          if (match) { hit = it; continue; }
+          const match = !done && (id ? String(it.id || "") === id : String(it.chat || "") === chat);
+          if (match) { done = it; continue; }
           kept.push(it);
         }
-        if (hit) await txn.put("q", kept);
-        return hit;
-      });
+        if (done) { this._q = kept; this.persistQ(); }
+      }
       return json({ ok: true, removed: done ? String(done.id || "") : "" });
     }
     return json({ ok: false }, 404);
