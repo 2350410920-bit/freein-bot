@@ -25,29 +25,11 @@
 <body>
 <div class="box">
   <h1>Open the console</h1>
-  <p>Sign in with Google, or open the console with an invite code. Either one is remembered on this device.</p>
+  <p>Sign in with Google. It is remembered on this device.</p>
   <div id="gsi"></div>
-  <p class="or">or use an invite code</p>
-  <form id="f">
-    <input id="c" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="invite code" aria-label="Invite code" autofocus>
-    <button type="submit">Open</button>
-  </form>
   <p id="msg"></p>
 </div>
-<script>
-document.getElementById("f").onsubmit = function (e) {
-  e.preventDefault();
-  var v = document.getElementById("c").value.trim();
-  if (!v) return;
-  fetch("/api/app/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: v }) })
-    .then(function (r) { return r.json(); })
-    .then(function (j) {
-      if (j && j.ok) location.replace("/app");
-      else document.getElementById("msg").textContent = (j && j.error) || "That code did not work.";
-    })
-    .catch(function () { document.getElementById("msg").textContent = "Could not reach the worker."; });
-};
-</script>
+
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function () {
