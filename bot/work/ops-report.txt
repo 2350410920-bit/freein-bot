@@ -9,3 +9,8 @@ routes: /v1/chat/completions refusals_15m=4 upstream_capacity (capacity, not an 
 /v1/health: status=degraded, ok=false, degraded_by=[{path:/v1/chat/completions, code:upstream_capacity, refusals_15m:9}], storage=ok, success_rate_1h=100% (151/151), 16 capacity refusals answered on retry, state_age_seconds=null
 /health: status=ok, model=auto, deepseek-v4.1-flash flagged degraded (upstream splices its own text into short answers)
 note: capacity refusals rising (4 -> 9 in 15m); not an outage, callers answered on retry
+
+--- checked 2027-01-02T10:51Z (scheduled) ---
+/v1/health: status=degraded, ok=false, degraded_by=[{path:/v1/chat/completions, code:upstream_capacity, refusals_15m:9}], storage=ok, success_rate_1h=100% (151/151), 16 capacity refusals answered on retry
+/health: status=ok, model=auto, deepseek-v4.1-flash flagged degraded (upstream splices its own text into short answers)
+note: same degraded result as 10:46Z; capacity refusals flat at 9 in 15m, not an outage
