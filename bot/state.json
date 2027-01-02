@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeah1chxwg",
+      "at": "2027-01-02T10:38:49.243Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say the word alpha5",
+      "status": "ok",
+      "steps": [],
+      "answer": "alpha5",
+      "model": "auto",
+      "person": "web:IiAqPqUCalS0",
+      "ms": 2186
+    },
+    {
       "id": "r-myeage84lhi",
       "at": "2027-01-02T10:38:19.521Z",
       "bot": "main",
@@ -738,43 +752,10 @@
       "model": "unlimited",
       "person": "web:hMmCrRN7Lntt",
       "ms": 1534
-    },
-    {
-      "id": "r-mye7kshw5fr",
-      "at": "2027-01-02T09:18:00.522Z",
-      "bot": "visiontest4",
-      "trigger": "visiontest4",
-      "routine": "visiontest4",
-      "message": "Open https://news.ycombinator.com/ with web_browse, using a steps plan that ends with a screenshot. Then reply with the headline of the top story and the number of comments it has.",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "web_browse",
-          "arg": "",
-          "result": "Title: Hacker News\nURL: https://news.ycombinator.com/\n\nHacker Newsnew | past | comments | ask | show | jobs | submit\tlogin\n\n1.\n\tStewart Brand has died (nytimes.com)\n\t483 points by loganfrederick 6 hours ago | 82 comments\n\n2.\n\tBlood language: More sweat and tears than proper benchmarking (gist.github.com)\n\t131 points by ai_critic 3 hours ago | 49 comments\n\n3.\n\tStarCraft Ghost Full Game Restored (Mostly) (hack.build)\n\t160 points by virgilvox 5 hours ago | 50 comments\n\n4.\n\tAsk HN: What tools are you using to avoid AI lock in?\n\t527 points by newswangerd 11 hours ago | 465 comments\n\n5.\n\t3D printing: How we print our own server parts (hetzner.com)\n\t104 points by _____k 5 hours ago | 40 comments\n\n6.\n\t2026 in LLMs: The year of tools in a loop (simonwillison.net)\n\t243 points by simonw 8 hours ago | 113 comments\n\n7.\n\tHow many hours does it take to make a friend? (sagepub.com)\n\t35 points by AFF87 2 hours ago | 12 comments\n\n8.\n\tMaple Mono 8: open-source rounded monospace font with variable weight (subf.dev)\n\t16 points by gpessia 1 hour ago | 2 comments\n\n9.\n\tTRELLIS.3 (microsoft.github.io)\n\t795 points by lasajar 16 hours ago | 251 comments\n\n10.\n\tShow HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer (ooopsie.dev)\n\t237 points by mattgodbolt 12 hours ago | 103 comments\n\n11.\n\tVim flaw allows Linux, macOS command execution when opening files (github.com/vim)\n\t250 points by wondersky 11 hours ago | 71 comments\n\n12.\n\tWhat if the bottleneck is software demand, not supply? (codemanship.wordpress.com)\n\t593 points by lokicik 17 hours ago | 511 comments\n\n13.\n\tTurn your Mermaid architecture into claymotion (suvirbhargav.github.io)\n\t116 points by suvirb 8 hours ago | 10 comments\n\n14.\n\tThe 1931 Joy of Cooking’s ePub is ready for your phone or e-reader (blog.archive.org)\n\t222 points by ChrisArchitect 13 hours ago | 73 comments\n\n15.\n\tDetecting speech without AI in just 18 KiB of C (arxiv.org)\n\t227 points by freelaptops 12 hours ago | 34 comments\n\n16.\n\tFatal Runaway Reaction and Explosion at Givaudan Sense Colour [pdf] (csb.gov)\n\t42 points by Jimmc414 4 hours ago | 21 comments\n\n17.\n\tAsk HN: What hidden gems did you ship in 2026?\n\t178 points by philbo 12 hours ago | 374 comments\n\n18.\n\tRiver-1-Base: 2.66T-parameter open-weight model (river.ai)\n\t1113 points by jasondavies 1 day ago | 267 comments\n\n19.\n\tThe frustrations of Show HN in the AI age (timjansen.id)\n\t379 points by tjansen 17 hours ago | 226 comments\n\n20.\n\t174 new Polymarket accounts bet 18.6x normal before the Iran strike (petervijeh.com)\n\t283 points by p-s-v 7 hours ago | 158 comments\n\n21.\n\tAsk HN: Print magazines worth supporting?\n\t131 points by hentrep 14 hours ago | 177 comments\n\n22.\n\tGrok TOU Claims Irrevocable Right to Use, Reproduce, and Redistribute Your Work (spacexsi.com)\n\t95 points by cwal37 11 hours ago | 14 comments\n\n23.\n\tIs there anything left in the dream of cold fusion? (quantamagazine.org)\n\t94 points by bcaulfield 10 hours ago | 147 comments\n\n24.\n\tTell HN: Travis CI shutting down by July 2027\n\t391 points by smsm42 14 hours ago | 100 comments\n\n25.\n\tNewer Claude seems more willing to implement user tracking (lesswrong.com)\n\t302 points by ModelForge 16 hours ago | 111 comments\n\n26.\n\tGarry Fabian Miller Captures Nature Without a Camera (nytimes.com)\n\t4 points by bookofjoe 1 hour ago | 1 comment\n\n27.\n\tOutperforming Rust's HashMap with 300 Lines of C (fredric-cover.me)\n\t72 points by fredric-cover 9 hours ago | 32 comments\n\n28.\n\tThe Kernel is Optional: Running wi-fi drivers in userspace [video] (ccc.de)\n\t87 points by titusblair 11 hours ago | 11 comments\n\n29.\n\tOpenAudible has been discontinued (openaudible.org)\n\t79 points by lousando 8 hours ago | 35 comments\n\n30.\n\tWeirdstuff Warehouse Reopens (weirdstuff.com)\n\t76 points by bananaboy 10 hours ago | 24 comments\n\n\tMore\n\nConsider applying for YC's Spring 2027 batch! Applications are open till February 22.\n\nGuidelines | FAQ | Lists | API | Security | Legal | Apply to YC | Contact\n\nSearch:\n\nA screenshot of the page after step 3 is attached as an image (/teamspace/studios/this_studio/freein-bot/shots/shot-1798881473701.png).",
-          "ok": true
-        },
-        {
-          "tool": "web_browse",
-          "arg": "",
-          "result": "Title: Hacker News\nURL: https://news.ycombinator.com/\n\nHacker Newsnew | past | comments | ask | show | jobs | submit\tlogin\n\n1.\n\tStewart Brand has died (nytimes.com)\n\t483 points by loganfrederick 6 hours ago | 82 comments\n\n2.\n\tBlood language: More sweat and tears than proper benchmarking (gist.github.com)\n\t131 points by ai_critic 3 hours ago | 49 comments\n\n3.\n\tStarCraft Ghost Full Game Restored (Mostly) (hack.build)\n\t160 points by virgilvox 5 hours ago | 50 comments\n\n4.\n\tAsk HN: What tools are you using to avoid AI lock in?\n\t527 points by newswangerd 11 hours ago | 465 comments\n\n5.\n\t3D printing: How we print our own server parts (hetzner.com)\n\t104 points by _____k 5 hours ago | 40 comments\n\n6.\n\t2026 in LLMs: The year of tools in a loop (simonwillison.net)\n\t243 points by simonw 8 hours ago | 113 comments\n\n7.\n\tHow many hours does it take to make a friend? (sagepub.com)\n\t35 points by AFF87 2 hours ago | 12 comments\n\n8.\n\tMaple Mono 8: open-source rounded monospace font with variable weight (subf.dev)\n\t16 points by gpessia 1 hour ago | 2 comments\n\n9.\n\tTRELLIS.3 (microsoft.github.io)\n\t795 points by lasajar 16 hours ago | 251 comments\n\n10.\n\tShow HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer (ooopsie.dev)\n\t237 points by mattgodbolt 12 hours ago | 103 comments\n\n11.\n\tVim flaw allows Linux, macOS command execution when opening files (github.com/vim)\n\t250 points by wondersky 11 hours ago | 71 comments\n\n12.\n\tWhat if the bottleneck is software demand, not supply? (codemanship.wordpress.com)\n\t593 points by lokicik 17 hours ago | 511 comments\n\n13.\n\tTurn your Mermaid architecture into claymotion (suvirbhargav.github.io)\n\t116 points by suvirb 8 hours ago | 10 comments\n\n14.\n\tThe 1931 Joy of Cooking’s ePub is ready for your phone or e-reader (blog.archive.org)\n\t222 points by ChrisArchitect 13 hours ago | 73 comments\n\n15.\n\tDetecting speech without AI in just 18 KiB of C (arxiv.org)\n\t227 points by freelaptops 12 hours ago | 34 comments\n\n16.\n\tFatal Runaway Reaction and Explosion at Givaudan Sense Colour [pdf] (csb.gov)\n\t42 points by Jimmc414 4 hours ago | 21 comments\n\n17.\n\tAsk HN: What hidden gems did you ship in 2026?\n\t178 points by philbo 12 hours ago | 374 comments\n\n18.\n\tRiver-1-Base: 2.66T-parameter open-weight model (river.ai)\n\t1113 points by jasondavies 1 day ago | 267 comments\n\n19.\n\tThe frustrations of Show HN in the AI age (timjansen.id)\n\t379 points by tjansen 17 hours ago | 226 comments\n\n20.\n\t174 new Polymarket accounts bet 18.6x normal before the Iran strike (petervijeh.com)\n\t283 points by p-s-v 7 hours ago | 158 comments\n\n21.\n\tAsk HN: Print magazines worth supporting?\n\t131 points by hentrep 14 hours ago | 177 comments\n\n22.\n\tGrok TOU Claims Irrevocable Right to Use, Reproduce, and Redistribute Your Work (spacexsi.com)\n\t95 points by cwal37 11 hours ago | 14 comments\n\n23.\n\tIs there anything left in the dream of cold fusion? (quantamagazine.org)\n\t94 points by bcaulfield 10 hours ago | 147 comments\n\n24.\n\tTell HN: Travis CI shutting down by July 2027\n\t391 points by smsm42 14 hours ago | 100 comments\n\n25.\n\tNewer Claude seems more willing to implement user tracking (lesswrong.com)\n\t302 points by ModelForge 16 hours ago | 111 comments\n\n26.\n\tGarry Fabian Miller Captures Nature Without a Camera (nytimes.com)\n\t4 points by bookofjoe 1 hour ago | 1 comment\n\n27.\n\tOutperforming Rust's HashMap with 300 Lines of C (fredric-cover.me)\n\t72 points by fredric-cover 9 hours ago | 32 comments\n\n28.\n\tThe Kernel is Optional: Running wi-fi drivers in userspace [video] (ccc.de)\n\t87 points by titusblair 11 hours ago | 11 comments\n\n29.\n\tOpenAudible has been discontinued (openaudible.org)\n\t79 points by lousando 8 hours ago | 35 comments\n\n30.\n\tWeirdstuff Warehouse Reopens (weirdstuff.com)\n\t76 points by bananaboy 10 hours ago | 24 comments\n\n\tMore\n\nConsider applying for YC's Spring 2027 batch! Applications are open till February 22.\n\nGuidelines | FAQ | Lists | API | Security | Legal | Apply to YC | Contact\n\nSearch:",
-          "ok": true
-        },
-        {
-          "tool": "web_browse",
-          "arg": "",
-          "result": "Title: Hacker News\nURL: https://news.ycombinator.com/\n\nHacker Newsnew | past | comments | ask | show | jobs | submit\tlogin\n\n1.\n\tStewart Brand has died (nytimes.com)\n\t483 points by loganfrederick 6 hours ago | 82 comments\n\n2.\n\tBlood language: More sweat and tears than proper benchmarking (gist.github.com)\n\t131 points by ai_critic 3 hours ago | 49 comments\n\n3.\n\tStarCraft Ghost Full Game Restored (Mostly) (hack.build)\n\t160 points by virgilvox 5 hours ago | 50 comments\n\n4.\n\tAsk HN: What tools are you using to avoid AI lock in?\n\t527 points by newswangerd 11 hours ago | 465 comments\n\n5.\n\t3D printing: How we print our own server parts (hetzner.com)\n\t104 points by _____k 5 hours ago | 40 comments\n\n6.\n\t2026 in LLMs: The year of tools in a loop (simonwillison.net)\n\t243 points by simonw 8 hours ago | 113 comments\n\n7.\n\tHow many hours does it take to make a friend? (sagepub.com)\n\t35 points by AFF87 2 hours ago | 12 comments\n\n8.\n\tMaple Mono 8: open-source rounded monospace font with variable weight (subf.dev)\n\t16 points by gpessia 1 hour ago | 2 comments\n\n9.\n\tTRELLIS.3 (microsoft.github.io)\n\t795 points by lasajar 16 hours ago | 251 comments\n\n10.\n\tShow HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer (ooopsie.dev)\n\t237 points by mattgodbolt 12 hours ago | 103 comments\n\n11.\n\tVim flaw allows Linux, macOS command execution when opening files (github.com/vim)\n\t250 points by wondersky 11 hours ago | 71 comments\n\n12.\n\tWhat if the bottleneck is software demand, not supply? (codemanship.wordpress.com)\n\t593 points by lokicik 17 hours ago | 511 comments\n\n13.\n\tTurn your Mermaid architecture into claymotion (suvirbhargav.github.io)\n\t116 points by suvirb 8 hours ago | 10 comments\n\n14.\n\tThe 1931 Joy of Cooking’s ePub is ready for your phone or e-reader (blog.archive.org)\n\t222 points by ChrisArchitect 13 hours ago | 73 comments\n\n15.\n\tDetecting speech without AI in just 18 KiB of C (arxiv.org)\n\t227 points by freelaptops 12 hours ago | 34 comments\n\n16.\n\tFatal Runaway Reaction and Explosion at Givaudan Sense Colour [pdf] (csb.gov)\n\t42 points by Jimmc414 4 hours ago | 21 comments\n\n17.\n\tAsk HN: What hidden gems did you ship in 2026?\n\t178 points by philbo 12 hours ago | 374 comments\n\n18.\n\tRiver-1-Base: 2.66T-parameter open-weight model (river.ai)\n\t1113 points by jasondavies 1 day ago | 267 comments\n\n19.\n\tThe frustrations of Show HN in the AI age (timjansen.id)\n\t379 points by tjansen 17 hours ago | 226 comments\n\n20.\n\t174 new Polymarket accounts bet 18.6x normal before the Iran strike (petervijeh.com)\n\t283 points by p-s-v 7 hours ago | 158 comments\n\n21.\n\tAsk HN: Print magazines worth supporting?\n\t131 points by hentrep 14 hours ago | 177 comments\n\n22.\n\tGrok TOU Claims Irrevocable Right to Use, Reproduce, and Redistribute Your Work (spacexsi.com)\n\t95 points by cwal37 11 hours ago | 14 comments\n\n23.\n\tIs there anything left in the dream of cold fusion? (quantamagazine.org)\n\t94 points by bcaulfield 10 hours ago | 147 comments\n\n24.\n\tTell HN: Travis CI shutting down by July 2027\n\t391 points by smsm42 14 hours ago | 100 comments\n\n25.\n\tNewer Claude seems more willing to implement user tracking (lesswrong.com)\n\t302 points by ModelForge 16 hours ago | 111 comments\n\n26.\n\tGarry Fabian Miller Captures Nature Without a Camera (nytimes.com)\n\t4 points by bookofjoe 1 hour ago | 1 comment\n\n27.\n\tOutperforming Rust's HashMap with 300 Lines of C (fredric-cover.me)\n\t72 points by fredric-cover 9 hours ago | 32 comments\n\n28.\n\tThe Kernel is Optional: Running wi-fi drivers in userspace [video] (ccc.de)\n\t87 points by titusblair 11 hours ago | 11 comments\n\n29.\n\tOpenAudible has been discontinued (openaudible.org)\n\t79 points by lousando 8 hours ago | 35 comments\n\n30.\n\tWeirdstuff Warehouse Reopens (weirdstuff.com)\n\t76 points by bananaboy 10 hours ago | 24 comments\n\n\tMore\n\nConsider applying for YC's Spring 2027 batch! Applications are open till February 22.\n\nGuidelines | FAQ | Lists | API | Security | Legal | Apply to YC | Contact\n\nSearch:\n\nA screenshot of the page after step 1 is attached as an image (/teamspace/studios/this_studio/freein-bot/shots/shot-1798881479019.png).",
-          "ok": true
-        }
-      ],
-      "answer": "Top story: \"Stewart Brand has died\" (nytimes.com) — 82 comments.\n\nScreenshot taken; it came back as an attachment from the browser.",
-      "model": "deepseek-v4.1-flash",
-      "person": "owner",
-      "ms": 17158
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:38:19.521Z",
+  "updated_at": "2027-01-02T10:38:49.243Z",
   "routines": {
     "9": {
       "name": "9",
@@ -815,10 +796,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:38:19.521Z",
+      "last_run": "2027-01-02T10:38:49.243Z",
       "last_status": "ok",
-      "last_run_id": "r-myeage84lhi",
-      "count": 291
+      "last_run_id": "r-myeah1chxwg",
+      "count": 292
     },
     "webtest": {
       "name": "webtest",
