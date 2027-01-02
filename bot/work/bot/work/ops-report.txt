@@ -1,2 +1,2 @@
-freein /v1/health: status=degraded (ok:false), degraded_by: /v1/chat/completions code=upstream_capacity (8 refusals/15m); storage ok, state age 343s
-freein /health: status=ok, model=auto; model deepseek-v4.1-flash degraded (upstream splices text into short answers)
+v1/health (สถานะจริง): status=operational ok=true degraded_by=[] success_rate=92.7% (9 capacity refusals)
+health (โมเดลที่ตอบ): status=ok model=auto degraded_models=[deepseek-v4.1-flash: upstream splicing text]
