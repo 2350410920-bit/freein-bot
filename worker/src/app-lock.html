@@ -204,7 +204,7 @@
         fetch("/api/app/claim", { method: "POST", headers: { "content-type": "application/json" },
           body: JSON.stringify({ id_token: res.credential }) })
           .then(function (r) { return r.json(); })
-          .then(function (j) { if (j && j.ok) { location.href = "/app"; return; } say((j && j.error) || "That did not sign in.", true); })
+          .then(function (j) { if (j && j.ok) { location.href = "/app" + (window.location.search || ""); return; } say((j && j.error) || "That did not sign in.", true); })
           .catch(function () { say("Could not reach the server.", true); });
       }
     });

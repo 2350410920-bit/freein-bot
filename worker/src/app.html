@@ -1320,5 +1320,36 @@
   });
 })();
 </script>
+<script>
+// ---- desktop sign-in handoff -----------------------------------------------------------------
+// A native app opens this page in the system browser with ?desktop=1&port=N&state=S, signs in, and
+// waits on a loopback port. When the sign-in has landed, this page hands the credential over the
+// fragment - never the query, so it reaches no server and no log - and only for the flow this tab
+// itself started: the state it saw at load has to be the state it hands back.
+(function () {
+  var KEY = "freein-desktop-flow";
+  function read() {
+    var q = new URLSearchParams(location.search);
+    if (q.get("desktop") !== "1") return null;
+    var port = parseInt(q.get("port") || "", 10);
+    var state = String(q.get("state") || "");
+    if (!(port >= 1024 && port <= 65535)) return null;
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(state)) return null;
+    return { port: port, state: state, at: Date.now(), dry: q.get("dry") === "1" };
+  }
+  var seen = read();
+  if (seen) { try { sessionStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} }
+  var flow = seen;
+  if (!flow) { try { flow = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { flow = null; } }
+  if (!flow || !flow.state || Date.now() - Number(flow.at || 0) > 10 * 60 * 1000) return;
+  fetch("/api/app/me", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.inside || !j.token) return;
+    var url = "http://127.0.0.1:" + flow.port + "/#token=" + encodeURIComponent(j.token) + "&state=" + encodeURIComponent(flow.state);
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    if (flow.dry) { document.title = "HANDOFF " + url.replace(/token=[^&]+/, "token=<redacted>"); window.__handoff = url; return; }
+    location.replace(url);
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
