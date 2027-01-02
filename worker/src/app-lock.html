@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>freein bot · invite code</title>
+<title>freein bot · open the console</title>
 <style>
   :root{--bg:#0b0b0c;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--dim:#9a9aa2}
   *{box-sizing:border-box}
@@ -17,12 +17,14 @@
   input{flex:1;min-width:0;padding:0 12px}
   button{padding:0 18px;background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer;font-weight:600}
   #msg{margin:12px 0 0;font-size:13px;color:#f2705f;min-height:18px}
+  a{color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>Invite code</h1>
-  <p>The console opens with a code. Type it once; this device remembers it.</p>
+  <h1>Open the console</h1>
+  <p>An invite code opens this console: type it once and this device remembers it.</p>
+  <p>No code yet? <a href="/bot">The trial needs none</a> - three messages, no account, nothing to install. Sign-in with Google is being wired up and is not on this page yet.</p>
   <form id="f">
     <input id="c" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="invite code" aria-label="Invite code" autofocus>
     <button type="submit">Open</button>
