@@ -1,0 +1,5 @@
+[2027-01-02 07:06 UTC] /v1/health: status=operational ok=true degraded_by=[] storage=ok state_age=891s
+  success_rate_1h: 7/7 requests ok (ต่ำกว่า 20 จึงไม่คิด %), capacity_hold held=false
+  model auto: state=slow (probe, last_latency 29660ms), uptime_24h 100, uptime_7d 99.1
+  impression_buffer: buffered 26, tries 221, flushed 3, last_failure storage_error (ไม่เสีย count)
+  /health: status=ok, model=auto, degraded model: deepseek-v4.1-flash (upstream splices text)
