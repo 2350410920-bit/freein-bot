@@ -465,6 +465,12 @@ function googleConfig(env) {
 // the check the secret could ever serve. The browser redirect flow (/auth/google) does need the
 // secret to exchange a code, so it stays off until one is set - but the app, which hands us an ID
 // token it got from Google itself, works with the id alone.
+//
+// One thing to know before wondering why a workers.dev origin is authorized on that web client:
+// https://freein-bot-api.zhypixa1.workers.dev is listed as an authorized JavaScript origin on
+// purpose. It is what let Google issue a real ID token to a page on this origin, which is how the
+// first-sign-in path was proved end to end (2 January 2027) rather than assumed. Remove it only
+// if a future test has another way to mint a real token.
 function googleId(env) {
   return String(env.GOOGLE_CLIENT_ID || "").trim();
 }
