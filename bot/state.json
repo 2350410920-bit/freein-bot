@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye894s2e2n",
+      "at": "2027-01-02T09:36:40.456Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say hi in three words",
+      "status": "error",
+      "steps": [],
+      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "model": "unlimited",
+      "person": "code:M3U7XV",
+      "ms": 1430
+    },
+    {
       "id": "r-mye88mx16zq",
       "at": "2027-01-02T09:36:17.404Z",
       "bot": "main",
@@ -846,24 +860,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 3891
-    },
-    {
-      "id": "r-mydweckrhxv",
-      "at": "2027-01-02T04:04:52.630Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "recommend a good pair of wireless earbuds under $100 to buy",
-      "status": "ok",
-      "steps": [],
-      "answer": "For under $100, my pick is the Samsung Galaxy Buds FE (around $99): good sound, solid noise cancelling, comfortable fit, and they pair well with Android/Google services.\n\nAlternatives worth a look:\n\n- Sony WF-C700N (often $80–90): better sound quality and stronger ANC for commuting.\n- Jabra Elite 4 (often $80–100): good for calls and a secure fit.\n- Soundcore Liberty 4 NC (often $90–100): more features for the price, but the app is clunkier.\n\nPrices swing a lot with sales, so check the current price before buying. If you tell me your phone brand and whether you care more about sound, calls, or workouts, I can narrow it to one.",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 5611
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T09:36:17.404Z",
+  "updated_at": "2027-01-02T09:36:40.456Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -895,10 +895,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T09:36:17.404Z",
+      "last_run": "2027-01-02T09:36:40.456Z",
       "last_status": "error",
-      "last_run_id": "r-mye88mx16zq",
-      "count": 260
+      "last_run_id": "r-mye894s2e2n",
+      "count": 261
     },
     "webtest": {
       "name": "webtest",
