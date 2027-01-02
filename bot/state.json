@@ -2,18 +2,46 @@
   "bot": "freein-bot",
   "runs": [
     {
-      "id": "r-myeat621xxd",
-      "at": "2027-01-02T10:48:14.594Z",
+      "id": "r-myeau4k0e6l",
+      "at": "2027-01-02T10:48:59.303Z",
       "bot": "main",
       "trigger": "telegram",
       "routine": "telegram",
-      "message": "probe 2: reply with exactly the number 2",
+      "message": "probe 4: reply with exactly the number 4",
       "status": "ok",
       "steps": [],
-      "answer": "2",
+      "answer": "4",
       "model": "auto",
       "person": "anon",
-      "ms": 1561
+      "ms": 1559
+    },
+    {
+      "id": "r-myeat6ukcms",
+      "at": "2027-01-02T10:48:15.599Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "probe 3: reply with exactly the number 3",
+      "status": "ok",
+      "steps": [],
+      "answer": "3",
+      "model": "auto",
+      "person": "anon",
+      "ms": 1539
+    },
+    {
+      "id": "r-myeat5cbihz",
+      "at": "2027-01-02T10:48:13.673Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "probe 1: reply with exactly the number 1",
+      "status": "ok",
+      "steps": [],
+      "answer": "1",
+      "model": "auto",
+      "person": "anon",
+      "ms": 1566
     },
     {
       "id": "r-myeas8y9f1f",
@@ -643,38 +671,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 3077
-    },
-    {
-      "id": "r-mye9ngg5f6n",
-      "at": "2027-01-02T10:15:50.445Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "turn H",
-      "status": "ok",
-      "steps": [],
-      "answer": "Could you clarify what you'd like me to do? \"turn H\" isn't clear to me — is it a setting, a direction, a specific app/feature, or something else?",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 3496
-    },
-    {
-      "id": "r-mye9nc5wmmw",
-      "at": "2027-01-02T10:15:44.879Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "queue probe E",
-      "status": "ok",
-      "steps": [],
-      "answer": "I don't have enough to go on — \"queue probe E\" isn't something I can act on. What would you like me to check or do?",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 3483
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:48:14.594Z",
+  "updated_at": "2027-01-02T10:48:59.303Z",
   "routines": {
     "9": {
       "name": "9",
@@ -715,10 +715,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:48:14.594Z",
+      "last_run": "2027-01-02T10:48:59.303Z",
       "last_status": "ok",
-      "last_run_id": "r-myeat621xxd",
-      "count": 305
+      "last_run_id": "r-myeau4k0e6l",
+      "count": 307
     },
     "webtest": {
       "name": "webtest",
