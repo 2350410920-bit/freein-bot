@@ -2,6 +2,33 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye5lpbjvwy",
+      "at": "2027-01-02T08:22:39.480Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "Are Chiang Mai night markets cash only?",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "web_search",
+          "arg": "",
+          "result": "Results for \"Chiang Mai night markets cash only payment methods\" (tavily):\n\n1. Chiang Mai Night Markets: Which Market on Which Night (2026 Guide)\n   https://maehia.com/en/guides/chiang-mai-night-markets\n   # Chiang Mai Night Markets: Which Market on Which Night ## Market Calendar at a Glance Weekend mornings Jing Jai Market (farmers' market), Baan Kang Wat Sunday morning market Every day Warorot Market (Kad Luang) for snacks and souvenirs, Ma\n2. Do You Need Cash in Chiang Mai? Songthaews, Tuk-Tuks & Tipping\n   https://travelcurrencyguide.com/guides/city/chiang-mai.html\n   # Paying by Card in Chiang Mai #### Night Bazaar Area The famous Night Bazaar along Chang Klan Road is a cash destination. The stalls selling clothing, handicrafts, souvenirs, and street food are cash-only. Some of the permanent shops in th\n3. Night Markets in Chiang Mai | What To Do In Chiang Mai\n   https://whattodoinchiangmai.com/night-markets-chiang-mai\n   # Night Markets in Chiang Mai ## Food, payment, and getting around - Cash and QR payment: Cash is still the simplest choice for visitors, especially at small stalls. Thai customers often pay with local bank-app QR codes, but international v\n4. 5 Must-Visit Night Markets in Chiang Mai – Best Places to Stroll, Shop & Eat - Chiang Mai\n   https://beyourguides.com/chiang-mai/5-must-visit-night-markets-in-chiang-mai-best-places-to-stroll-shop-eat\n   # 5 Must-Visit Night Markets in Chiang Mai – Best Places to Stroll, Shop & Eat ## Traveler Tips * Arrive Early: Beat the biggest crowds and get first pick of unique items. * Bring Cash: Some vendors don’t take cards. * Bargain Politely: A s\n5. ATMs in Chiang Mai: Old City, Nimman & Bank Locations\n   https://travelcurrencyguide.com/guides/atm/chiang-mai\n   🇹🇭 Chiang Mai is the most cash-reliant of Thailand's big three tourist cities, so pull one large withdrawal on day one. Songthaews, tuk-tuks, the Sunday Walking Street on Ratchadamnoen, the Saturday market on Wualai, the Chang Khlan night\n6. Chiang Mai Money: Cash or Card? A Calm, Practical Guide\n   https://phiphiparadise.travel/en/guides/chiang-mai-money-cash-atm-guide\n   The short version: Chiang Mai still runs on cash at street level. Cards are fine in hotels, malls and many sit-down restaurants. But the market stalls, the red songthaews and the temple donation boxes want notes. Here is how we tell our gue",
+          "ok": true
+        },
+        {
+          "tool": "web_fetch",
+          "arg": "",
+          "result": "Source: https://travelcurrencyguide.com/guides/city/chiang-mai.html\n\n[![Travel Currency Guide](https://travelcurrencyguide.com/images/logos/travel-currency-guide-logo.png)](https://travelcurrencyguide.com/index.html)\n\n- [Home](https://travelcurrencyguide.com/index.html)\n- [Get Currency](https://travelcurrencyguide.com/getting-currency.html)\n- [Lock Rates](https://travelcurrencyguide.com/currency-lock.html)\n- [Cards](https://travelcurrencyguide.com/card-options.html)\n- [Destinations ▾](#)\n- [Travel Blog](https://travelcurrencyguide.com/travel-stories.html)\n- [Travel Services](https://travelcurrencyguide.com/other-services.html)\n\n![Flag of Thailand](https://flagcdn.com/w160/th.png)\n\n# Chiang Mai Money Guide\n\nTemple donations, night market haggling, Old City cafes, and mountain day trip budgets\n\nBy [Christine Meyer](https://travelcurrencyguide.com/about-authors.html#christine) · Last updated: July 2026\n\n[Home](https://travelcurrencyguide.com/index.html) › [Destinations](https://travelcurrencyguide.com/guides/country/) › [Thailand](https://travelcurrencyguide.com/guides/country/thailand.html) › Chiang Mai\n\n**💰 This page covers the street-level details** of spending money in Chiang Mai: card acceptance by neighborhood, where to find ATMs, how to pay for songthaews, and what to carry for temple visits and day trips. For Thailand-wide ATM fees, DCC warnings, tipping norms, and exchange rate advice:\n\n[![](https://flagcdn.com/w80/th.png) Read the Thailand Money Guide →](https://travelcurrencyguide.com/guides/country/thailand.html)\n\n## Do You Need Cash in Chiang Mai?\n\nYes. Chiang Mai is significantly more cash-dependent than [Bangkok](https://travelcurrencyguide.com/guides/city/bangkok.html). The Old City, night markets, street food, temples, and songthaew rides all run on cash. The trendy Nimmanhaemin area and shopping malls are the main exceptions. Carry ฿500–1,000 in small bills whenever you leave your hotel.\n\n#### Where You Will Need Cash\n\n**Night markets** (Sunday Walking Street, Saturday Night Market, Night Bazaar stalls) where vendors are almost entirely cash-only. **Street food** on every soi, from khao soi stalls to mango sticky rice carts. **Songthaews** (red shared trucks), the primary way to get around, always cash. **Temple entry fees** (฿20–40 at most temples) and donation boxes. **Massage shops** (฿200–400 per hour, most cash-only). **Cooking classes** at smaller local schools. **Local restaurants** inside the Old City moat walls.\n\n#### Where Cards Work Fine\n\n**Hotels and guesthouses** (most accept cards, some budget guesthouses are cash-only). **Nimmanhaemin cafes, restaurants, and boutiques. MAYA Lifestyle Mall** and **Central Festival** shopping centers. **7-Eleven and Family Mart** (contactless accepted). **Larger tour operators** for elephant sanctuaries, zip-lining, and Doi Inthanon trips. **Co-working spaces** popular with digital nomads. Chiang Mai's cafe culture has embraced card payments, but step outside that bubble and cash is essential.\n\n## Paying by Card in Chiang Mai\n\nCard acceptance in Chiang Mai varies dramatically by neighborhood. The modern, international-facing parts of the city (Nimman, malls) feel almost [cashless](https://travelcurrencyguide.com/blog/countries-that-still-need-cash.html). The traditional Old City, markets, and local neighborhoods are firmly cash-based. Visa and Mastercard work where cards are accepted. [Amex is rare](https://travelcurrencyguide.com/blog/american-express-abroad.html) outside of hotels. Coming from [Bangkok](https://travelcurrencyguide.com/guides/city/bangkok.html), you will notice a step down in card infrastructure. Coming from [Phuket](https://travelcurrencyguide.com/guides/city/phuket.html), the situation is similar but with even less resort-style card coverage.\n\nHigh card acceptance\n\n#### Nimmanhaemin (Nimman)\n\nChiang Mai's trendiest neighborhood is the best area for card users. The specialty coffee shops (Ristr8to, Graph), brunch spots, boutique stores, and restaurants along Nimmanhaemin Road and its numbered sois accept cards and contactless. MAYA Lifestyle Mall at the top of the road has fully card-friendly shops, restaurants, and a cinema. Think Nimman and One Nimman lifestyle centers also accept cards.\n\nMixed acceptance\n\n#### Old City (Inside the Moat)\n\nThe square walled city has a split personality. Newer cafes, boutique hotels, and tourist-focused restaurants accept cards. But the many small Thai restaurants, noodle shops, fruit vendors, and local businesses inside the moat walls prefer cash. Temples (Wat Chedi Luang, Wat Phra Singh, Wat Chiang Man) charge ฿20–40 entry, always in cash. The **Sunday Walking Street Market** on Ratchadamnoen Road is entirely cash-based.\n\nLimited acceptance\n\n#### Night Bazaar Area\n\nThe famous **Night Bazaar** along Chang Klan Road is a cash destination. The stalls selling clothing, handicrafts, souvenirs, and street food are cash-only. Some of the permanent shops in the covered buildings accept cards, and the restaurants on the periphery (like Kalare Food Centre) take cards. The nearby **Anusarn Market** food stalls are cash-only. Bring ฿500–2,000 depending on your shopping appetite.\n\nMixed acceptance\n\n#### Tha Phae Gate Area\n\nThe area around the iconic eastern gate is a tourist hub with a mix. Restaurants and cafes along Tha Phae Road (outside the moat) mostly accept cards. The exchange booths and tour agencies on Loi Kroh Road take cards for bookings. But the smaller guesthouses, laundry shops, and local eateries on the side streets are cash-based. The **Saturday Night Market** on Wua Lai Road (south of the Old City) is cash-only at stalls.\n\nHigh card acceptance\n\n#### Riverside &amp; Charoen Rat\n\nThe Ping River area has upscale restaurants, boutique hotels, and wine bars that accept cards. The **Anantara Chiang Mai** and other luxury riverside hotels are fully card-friendly. Restaurants along Charoenrat Road (the \"art street\") take cards. The nearby **Warorot Market** (Kad Luang), Chiang Mai's main local market, is overwhelmingly cash-based for produce, flowers, and street food.\n\nLimited acceptance\n\n#### Local Markets &amp; Walking Streets\n\nThe **Sunday Walking Street** (Ratchadamnoen Road), **Saturday Night Market** (Wua Lai Road), and **Warorot Market** are where Chiang Mai's cash culture is most visible. Food vendors, artisans, hill tribe craft sellers, and souvenir stalls all expect cash. Some vendors accept QR code payments (Thai banking apps) but these do not work with foreign cards. Bring ฿500–2,000 for a market evening.\n\nHigh card acceptance\n\n#### Shopping Malls\n\n**Central Festival** (the biggest mall, on the superhighway), **MAYA Lifestyle Mall** (Nimman), and **Central Airport Plaza** (near the airport) are fully card-friendly. All shops, restaurants, cinemas, and supermarkets accept cards and contactless. The Rimping supermarket chain inside these malls is a reliable place to stock up on snacks and drinks with a card.\n\n## ATMs in Chiang Mai\n\nFor Thailand-wide ATM advice, DCC warnings, and the 220-baht foreign card fee, see the [Thailand guide](https://travelcurrencyguide.com/guides/country/thailand.html). This section covers where to find machines in Chiang Mai.\n\n**Look for these logos** on the street. All Thai ATMs charge the ฿220 foreign card fee, but these banks are the most reliable.\n\n![Bangkok Bank](https://travelcurrencyguide.com/images/logos/bangkok-bank.png)\n\nBangkok Bank\n\n![Kasikorn Bank](https://travelcurrencyguide.com/images/logos/kasikorn-bank.png)\n\nKasikorn (KBank)\n\n![SCB](https://travelcurrencyguide.com/images/logos/scb.png)\n\nSCB\n\n![Krungsri](https://travelcurrencyguide.com/images/logos/krungsri.png)\n\nKrungsri\n\n#### Old City &amp; Tha Phae\n\nATMs are plentiful around **Tha Phae Gate**, along Tha Phae Road, and near the Night Bazaar on Chang Klan Road. Inside the Old City walls, ATMs are clustered near the main gates and along Ratchadamnoen Road. 7-Elevens (everywhere in the Old City) usually have ATMs nearby. Withdraw ฿10,000–20,000 to minimize the impact of the ฿220 fee.\n\n#### Nimmanhaemin \n\n[text cut off here: 21433 characters total, showing the first 8000]",
+          "ok": true
+        }
+      ],
+      "answer": "Yes — Chiang Mai's night markets are essentially cash-only. The Sunday Walking Street, Saturday Night Market, Night Bazaar stalls, Anusarn Market food stalls, and Warorot Market all expect cash. A few permanent shops inside covered buildings may take cards, and some vendors accept Thai-bank QR payments (which don't work with foreign cards), but small stalls do not take cards. Bring ฿500–2,000 in small bills for an evening.",
+      "model": "auto",
+      "person": "web:BuB0nIsdcIaf",
+      "ms": 12809
+    },
+    {
       "id": "r-mye5jsqf8g8",
       "at": "2027-01-02T08:21:04.079Z",
       "bot": "main",
@@ -706,24 +733,10 @@
       "model": "auto",
       "person": "code:C2M7QG",
       "ms": 2195
-    },
-    {
-      "id": "r-mychm1eadon",
-      "at": "2027-01-01T04:23:06.700Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "say one word",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello",
-      "model": "auto",
-      "person": "code:C2M7QG",
-      "ms": 1338
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T08:21:04.079Z",
+  "updated_at": "2027-01-02T08:22:39.480Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -755,10 +768,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T08:21:04.079Z",
+      "last_run": "2027-01-02T08:22:39.480Z",
       "last_status": "ok",
-      "last_run_id": "r-mye5jsqf8g8",
-      "count": 251
+      "last_run_id": "r-mye5lpbjvwy",
+      "count": 252
     },
     "webtest": {
       "name": "webtest",
