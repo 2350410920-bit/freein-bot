@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeav07ujz2",
+      "at": "2027-01-02T10:49:43.782Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "probe 9: reply with exactly the number 9",
+      "status": "error",
+      "steps": [],
+      "answer": "ตอนนี้โมเดลไม่ว่างทั้งหมด อีกสักครู่ค่อยลองใหม่",
+      "model": "unlimited",
+      "person": "anon",
+      "ms": 5004
+    },
+    {
       "id": "r-myeau4k0e6l",
       "at": "2027-01-02T10:48:59.303Z",
       "bot": "main",
@@ -657,24 +671,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 5883
-    },
-    {
-      "id": "r-mye9nnbqv86",
-      "at": "2027-01-02T10:15:58.939Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "turn J",
-      "status": "ok",
-      "steps": [],
-      "answer": "What do you mean by \"turn J\"? Could you clarify what you'd like me to do?",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 3077
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:48:59.303Z",
+  "updated_at": "2027-01-02T10:49:43.782Z",
   "routines": {
     "9": {
       "name": "9",
@@ -715,10 +715,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:48:59.303Z",
-      "last_status": "ok",
-      "last_run_id": "r-myeau4k0e6l",
-      "count": 307
+      "last_run": "2027-01-02T10:49:43.782Z",
+      "last_status": "error",
+      "last_run_id": "r-myeav07ujz2",
+      "count": 308
     },
     "webtest": {
       "name": "webtest",
