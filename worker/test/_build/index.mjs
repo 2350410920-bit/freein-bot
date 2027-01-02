@@ -569,7 +569,8 @@ async function appSay(req, env, ctx) {
   // mean it never does. A merged call that the running object does not understand queues an update
   // nobody can answer, which is exactly what happened at 17:43 today.
   const alive = await studioAlive(env);
-  await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+  if (d1On(env)) await d1Push(env, payload);
+  else await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
   if (dedupeKey) {
     try {
       await env.BOTKV.put(dedupeKey, JSON.stringify({ hash: bodyHash, at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || "" }), { expirationTtl: 86400 });
@@ -1715,9 +1716,20 @@ function studioAuth(req, env) {
   return (req.headers.get("authorization") || "") === "Bearer " + (env.STUDIO_SECRET || "-");
 }
 
+// Only one beat a minute reaches D1, whichever runner sends it: the value is a liveness timestamp,
+// and a write per runner per twenty seconds would be thousands of rows a day for a number that
+// only needs to be fresh within a minute and a half.
+let _d1BeatAt = 0;
 async function studioBeat(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
   const now = Date.now();
+  if (d1On(env)) {
+    if (now - _d1BeatAt > 60000) {
+      _d1BeatAt = now;
+      try { await env.DB.prepare("INSERT INTO bot_beat (k, at) VALUES ('studio', ?) ON CONFLICT(k) DO UPDATE SET at = excluded.at").bind(now).run(); } catch {}
+    }
+    return json({ ok: true, store: "d1" });
+  }
   // The Durable Object is the one place a write is readable everywhere at once; KV lags up to a
   // minute across colos, and that minute is exactly how long a slept Studio looked alive.
   try { await queue(env).fetch("https://q/beat", { method: "POST", body: JSON.stringify({ at: now }) }); } catch {}
@@ -1731,7 +1743,12 @@ async function studioBeat(req, env) {
 // authoritative copy - this is only the second read for a page whose poll lands on an instance
 // that is not the one that wrote it. The KV read stays for an entry written before the move.
 const APP_LAST_ORIGIN = "https://freein-bot-api.zhypixa1.workers.dev/_app_last/";
-async function appLastPut(conv, item) {
+async function appLastPut(conv, item, env) {
+  // The cache is per-colo, so it is not enough on its own while the object is unavailable: the
+  // answer is written once to KV as well, which is a write per answer and not per poll.
+  if (env && d1On(env)) {
+    try { await env.BOTKV.put("app_last:" + conv, JSON.stringify(item), { expirationTtl: 86400 }); } catch {}
+  }
   try {
     await caches.default.put(
       new Request(APP_LAST_ORIGIN + encodeURIComponent(conv)),
@@ -1760,6 +1777,12 @@ async function lastCron(env) {
 }
 
 async function studioAlive(env) {
+  if (d1On(env)) {
+    try {
+      const r = await env.DB.prepare("SELECT at FROM bot_beat WHERE k = 'studio'").first();
+      return !!r && Date.now() - Number(r.at) < 90000;
+    } catch { return false; }
+  }
   try {
     const j = await (await queue(env).fetch("https://q/beat")).json();
     if (j && j.at) return Date.now() - Number(j.at) < 90000;
@@ -1790,6 +1813,7 @@ const STUDIO_READY_WINDOW_MS = 4 * 60 * 1000;
 const STUDIO_POLL_MS = 15000;
 
 async function studioDepth(env) {
+  if (d1On(env)) { try { return await d1Depth(env); } catch { return null; } }
   try { return await (await queue(env).fetch("https://q/depth")).json(); } catch { return null; }
 }
 
@@ -1895,6 +1919,57 @@ async function ensureStudioStarted(env, now = Date.now()) {
 // so a runner does not have to be rewritten to be identified: `x-studio-runner` (or `?owner=`) is
 // the runner's name, `?lease_ms=` how long it may hold the turn, `?max=` how many it may take
 // (one by default, and one is what keeps per-person order).
+// ---- the queue's second home, in D1 ------------------------------------------------------------
+// The Durable Object cannot run at all while the free tier's row allowance is spent: an object that
+// cannot write its first row never starts, so every call to it fails whatever its code says. D1 has
+// a separate allowance, and a queue is a table. These four calls are the whole queue: push, claim,
+// ack, depth. Nothing else in the bot depends on where the queue lives.
+const d1On = (env) => String(env.QUEUE_NO_STORE || "") === "1" && !!env.DB;
+
+async function d1Push(env, item) {
+  await env.DB.prepare("INSERT OR REPLACE INTO bot_queue (id, chat, body, ts, lease_until, owner, attempts) VALUES (?, ?, ?, ?, 0, '', 0)")
+    .bind(String(item.id), String(item.chat || ""), JSON.stringify(item), Number(item.ts) || Date.now())
+    .run();
+}
+
+// One person at a time, oldest first, and the lease is what makes the claim exclusive: the UPDATE
+// only succeeds while the row is still unclaimed, so two runners racing get one turn between them.
+async function d1Claim(env, owner, leaseMs, max, now = Date.now()) {
+  const sel = await env.DB.prepare(
+    "SELECT id, body FROM bot_queue WHERE lease_until < ?1 AND chat NOT IN (SELECT chat FROM bot_queue WHERE lease_until >= ?1) ORDER BY ts LIMIT ?2"
+  ).bind(now, max).all();
+  const out = [];
+  for (const row of (sel.results || [])) {
+    const upd = await env.DB.prepare("UPDATE bot_queue SET lease_until = ?, owner = ?, attempts = attempts + 1 WHERE id = ? AND lease_until < ?")
+      .bind(now + leaseMs, owner, row.id, now).run();
+    if (upd.meta && upd.meta.changes) {
+      const it = JSON.parse(row.body);
+      out.push({ ...it, lease_until: now + leaseMs, owner, attempts: (Number(it.attempts) || 0) + 1 });
+    }
+  }
+  return out;
+}
+
+async function d1Ack(env, id, chat) {
+  if (id) {
+    const r = await env.DB.prepare("DELETE FROM bot_queue WHERE id = ?").bind(id).run();
+    return r.meta && r.meta.changes ? id : "";
+  }
+  if (!chat) return "";
+  const row = await env.DB.prepare("SELECT id FROM bot_queue WHERE chat = ? ORDER BY ts LIMIT 1").bind(chat).first();
+  if (!row) return "";
+  await env.DB.prepare("DELETE FROM bot_queue WHERE id = ?").bind(row.id).run();
+  return row.id;
+}
+
+async function d1Depth(env) {
+  const now = Date.now();
+  const d = await env.DB.prepare("SELECT COUNT(*) AS n FROM bot_queue").first();
+  const b = await env.DB.prepare("SELECT at FROM bot_beat WHERE k = 'studio'").first();
+  const beat = b ? Number(b.at) || 0 : 0;
+  return { ok: true, depth: Number((d && d.n) || 0), beat: beat || null, now, silence_ms: beat ? Math.max(0, now - beat) : now, store: "d1" };
+}
+
 async function studioPull(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
   const u = new URL(req.url);
@@ -1909,6 +1984,23 @@ async function studioPull(req, env) {
   // the Studio at load 9.5 with one turn running. ?wait=0 asks for the old behaviour back, which is
   // what the cron drain uses so its own five-minute tick is not held for twenty seconds.
   qs.set("wait", u.searchParams.has("wait") ? String(u.searchParams.get("wait")) : "20000");
+  if (d1On(env)) {
+    // The D1 hold is shorter and checked less often than the object's: every check is a query
+    // against a shared allowance, so it is a second at a time rather than two hundred milliseconds,
+    // and ten seconds rather than twenty. A claim still lands well inside a second of the post in
+    // the common case, because the runner asks again the moment it comes back.
+    const leaseMs = Math.max(5000, Math.min(600000, Number(qs.get("lease_ms")) || 120000));
+    const max = Math.max(1, Math.min(5, Number(qs.get("max")) || 1));
+    const wait = Math.max(0, Math.min(10000, Number(qs.get("wait")) || 0));
+    const name = owner || "runner-" + Math.random().toString(36).slice(2, 10);
+    const started = Date.now();
+    let updates = await d1Claim(env, name, leaseMs, max);
+    while (!updates.length && wait && Date.now() - started < wait) {
+      await new Promise((r) => setTimeout(r, Math.min(1000, wait - (Date.now() - started))));
+      updates = await d1Claim(env, name, leaseMs, max);
+    }
+    return json({ ok: true, updates, lease_ms: leaseMs, waited_ms: Date.now() - started, alive: true, store: "d1" });
+  }
   const r = await queue(env).fetch("https://q/pull?" + qs.toString());
   const j = await r.json();
   return json({ ok: true, updates: j.updates || [], lease_ms: j.lease_ms || null, waited_ms: j.waited_ms || 0, alive: true });
@@ -2004,10 +2096,19 @@ async function sponsorImpression(env, ad) {
 // An answer for someone with no code lives under a random token for that one request: 60 seconds,
 // readable once, deleted on read, and never keyed by a session. No token, no answer.
 async function anonPut(env, tok, item) {
+  if (d1On(env)) {
+    // Two minutes in KV, once: the object that used to hold this cannot run at all while its
+    // allowance is spent, and a token answer is one write.
+    try { await env.BOTKV.put("ans:" + tok, JSON.stringify(item), { expirationTtl: 120 }); } catch {}
+    return;
+  }
   try { await queue(env).fetch("https://q/ans", { method: "POST", body: JSON.stringify({ tok, item }) }); } catch {}
 }
 async function anonGet(env, tok) {
   if (!tok) return null;
+  if (d1On(env)) {
+    try { return JSON.parse((await env.BOTKV.get("ans:" + tok)) || "null"); } catch { return null; }
+  }
   try {
     const j = await (await queue(env).fetch("https://q/ans-get?tok=" + encodeURIComponent(tok))).json();
     return j && j.item ? j.item : null;
@@ -2040,13 +2141,13 @@ async function studioReply(req, env) {
       await anonPut(env, convKey.slice(4), item);
     } else {
       await queue(env).fetch("https://q/last?k=" + encodeURIComponent(convKey), { method: "POST", body: JSON.stringify(item) });
-      await appLastPut(convKey, item);
+      await appLastPut(convKey, item, env);
     }
     await sponsorImpression(env, ad);
     // The turn is answered, so its claim is done: without this the lease would expire and the
     // same message would be handed to another runner, which is the double answer this whole
     // mechanism exists to prevent.
-    try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ chat: chatId }) }); } catch {}
+    try { if (d1On(env)) await d1Ack(env, "", chatId); else await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ chat: chatId }) }); } catch {}
     return json({ ok: true, app: true, ad: !!ad });
   }
   const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text, disable_web_page_preview: true });
@@ -2137,7 +2238,7 @@ export class Queue {
   async loadQ() {
     if (this._q) return this._q;
     let q = [];
-    try { q = (await this.state.storage.get("q")) || []; } catch { q = []; }
+    try { q = (await this.stGet("q")) || []; } catch { q = []; }
     this._q = Array.isArray(q) ? q : [];
     return this._q;
   }
@@ -2145,14 +2246,43 @@ export class Queue {
     // Best effort on purpose: an exhausted allowance or a storage error must never fail a person's
     // send. The queue in memory is what the runners see; this is the copy for after a restart.
     try {
-      const w = this.state.storage.put("q", this._q.slice(-50));
+      const w = this.stPut("q", this._q.slice(-50));
       if (w && w.catch) w.catch(() => {});
     } catch {}
   }
   async loadBeat() {
     if (this._beat) return this._beat;
-    try { this._beat = Number((await this.state.storage.get("beat")) || 0); } catch { this._beat = 0; }
+    try { this._beat = Number((await this.stGet("beat")) || 0); } catch { this._beat = 0; }
     return this._beat;
+  }
+  // Every storage call in this object goes through these four. When the free tier's row allowance
+  // is spent, a storage operation fails and the object stops serving at all - which is what took
+  // the bot down on 2 Jan 2027 - so the first failure switches storage off for the life of this
+  // instance and the object carries on with its memory alone. A new instance tries again, so the
+  // allowance comes back by itself when the day rolls over. QUEUE_NO_STORE=1 does the same thing
+  // deliberately, for a day when the allowance is already gone.
+  get _off() { return this._noStore || String(this.env && this.env.QUEUE_NO_STORE) === "1"; }
+  async stGet(k) {
+    if (this._off) return undefined;
+    try { return await this.stGet(k); } catch { this._noStore = true; return undefined; }
+  }
+  stPut(k, v) {
+    if (this._off) return;
+    try {
+      const w = this.stPut(k, v);
+      if (w && w.catch) w.catch(() => { this._noStore = true; });
+    } catch { this._noStore = true; }
+  }
+  stDel(k) {
+    if (this._off) return;
+    try {
+      const w = this.stDel(k);
+      if (w && w.catch) w.catch(() => { this._noStore = true; });
+    } catch { this._noStore = true; }
+  }
+  async stList(opts) {
+    if (this._off) return new Map();
+    try { return await this.stList(opts); } catch { this._noStore = true; return new Map(); }
   }
   async aliveNow() {
     // A beat inside the window means a machine is pulling. Ninety seconds, so the twenty-second gap
@@ -2172,7 +2302,7 @@ export class Queue {
       const idem = body && body.idem && body.idem.key ? String(body.idem.key) : "";
       if (idem) {
         let was = null;
-        try { was = await this.state.storage.get("idem:" + idem); } catch {}
+        try { was = await this.stGet("idem:" + idem); } catch {}
         if (was) {
           let prev = {};
           try { prev = JSON.parse(was); } catch {}
@@ -2197,7 +2327,7 @@ export class Queue {
       if (idem) {
         const rec = { hash: String(body.idem.hash || ""), at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left: body.idem.left, tok: body.idem.tok || "" };
         try {
-          const w = this.state.storage.put("idem:" + idem, JSON.stringify(rec));
+          const w = this.stPut("idem:" + idem, JSON.stringify(rec));
           if (w && w.catch) w.catch(() => {});
         } catch {}
       }
@@ -2212,7 +2342,7 @@ export class Queue {
       const id = String(b.id || "");
       const token = String(b.token || "");
       if (!id || !token) return json({ ok: false }, 400);
-      await this.state.storage.put("live:" + id, { seq: 0, events: [], at: Date.now(), token });
+      await this.stPut("live:" + id, { seq: 0, events: [], at: Date.now(), token });
       return json({ ok: true });
     }
     if (url.pathname === "/live/push") {
@@ -2220,7 +2350,7 @@ export class Queue {
       const id = String(b.id || "");
       const evs = Array.isArray(b.events) ? b.events.slice(0, 200) : [];
       if (!id || !evs.length) return json({ ok: false }, 400);
-      const cur = await this.state.storage.get("live:" + id);
+      const cur = await this.stGet("live:" + id);
       // No record, or a token that is not this turn's: nothing is written.
       if (!cur) return json({ ok: false, error: "no such turn" }, 404);
       const auth = req.headers.get("authorization") || "";
@@ -2228,11 +2358,11 @@ export class Queue {
       cur.events = cur.events.concat(evs).slice(-400);
       cur.seq = Math.max(cur.seq, Number(evs[evs.length - 1].seq) || 0);
       cur.at = Date.now();
-      await this.state.storage.put("live:" + id, cur);
+      await this.stPut("live:" + id, cur);
       if (Math.random() < 0.1) {
         try {
-          const all = await this.state.storage.list({ prefix: "live:" });
-          for (const [k, v] of all) if (v && Date.now() - (v.at || 0) > 2 * 60 * 60 * 1000) await this.state.storage.delete(k);
+          const all = await this.stList({ prefix: "live:" });
+          for (const [k, v] of all) if (v && Date.now() - (v.at || 0) > 2 * 60 * 60 * 1000) await this.stDel(k);
         } catch {}
       }
       return json({ ok: true, seq: cur.seq, n: cur.events.length });
@@ -2240,7 +2370,7 @@ export class Queue {
     if (url.pathname === "/live/get") {
       const id = url.searchParams.get("id") || "";
       const since = Number(url.searchParams.get("since") || 0) || 0;
-      const cur = id ? await this.state.storage.get("live:" + id) : null;
+      const cur = id ? await this.stGet("live:" + id) : null;
       if (!cur) return json({ ok: true, found: false, seq: 0, events: [] });
       return json({ ok: true, found: true, seq: cur.seq, at: cur.at, events: cur.events.filter((e) => (Number(e.seq) || 0) > since) });
     }
@@ -2249,20 +2379,20 @@ export class Queue {
         const b = await req.json().catch(() => ({}));
         const k = String(b.key || "");
         if (!k) return json({ ok: false }, 400);
-        await this.state.storage.put("gw_key", k);
+        await this.stPut("gw_key", k);
         return json({ ok: true });
       }
-      return json({ ok: true, key: (await this.state.storage.get("gw_key")) || "" });
+      return json({ ok: true, key: (await this.stGet("gw_key")) || "" });
     }
     if (url.pathname === "/note") {
       if (req.method === "POST") {
         const b = await req.json().catch(() => ({}));
-        const list = (await this.state.storage.get("notes")) || [];
+        const list = (await this.stGet("notes")) || [];
         list.push({ at: new Date().toISOString(), text: String(b.text || "").slice(0, 500) });
-        await this.state.storage.put("notes", list.slice(-10));
+        await this.stPut("notes", list.slice(-10));
         return json({ ok: true });
       }
-      return json({ ok: true, notes: (await this.state.storage.get("notes")) || [] });
+      return json({ ok: true, notes: (await this.stGet("notes")) || [] });
     }
     if (url.pathname === "/ans") {
       const b = await req.json().catch(() => ({}));
@@ -2270,7 +2400,7 @@ export class Queue {
       if (!tok) return json({ ok: false }, 400);
       const rec = { item: b.item || null, exp: Date.now() + 60 * 1000 };
       this._ans.set(tok, rec);
-      try { const w = this.state.storage.put("ans:" + tok, rec); if (w && w.catch) w.catch(() => {}); } catch {}
+      try { const w = this.stPut("ans:" + tok, rec); if (w && w.catch) w.catch(() => {}); } catch {}
       return json({ ok: true });
     }
     if (url.pathname === "/ans-get") {
@@ -2279,34 +2409,34 @@ export class Queue {
       let v = this._ans.get(tok) || null;
       // Read once: the value is gone whether it was still fresh or not.
       if (v) this._ans.delete(tok);
-      if (!v) { try { v = await this.state.storage.get(k); } catch {} }
-      if (v) { try { const w = this.state.storage.delete(k); if (w && w.catch) w.catch(() => {}); } catch {} }
+      if (!v) { try { v = await this.stGet(k); } catch {} }
+      if (v) { try { const w = this.stDel(k); if (w && w.catch) w.catch(() => {}); } catch {} }
       if (!v || (v.exp || 0) < Date.now()) return json({ ok: true, item: null });
       return json({ ok: true, item: v.item });
     }
     if (url.pathname === "/photo-meta") {
       const k = url.searchParams.get("k") || "";
-      const c = (await this.state.storage.get("photo:" + k)) || null;
+      const c = (await this.stGet("photo:" + k)) || null;
       return json({ ok: !!c, at: c ? c.at : null });
     }
     if (url.pathname === "/photo") {
       const k = url.searchParams.get("k") || "";
       if (req.method === "POST") {
         const b = await req.json();
-        await this.state.storage.put("photo:" + k, b);
+        await this.stPut("photo:" + k, b);
         return json({ ok: true });
       }
-      const c = (await this.state.storage.get("photo:" + k)) || null;
+      const c = (await this.stGet("photo:" + k)) || null;
       if (!c || !c.b64) return json({ ok: false }, 404);
       const bytes = Uint8Array.from(atob(c.b64), (x) => x.charCodeAt(0));
       return new Response(bytes, { headers: { "content-type": "image/png", "cache-control": "no-store" } });
     }
     if (url.pathname === "/adstat") {
-      const cur = (await this.state.storage.get("ad_stats")) || { hit: 0, fetched: 0, none: 0, since: Date.now() };
+      const cur = (await this.stGet("ad_stats")) || { hit: 0, fetched: 0, none: 0, since: Date.now() };
       if (req.method === "POST") {
         const b = await req.json();
         cur[b.k] = (cur[b.k] || 0) + 1;
-        await this.state.storage.put("ad_stats", cur);
+        await this.stPut("ad_stats", cur);
         return json({ ok: true, stats: cur });
       }
       return json({ ok: true, stats: cur });
@@ -2314,11 +2444,11 @@ export class Queue {
     if (url.pathname === "/ad") {
       if (req.method === "POST") {
         const b = await req.json();
-        await this.state.storage.put("ad:" + b.key, b);
+        await this.stPut("ad:" + b.key, b);
         return json({ ok: true });
       }
       const key = url.searchParams.get("surface") + "|" + url.searchParams.get("lang");
-      const c = (await this.state.storage.get("ad:" + key)) || null;
+      const c = (await this.stGet("ad:" + key)) || null;
       // Fresh for 15 minutes, refilled by the 5 minute cron: three times the margin, so cron
       // drift or a slow catalog can never leave a reply with nothing. Past that, the last good
       // ad still stands in for up to six hours rather than dropping the line entirely.
@@ -2330,10 +2460,10 @@ export class Queue {
     if (url.pathname === "/cron") {
       if (req.method === "POST") {
         const b = await req.json();
-        await this.state.storage.put("last_cron", b);
+        await this.stPut("last_cron", b);
         return json({ ok: true });
       }
-      return json({ ok: true, last_cron: (await this.state.storage.get("last_cron")) || null });
+      return json({ ok: true, last_cron: (await this.stGet("last_cron")) || null });
     }
     if (url.pathname === "/beat") {
       if (req.method === "POST") {
@@ -2344,7 +2474,7 @@ export class Queue {
         // per runner.
         if (!this._beatSavedAt || Date.now() - this._beatSavedAt > 60000) {
           this._beatSavedAt = Date.now();
-          try { const w = this.state.storage.put("beat", this._beat); if (w && w.catch) w.catch(() => {}); } catch {}
+          try { const w = this.stPut("beat", this._beat); if (w && w.catch) w.catch(() => {}); } catch {}
         }
         return json({ ok: true });
       }
@@ -2366,9 +2496,9 @@ export class Queue {
         this._lastQ.set(k, list.slice(-20));
         this._lastNew.set(k, item);
         try {
-          const w = this.state.storage.put("app_last_q:" + k, list.slice(-20));
+          const w = this.stPut("app_last_q:" + k, list.slice(-20));
           if (w && w.catch) w.catch(() => {});
-          const w2 = this.state.storage.put("app_last:" + k, item);
+          const w2 = this.stPut("app_last:" + k, item);
           if (w2 && w2.catch) w2.catch(() => {});
         } catch {}
         return json({ ok: true, queued: list.length });
@@ -2382,66 +2512,66 @@ export class Queue {
       }
       if (this._lastNew.has(k)) return json({ ok: true, last: this._lastNew.get(k) });
       let stored = null;
-      try { stored = (await this.state.storage.get("app_last:" + k)) || null; } catch {}
+      try { stored = (await this.stGet("app_last:" + k)) || null; } catch {}
       return json({ ok: true, last: stored });
     }
     if (url.pathname === "/hello") {
       if (req.method === "POST") {
         const b = await req.json();
-        await this.state.storage.put("hello", String(b.text || "").slice(0, 400));
+        await this.stPut("hello", String(b.text || "").slice(0, 400));
         return json({ ok: true });
       }
-      return json({ ok: true, text: (await this.state.storage.get("hello")) || "" });
+      return json({ ok: true, text: (await this.stGet("hello")) || "" });
     }
     if (url.pathname === "/keyok") {
       if (req.method === "POST") {
         const b = await req.json();
         const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(b.key || "")));
         const id = Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
-        await this.state.storage.put("keyok:" + id, { ok: !!b.ok, at: Date.now() });
+        await this.stPut("keyok:" + id, { ok: !!b.ok, at: Date.now() });
         return json({ ok: true });
       }
       const k = url.searchParams.get("key") || "";
       const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k));
       const id = Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
-      const rec = (await this.state.storage.get("keyok:" + id)) || null;
+      const rec = (await this.stGet("keyok:" + id)) || null;
       return json({ ok: true, known: !!rec, okv: rec ? rec.ok : null });
     }
     if (url.pathname === "/last-clear") {
-      const all = await this.state.storage.list({ prefix: "app_last:" });
-      for (const [k] of all) await this.state.storage.delete(k);
-      const photos = await this.state.storage.list({ prefix: "photo:" });
-      for (const [k] of photos) await this.state.storage.delete(k);
-      await this.state.storage.delete("app_last");
-      await this.state.storage.delete("photo");
+      const all = await this.stList({ prefix: "app_last:" });
+      for (const [k] of all) await this.stDel(k);
+      const photos = await this.stList({ prefix: "photo:" });
+      for (const [k] of photos) await this.stDel(k);
+      await this.stDel("app_last");
+      await this.stDel("photo");
       return json({ ok: true, cleared: all.size + photos.size });
     }
     if (url.pathname === "/sess") {
       const sid = url.searchParams.get("sid");
       if (req.method === "DELETE") {
-        await this.state.storage.delete("sess:" + sid);
+        await this.stDel("sess:" + sid);
         return json({ ok: true, deleted: true });
       }
       if (req.method === "POST") {
         const b = await req.json();
         const k = "sess:" + b.sid;
-        const cur = (await this.state.storage.get(k)) || { n: 0, msgs: [] };
+        const cur = (await this.stGet(k)) || { n: 0, msgs: [] };
         const rec = Object.assign({}, cur, b.patch || {});
         if (b.reset) { rec.gate = null; rec.uid = null; }
         if (b.msgs) rec.msgs = (cur.msgs || []).concat(b.msgs).slice(-40);
-        await this.state.storage.put(k, rec);
+        await this.stPut(k, rec);
         return json({ ok: true, rec });
       }
-      return json({ ok: true, rec: (await this.state.storage.get("sess:" + sid)) || null });
+      return json({ ok: true, rec: (await this.stGet("sess:" + sid)) || null });
     }
     if (url.pathname === "/sess-move") {
       const b = await req.json();
-      const from = (await this.state.storage.get("sess:" + b.from)) || { msgs: [] };
+      const from = (await this.stGet("sess:" + b.from)) || { msgs: [] };
       const k = "sess:" + b.to;
-      const to = (await this.state.storage.get(k)) || { n: 0, msgs: [] };
+      const to = (await this.stGet(k)) || { n: 0, msgs: [] };
       to.msgs = (from.msgs || []).concat(to.msgs || []).slice(-40);
-      await this.state.storage.put(k, to);
-      if (b.from && b.from !== b.to) await this.state.storage.delete("sess:" + b.from);
+      await this.stPut(k, to);
+      if (b.from && b.from !== b.to) await this.stDel("sess:" + b.from);
       return json({ ok: true, rec: to });
     }
     if (url.pathname === "/code") {
@@ -2449,22 +2579,22 @@ export class Queue {
       if (req.method === "POST") {
         const b = await req.json();
         const rec = { max: b.max || 1, used: 0, note: b.note || "", at: Date.now(), revoked: false };
-        await this.state.storage.put("code:" + b.code, rec);
+        await this.stPut("code:" + b.code, rec);
         return json({ ok: true, code: b.code, rec });
       }
       if (req.method === "DELETE") {
-        const rec = (await this.state.storage.get("code:" + c)) || null;
+        const rec = (await this.stGet("code:" + c)) || null;
         if (!rec) return json({ ok: false }, 404);
         rec.revoked = true; rec.revoked_at = Date.now();
-        await this.state.storage.put("code:" + c, rec);
+        await this.stPut("code:" + c, rec);
         return json({ ok: true, rec });
       }
-      return json({ ok: true, rec: (await this.state.storage.get("code:" + c)) || null });
+      return json({ ok: true, rec: (await this.stGet("code:" + c)) || null });
     }
     if (url.pathname === "/code-use") {
       const b = await req.json();
       const k = "code:" + b.code;
-      const rec = (await this.state.storage.get(k)) || null;
+      const rec = (await this.stGet(k)) || null;
       if (!rec) return json({ ok: false, why: "unknown" });
       if (rec.revoked) return json({ ok: false, why: "revoked" });
       if ((rec.used || 0) >= (rec.max || 1)) {
@@ -2473,7 +2603,7 @@ export class Queue {
         return json({ ok: false, why: "used", rec: { token: rec.token || null, token_at: rec.token_at || null } });
       }
       rec.used = (rec.used || 0) + 1; rec.last_at = Date.now(); rec.last_who = b.who || null;
-      await this.state.storage.put(k, rec);
+      await this.stPut(k, rec);
       return json({ ok: true, rec });
     }
     if (url.pathname === "/acct") {
@@ -2484,39 +2614,39 @@ export class Queue {
       // address and the Google subject are held. Nothing here is kept to prove it happened: the
       // API's receipt, which holds a hash and three counts, is the proof.
       if (req.method === "DELETE") {
-        await this.state.storage.delete(k);
+        await this.stDel(k);
         return json({ ok: true, deleted: true });
       }
       if (req.method === "POST") {
         const b = await req.json();
-        const cur = (await this.state.storage.get(k)) || { created_at: Date.now() };
+        const cur = (await this.stGet(k)) || { created_at: Date.now() };
         // One redemption per account: a code already bound here is kept, and a second account
         // presenting it is refused before it gets this far.
         const rec = Object.assign({}, cur, b, { sub, updated_at: Date.now() });
-        await this.state.storage.put(k, rec);
+        await this.stPut(k, rec);
         // The account's install id is a hash of its subject, and the app only ever holds the
         // credential minted from it. This is the one way back from that credential to the account,
         // so a delete can find the record to remove without the person signing in again.
         try {
           const install = await installFor(this.env, "freein-acct|" + sub);
-          await this.state.storage.put("accti:" + install, sub);
+          await this.stPut("accti:" + install, sub);
         } catch {}
         return json({ ok: true, acct: rec });
       }
-      return json({ ok: true, acct: (await this.state.storage.get(k)) || null });
+      return json({ ok: true, acct: (await this.stGet(k)) || null });
     }
     if (url.pathname === "/limit" && req.method === "POST") {
       const b = await req.json();
       const now = Date.now();
       const hour = 3600 * 1000;
       const bump = async (key, max) => {
-        const cur = (await this.state.storage.get(key)) || { n: 0, reset: now + hour };
+        const cur = (await this.stGet(key)) || { n: 0, reset: now + hour };
         if (now >= cur.reset) {
           cur.n = 0;
           cur.reset = now + hour;
         }
         cur.n += 1;
-        await this.state.storage.put(key, cur);
+        await this.stPut(key, cur);
         return { ok: cur.n <= max, retry: Math.max(1, Math.ceil((cur.reset - now) / 1000)), n: cur.n, max };
       };
       // Five new accounts an hour from one address, five for one identity, and a ceiling of a
@@ -2529,21 +2659,21 @@ export class Queue {
     }
     if (url.pathname === "/acct-by-install") {
       const install = url.searchParams.get("install") || "";
-      const sub = install ? (await this.state.storage.get("accti:" + install)) || "" : "";
+      const sub = install ? (await this.stGet("accti:" + install)) || "" : "";
       return json({ ok: true, sub });
     }
     if (url.pathname === "/code-token" && req.method === "POST") {
       const b = await req.json();
       const k = "code:" + b.code;
-      const rec = (await this.state.storage.get(k)) || null;
+      const rec = (await this.stGet(k)) || null;
       if (!rec) return json({ ok: false });
       rec.token = b.token;
       rec.token_at = Date.now();
-      await this.state.storage.put(k, rec);
+      await this.stPut(k, rec);
       return json({ ok: true });
     }
     if (url.pathname === "/codes") {
-      const all = await this.state.storage.list({ prefix: "code:" });
+      const all = await this.stList({ prefix: "code:" });
       const out = {};
       for (const [k, v] of all) out[k.slice(5)] = v;
       return json({ ok: true, codes: out });
@@ -2658,7 +2788,7 @@ export class Queue {
 // the object created at 17:40 answered /depth with a 404 and kept three unanswerable {item, idem}
 // updates at the head of the queue, so every later message sat behind them. A new name is a new
 // object on the code just deployed, with an empty queue.
-const QUEUE_OBJECT = "main-g2";
+const QUEUE_OBJECT = "main-g3";
 const queue = (env) => env.QUEUE.get(env.QUEUE.idFromName(QUEUE_OBJECT));
 
 export default {
@@ -2685,7 +2815,9 @@ export default {
           // The drain claims like a runner does, up to five at a time and under its own name, and
           // acks each one it has handled. Without the ack the lease would expire and the Studio
           // would be handed a message GitHub already answered.
-          const r = await (await queue(env).fetch("https://q/pull?owner=cron&max=5&wait=0")).json();
+          const r = d1On(env)
+            ? { updates: await d1Claim(env, "cron", 120000, 5) }
+            : await (await queue(env).fetch("https://q/pull?owner=cron&max=5&wait=0")).json();
           for (const u of (r.updates || [])) {
             // Only the Studio can answer a message typed into the page, and a slept Studio drains
             // its queue when it wakes. Every app message is held back here: the old check matched
@@ -2696,12 +2828,13 @@ export default {
               const back = { ...u };
               delete back.lease_until;
               delete back.owner;
-              await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(back) });
-              try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
+              if (d1On(env)) await d1Push(env, back);
+              else await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(back) });
+              try { if (d1On(env)) await d1Ack(env, String(u.id || ""), ""); else await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
               continue;
             }
             await dispatch(env, "bot", { text: String(u.text || "").slice(0, 800), key: env.DEMO_KEY || "", allow: "1", kind: "telegram", tg_chat: String(u.chat || ""), tg_msg: String(u.message_id || "") });
-            try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
+            try { if (d1On(env)) await d1Ack(env, String(u.id || ""), ""); else await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
             drained++;
           }
         }
@@ -2795,7 +2928,7 @@ export default {
     }
     if (url.pathname === "/health") {
       let queueInfo = null;
-      try { queueInfo = await (await queue(env).fetch("https://q/depth")).json(); } catch {}
+      try { queueInfo = d1On(env) ? await d1Depth(env) : await (await queue(env).fetch("https://q/depth")).json(); } catch {}
       return json({
         ok: true, bot: "freein-bot", v: 8, last_cron: await lastCron(env),
         studio_alive: await studioAlive(env), queue: queueInfo,
@@ -2932,7 +3065,9 @@ export default {
         return json({ ok: true, alive: await studioAlive(env), last: await anonGet(env, tok), photo_at: null });
       }
       let last = null;
-      try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
+      if (!d1On(env)) {
+        try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
+      }
       if (!last) last = await appLastGet(env, conv);
       // The answer goes into the account's memory the first time a page reads it, keyed by the
       // answer's own timestamp: every later poll sees the same key and writes nothing. This is what

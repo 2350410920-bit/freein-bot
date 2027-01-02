@@ -8,6 +8,20 @@ workers_dev = true
 # appears in every sign-in request. The secret is separate and is only needed by the browser
 # redirect flow, which stays off until one is set.
 GOOGLE_CLIENT_ID = "688320787677-399sqs2g621e2t6g5vmi3i6p3v2sesjp.apps.googleusercontent.com"
+# The queue object's storage is off. The free tier's row allowance is spent, and once it is spent a
+# single storage operation stops the object from serving anything at all - it took the whole bot
+# down on 2 Jan 2027. With this on, the object runs on its memory alone: the queue, the beat and the
+# answers all work, and nothing survives a restart of the object. Turn it off after 00:00 UTC, when
+# the allowance comes back, and the stored copy returns.
+QUEUE_NO_STORE = "1"
+
+# The queue's home while the Durable Object cannot run at all. The free tier's row allowance is
+# spent, and an object that cannot write its first row never starts - so every call to it fails,
+# memory or no memory. D1 has its own allowance and the bot needs a queue tonight.
+[[d1_databases]]
+binding = "DB"
+database_name = "freein-usage"
+database_id = "dab5d998-2c88-40ff-800c-739df25826f4"
 
 [triggers]
 crons = ["*/5 * * * *"]
