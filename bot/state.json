@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeapjms6y3",
+      "at": "2027-01-02T10:45:24.004Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "",
+      "status": "error",
+      "steps": [],
+      "answer": "ไม่มีข้อความ",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 0
+    },
+    {
       "id": "r-myeamz07ard",
       "at": "2027-01-02T10:43:23.959Z",
       "bot": "main",
@@ -694,49 +708,10 @@
       "model": "auto",
       "person": "web:hMmCrRN7Lntt",
       "ms": 4324
-    },
-    {
-      "id": "r-mye8llgkwsq",
-      "at": "2027-01-02T09:46:58.551Z",
-      "bot": "c20-9",
-      "trigger": "c20",
-      "routine": "9",
-      "message": "Open https://news.ycombinator.com/ with web_browse using a steps plan that ends with a screenshot, then reply with the top story headline and its comment count.",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "web_browse",
-          "arg": "",
-          "result": "Another browse call is running in this browser. Only one runs at a time; try again in a moment.",
-          "ok": false
-        },
-        {
-          "tool": "web_browse",
-          "arg": "",
-          "result": "Another browse call is running in this browser. Only one runs at a time; try again in a moment.",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ sleep 20; echo done",
-          "result": "done\n",
-          "ok": true
-        },
-        {
-          "tool": "web_browse",
-          "arg": "",
-          "result": "Another browse call is running in this browser. Only one runs at a time; try again in a moment.",
-          "ok": false
-        }
-      ],
-      "answer": "ลองเปิดหน้า HN ด้วย web_browse แบบ steps ที่ปิดท้ายด้วย screenshot แล้ว สามครั้ง แต่ไม่สำเร็จเลย ทุกครั้งเจอข้อความว่ามี browse call อื่นทำงานอยู่ในเบราว์เซอร์ตัวเดียวกัน ให้รอแล้วลองใหม่ ระหว่างนั้นรอไป 20 วินาทีแล้วลองซ้ำ ก็ยังเจอเหมือนเดิม\n\nผลคือยังไม่ได้หน้าเว็บ จึงยังไม่มีพาดหัวข่าวหรือจำนวนคอมเมนต์ของเรื่องแรกให้รายงาน และไม่มี screenshot\n\nมือถือไม่ได้ใช้เลย ใช้ไป 0 นาที",
-      "model": "unlimited",
-      "person": "owner",
-      "ms": 38035
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:43:23.959Z",
+  "updated_at": "2027-01-02T10:45:24.004Z",
   "routines": {
     "9": {
       "name": "9",
@@ -777,10 +752,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:43:23.959Z",
+      "last_run": "2027-01-02T10:45:24.004Z",
       "last_status": "error",
-      "last_run_id": "r-myeamz07ard",
-      "count": 300
+      "last_run_id": "r-myeapjms6y3",
+      "count": 301
     },
     "webtest": {
       "name": "webtest",
