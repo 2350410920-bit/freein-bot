@@ -154,5 +154,23 @@ const ack = (dobj, body) => doFetch(dobj, "/ack", { method: "POST", body: JSON.s
   check("and it came back in well under the ceiling", woke.waited_ms < 1000, woke);
 }
 
+// 8. a wake that is missed still releases the poll within a fraction of a second
+{
+  const { state, map } = makeState();
+  const dobj = new Queue(state, {});
+  const pending = pull(dobj, "?owner=r1&wait=5000");
+  await new Promise((r) => setTimeout(r, 60));
+  // A write that lands without going through /push, which is the case a waiter cannot see: the
+  // item is in storage and nobody was woken.
+  const list = map.get("q") || [];
+  list.push({ id: "u-direct", chat: "app:direct", text: "landed quietly", ts: Date.now() });
+  map.set("q", list);
+  const t0 = Date.now();
+  const got = await pending;
+  const took = Date.now() - t0;
+  check("a queued turn releases a held poll even with no wake", got.updates.length === 1 && got.updates[0].id === "u-direct", got.updates);
+  check("and it does so in a fraction of a second, not at the ceiling", took < 500, { took });
+}
+
 console.log("\n" + pass + "/" + (pass + fail) + " passed");
 if (fail) process.exit(1);

@@ -1966,6 +1966,7 @@ export class Queue {
       await this.state.storage.put("q", list.slice(-50));
       // Work exists now, so every runner holding a poll gets an answer immediately. They all wake
       // and try to claim; the storage transaction lets exactly one of them have it.
+      console.log("push", item.id, "waiters", this._waiters.size, "at", Date.now());
       for (const wake of [...this._waiters]) { try { wake(); } catch {} }
       this._waiters.clear();
       return json({ ok: true, n: list.length, id: item.id });
@@ -2334,15 +2335,23 @@ export class Queue {
       const started = Date.now();
       let claimed = await claimOnce();
       if (!claimed.length && wait) {
-        // Held, not polled. The wait ends the moment a push arrives; the timer is the ceiling, and
-        // an empty answer at the ceiling is the normal answer, not a failure.
-        await new Promise((resolve) => {
-          const done = () => { clearTimeout(timer); this._waiters.delete(done); resolve(); };
-          const timer = setTimeout(done, wait);
-          this._waiters.add(done);
-        });
-        claimed = await claimOnce();
+        // Held, and checked from this side every 200 ms rather than only when a push wakes us.
+        // A waiter can be missed in the gap between "nothing to claim" and "register": the push
+        // lands in that gap, wakes nobody, and the person waits out the whole ceiling. Measured
+        // 2 Jan 2027 at 3.2 s and 3.6 s between the post and the claim for exactly that reason.
+        // The wake still returns the instant it fires; the 200 ms check is what bounds the worst
+        // case, and it costs four storage reads a second against a Durable Object's own state.
+        const until = started + wait;
+        while (!claimed.length && Date.now() < until) {
+          await new Promise((resolve) => {
+            const done = () => { clearTimeout(timer); this._waiters.delete(done); resolve(); };
+            const timer = setTimeout(done, Math.min(200, Math.max(1, until - Date.now())));
+            this._waiters.add(done);
+          });
+          claimed = await claimOnce();
+        }
       }
+      if (wait && claimed.length) console.log("pull-done", "claimed", claimed.length, "waited", Date.now() - started, "at", Date.now());
       return json({ ok: true, updates: claimed, lease_ms: leaseMs, waited_ms: Date.now() - started });
     }
     // Done with an update: by id when the runner knows which one it took, by chat when it only
