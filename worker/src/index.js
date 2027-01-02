@@ -905,6 +905,32 @@ async function appReward(req, env) {
   }
 }
 
+// A switch for the sign-off: put THIS session's own pool at zero so the exhausted state can be seen
+// without spending a million tokens, and put it back afterwards. Three things keep it harmless -
+// it needs its own token, which is not the internal key and is never sent to a browser; it refuses
+// unless the caller has a session that is inside; and it can only ever touch the pool of the person
+// that session already spends as, so it cannot move anyone else's allowance. A wrong or missing
+// token answers 404, so the route does not advertise itself.
+async function appQuotaTest(req, env) {
+  const want = String(env.QUOTA_TEST_KEY || "");
+  const got = String(req.headers.get("x-quota-test-key") || "");
+  if (!want || got !== want) return json({ ok: false }, 404);
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  if (!sid || !rec || !(rec.gate || rec.uid)) return json({ ok: false, error: "no session" }, 401);
+  const person = await personOf(env, rec, sid);
+  const b = await req.json().catch(() => ({}));
+  const mode = String((b && b.mode) || "spent");
+  const body = mode === "clear" ? { person, reset: true } : { person, set_tokens: 1000000 };
+  try {
+    const r = await api(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
+    const j = await r.json();
+    return json({ ok: true, mode, scope: "this session's own pool", pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left });
+  } catch {
+    return json({ ok: false, error: "the allowance could not be set" }, 503);
+  }
+}
+
 async function appMe(req, env) {
   const sid = await readSid(req, env);
   let rec = sid ? await sessGet(env, sid) : null;
@@ -2176,6 +2202,7 @@ export default {
     if (url.pathname === "/api/app/me") return appMe(req, env);
     if (url.pathname === "/api/app/quota") return appQuota(req, env);
     if (url.pathname === "/api/app/reward" && req.method === "POST") return appReward(req, env);
+    if (url.pathname === "/api/app/quota/test" && req.method === "POST") return appQuotaTest(req, env);
     if (url.pathname === "/elo-sdk.js") {
       return new Response(ELO_SDK, {
         headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=86400" },
