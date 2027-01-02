@@ -1,4 +1,8 @@
 const PAGE = "";
+// The Elo ad SDK, bundled and served from this worker: a page that holds prompts should not
+// depend on a third-party CDN for a script it needs. Built from @elo-ads/web-sdk@0.9.0 with
+// esbuild, ESM, minified; it exports EloSDK and mountEloAd, which is all the console uses.
+const ELO_SDK = "";
 const CODES_HTML = "";
 const CODES_LOCK_HTML = "";
 
@@ -23,10 +27,11 @@ document.getElementById("m").textContent=j.ok?("Saved. "+j.len+" characters."):"
 .catch(function(){document.getElementById("m").textContent="Could not reach the worker.";});};
 </script></body></html>`;
 const APP = "";
+const ACCOUNT = "";
 const APP_LOCK = "";
-import SW from "./sw.mjs";
-import { ICON192, ICON512 } from "./icons.mjs";
-import { MALI_THAI_400, MALI_THAI_600, MALI_THAI_700 } from "./fonts.mjs";
+const SW = "";
+const ICON192 = ""; const ICON512 = "";
+const MALI_THAI_400 = ""; const MALI_THAI_600 = ""; const MALI_THAI_700 = "";
 
 const MALI_THAI = { "400": MALI_THAI_400, "600": MALI_THAI_600, "700": MALI_THAI_700 };
 const woff = (b64) => new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), {
@@ -41,6 +46,13 @@ const BRANCH = "main";
 // service worker's cache with no network and says the bot is offline instead of showing nothing.
 const MANIFEST = {
   name: "freein bot", short_name: "bot", description: "A bot with its own computer: shell, files, memory.",
+  // start_url "/app" with scope "/" is deliberate and untouched (2 Jan 2027). It is the
+  // installed-app scope, which is a different thing from the service worker's scope: the worker
+  // is registered to /app (see the registration in app.html) so it can never intercept the rest
+  // of the site, while an installed icon is allowed to open any page on this origin. Narrowing
+  // this was considered alongside the service worker fix and left alone on purpose, so the two
+  // scopes are not changed in one go. If it is ever narrowed, /app must stay inside the new
+  // scope or the installed app opens outside its own window.
   start_url: "/app", scope: "/", display: "standalone", orientation: "portrait",
   background_color: "#ffffff", theme_color: "#ffffff", lang: "en", dir: "ltr",
   icons: [
@@ -314,14 +326,102 @@ async function codeGet(env, code) {
 // server enforces cannot drift apart.
 const TRIAL_MESSAGES = 3;
 
+// One switch for the day Google sign-in is the only door. While it is true a code opens the console
+// exactly as it does now. Flip it to false and the code path refuses with a plain message while the
+// Google path is untouched - the whole change is this constant.
+const INVITE_CODES_ON = false;
+// What a spent allowance says here. Same voice as the trial message: what happened, and where to fix
+// it - the link is in the sentence, not only in a button, so a client that prints text still shows it.
+const QUOTA_TEXT_BOT =
+  "Today's allowance is spent. Tap the percentage by the model, then Top up, to keep going. It comes back at midnight Bangkok.";
+
+// ---- threads: the assistant names them and decides where one ends ---------------------------
+// No model call decides the boundary: a cheap word-overlap test does, so a message never costs a
+// model call of its own. A follow-up that shares a word with the thread's recent turns stays in it;
+// a message that shares nothing, once the thread has some substance, starts a new one. The model is
+// asked exactly once per thread - after the answer has landed - to put a name and a group on it.
+const STOP_WORDS = new Set(("the a an and or but if then than that this these those is are was were be been being do does did doing have has had having i you he she it we they me my your our their of to in on for with at by from as not no so just about into over under can could should would will shall may might must what which who whom whose how why when where there here one two three four five six seven eight nine ten now new again also more most some any all very really write make give tell show explain need want like please thanks thank thing things something anything line lines sentence sentences word words").split(" "));
+function threadWords(text) {
+  const out = new Set();
+  String(text || "").toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f ]+/g, " ").split(/\s+/).forEach(function (w) {
+    if (w.length > 2 && !STOP_WORDS.has(w)) out.add(w);
+  });
+  return out;
+}
+function sharesWord(a, b) {
+  for (const w of a) if (b.has(w)) return true;
+  return false;
+}
+// The thread this message belongs to. Returns the id it should be filed under and whether that is a
+// new thread, so the caller can name it later without asking the model anything now.
+function threadFor(rec, text) {
+  const cur = String((rec && rec.turn) || "main");
+  const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.role === "user" && m.text; });
+  const words = threadWords(text);
+  if (msgs.length < 3) return { turn: cur, isNew: cur === "main" && msgs.length === 0 ? false : false };
+  const recent = msgs.slice(-3).map(function (m) { return threadWords(m.text); });
+  const related = recent.some(function (w) { return sharesWord(words, w); });
+  if (related || !words.size) return { turn: cur, isNew: false };
+  const n = Number((rec && rec.turn_seq) || 1) + 1;
+  return { turn: "t" + n, isNew: true, seq: n };
+}
+// One cheap call, after the answer has landed, to name a thread and put it in a group. The groups
+// already in use are offered so a lone thread never invents a category of its own.
+async function nameThread(env, rec, token, turn) {
+  if (!token) return null;
+  const threads = (rec && rec.threads) || {};
+  const cur = threads[turn] || {};
+  if (cur.title) return cur;
+  const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.text && String(m.turn || "main") === turn; });
+  if (msgs.length < 2) return null;
+  const groups = Array.from(new Set(Object.values(threads).map(function (t) { return t && t.group; }).filter(Boolean))).slice(0, 8);
+  const convo = msgs.slice(0, 4).map(function (m) { return (m.role === "user" ? "Person: " : "Assistant: ") + String(m.text).slice(0, 300); }).join("\n");
+  const ask = "Name this conversation the way a person would label it: 2 to 4 words, English, specific. " +
+    "Never 'New chat', never a number. Then put it in a group of related conversations.\n" +
+    (groups.length ? "Existing groups: " + groups.join(", ") + ". Reuse one if it fits; only invent a new one if none does, and never a group for a single conversation.\n" : "There are no groups yet.\n") +
+    "Reply with exactly two lines, like this example and with no placeholders:\n" +
+    "title: Sourdough starter troubleshooting\ngroup: Cooking\n" +
+    "Use a single dash for the group when the conversation belongs on its own.\n\n" + convo;
+  try {
+    const r = await apiCall(env, "/v1/chat/completions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ model: "auto", max_tokens: 200, temperature: 0.2, messages: [{ role: "user", content: ask }] }),
+    });
+    const j = await r.json();
+    const text = String(((j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "")).trim();
+    // Tolerant of a model that answers plainly: "title:" and "group:" when it follows the shape, a
+    // first line and a "group" mention when it does not. An empty or generic answer is no name.
+    const t = /title:\s*(.+)/i.exec(text) || (/^\s*([^\n:]{2,60})\s*$/m.test(text) && !/group:/i.test(text.split("\n")[0]) ? /^\s*([^\n]{2,60})/m.exec(text) : null);
+    const g = /group:\s*(.+)/i.exec(text) || /^\s*group\b[^:\n]*:\s*(.+)$/im.exec(text);
+    if (!t) {
+      const ch = (j && j.choices && j.choices[0]) || {};
+      const msg = ch.message || {};
+      console.error("freein bot: naming reply had no title: status=" + r.status + " finish=" + String(ch.finish_reason) +
+        " len=" + String(msg.content || "").length + " reasoning=" + String(((j.usage || {}).completion_tokens_details || {}).reasoning_tokens) +
+        " usage=" + String((j.usage || {}).completion_tokens) + " err=" + String((j.error || {}).code || ""));
+    }
+    let title = t ? t[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 60) : "";
+    let group = g ? g[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 30) : "";
+    // A model that echoes the template is not naming anything: "<name>" is a placeholder, not a title.
+    if (!title || /[<>]/.test(title) || /^(new chat|chat|conversation|untitled|name|title)$/i.test(title)) return null;
+    if (group && /[<>]/.test(group)) group = "";
+    if (group === "-" || /^(none|n\/a)$/i.test(group)) group = "";
+    return { title: title, group: group, named_at: Date.now() };
+  } catch (e) {
+    console.error("freein bot: could not name a thread: " + String((e && e.message) || e).slice(0, 120));
+    return null;
+  }
+}
+
 async function appSay(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
   const text = String(b.text || "").trim();
   const key = String(b.key || "").trim();
-  if (!text) return json({ ok: false, code: "empty", error: "\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21" }, 400);
+  if (!text) return json({ ok: false, code: "empty", error: "Write something first." }, 400);
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
-  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "\u0e0a\u0e49\u0e32\u0e44\u0e1b\u0e19\u0e34\u0e14 \u0e23\u0e2d\u0e2a\u0e31\u0e01\u0e04\u0e23\u0e39\u0e48" }, 429);
+  if (await limited(env, "app:" + ip, 15)) return json({ ok: false, code: "slow", error: "Too fast. Wait a moment and send it again." }, 429);
 
   // The key path is unchanged: whoever brings the key is never asked for anything.
   const byok = !!key && key === env.DEMO_KEY;
@@ -337,14 +437,37 @@ async function appSay(req, env) {
       // machine we have. Ash's design is try three, then sign in.
       if (used >= TRIAL_MESSAGES) {
         return withCookie(json({ ok: false, code: "code", need_code: true, left: 0,
-          error: "\u0e43\u0e0a\u0e49\u0e04\u0e23\u0e1a 20 \u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21\u0e41\u0e25\u0e49\u0e27 \u0e43\u0e2a\u0e48\u0e23\u0e2b\u0e31\u0e2a\u0e40\u0e0a\u0e34\u0e0d\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e15\u0e48\u0e2d" }, 402), ck);
+          error: "That is the " + TRIAL_MESSAGES + " free messages. Sign in to keep going." }, 402), ck);
       }
       // No code, no key: the count goes up, the words are not kept. Nothing to recall later.
       rec = await sessPut(env, sid, { n: used + 1 }, []);
       left = Math.max(0, TRIAL_MESSAGES - ((rec && rec.n) || used + 1));
     } else {
-      await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString() }]);
+      const picked = threadFor(rec, text);
+      const turn = picked.turn;
+      if (picked.isNew) await sessPut(env, sid, { turn: turn, turn_seq: picked.seq });
+      await sessPut(env, sid, {}, [{ role: "user", text: text.slice(0, 800), at: new Date().toISOString(), turn }]);
+      // The account's copy of this turn. The same text with the same second is the same turn, so a
+      // retry writes nothing new.
+      if (rec.token) {
+        const now = Math.floor(Date.now() / 1000);
+        await memAppend(env, rec.token, turn, "user", text.slice(0, 800), now, "u" + now + Math.floor(Math.random() * 1e6));
+      }
     }
+  }
+
+  // The allowance, before anything is queued: a request with nothing left is answered with the
+  // allowance message and the link, so no turn is ever queued only to be refused inside the runner.
+  if (rec && (rec.gate || rec.uid)) {
+    try {
+      const q = await quotaRead(env, await personOf(env, rec, sid));
+      if (q && Number(q.pct) <= 0) {
+        return withCookie(
+          json({ ok: false, code: "quota", pct: 0, can_topup: !!q.can_topup, need_ad: true, error: QUOTA_TEXT_BOT }, 200),
+          ck
+        );
+      }
+    } catch {}
   }
 
   // Every model the API serves is offered to a trial and to a key alike: an invite is not a lesser
@@ -353,6 +476,10 @@ async function appSay(req, env) {
   const MODELS_OK = ["auto", "freein-coder"];
   const want = String(b.model || "").trim();
   let keyOk = false;
+  if (key && rec && rec.uid && /^fi_[0-9a-f]{32}$/.test(key)) {
+    // Their key, their session: the two surfaces spend one allowance from here on.
+    linkUnit(env, { key, person: "u:" + String(rec.uid) });
+  }
   if (key) {
     const c = await keyCached(env, key);
     keyOk = c === null ? await keyWorks(key, env) : c;
@@ -465,6 +592,12 @@ function googleConfig(env) {
 // the check the secret could ever serve. The browser redirect flow (/auth/google) does need the
 // secret to exchange a code, so it stays off until one is set - but the app, which hands us an ID
 // token it got from Google itself, works with the id alone.
+//
+// One thing to know before wondering why a workers.dev origin is authorized on that web client:
+// https://freein-bot-api.zhypixa1.workers.dev is listed as an authorized JavaScript origin on
+// purpose. It is what let Google issue a real ID token to a page on this origin, which is how the
+// first-sign-in path was proved end to end (2 January 2027) rather than assumed. Remove it only
+// if a future test has another way to mint a real token.
 function googleId(env) {
   return String(env.GOOGLE_CLIENT_ID || "").trim();
 }
@@ -807,6 +940,173 @@ async function carryThread(env, fromToken, toToken, sub, code) {
   return n;
 }
 
+// ---- the daily allowance ----
+//
+// The pool lives in the API, because the API is where the tokens are spent and because the key and
+// the bot have to show the same number. The bot never counts: it asks, and it renders a percentage.
+// The person is the account when there is one, and the session when there is not - a session nobody
+// can tie to an account is its own person, which is the honest answer rather than merging strangers.
+// The API bills an install as install:<sha256(id)>, not install:<id>, so the person a code session
+// spends as has to be built the same way or the bot reads a pool nothing is ever written to.
+async function sha256Hex(s) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function personOf(env, rec, sid) {
+  if (rec && rec.uid) return "u:" + String(rec.uid);
+  // An invite-code session spends as the install the API bills it under, which is derived from the
+  // code itself, so asking about the session id would read a pool nothing is ever written to.
+  if (rec && rec.gate && rec.gate.type === "invite" && rec.gate.code) {
+    const install = await installFor(env, "freein-invite|" + String(rec.gate.code).toUpperCase());
+    return "install:" + (await sha256Hex(install)).slice(0, 32);
+  }
+  return "s:" + String(sid || "");
+}
+function internalHeaders(env) {
+  return { "content-type": "application/json", "x-internal-key": String(env.INTERNAL_KEY || "") };
+}
+async function quotaRead(env, person) {
+  // fresh=1: the number a surface shows must be the number the next refusal acts on, so this read
+  // never comes from the API's short cache.
+  const r = await apiCall(env, "/v1/internal/quota?fresh=1&person=" + encodeURIComponent(person), { headers: internalHeaders(env) });
+  if (!r || !r.ok) throw new Error("quota unreadable");
+  return await r.json();
+}
+async function quotaGrantAd(env, person) {
+  const r = await apiCall(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify({ person, ad: true }) });
+  if (!r || !r.ok) throw new Error("grant failed");
+  return await r.json();
+}
+// A key the person holds, and the install their turns run as, both point at the same person, so one
+// allowance follows them across the API and the bot. Nothing here merges two people: the bot only
+// links a unit it has seen used by this signed-in session.
+async function linkUnit(env, body) {
+  try {
+    await apiCall(env, "/v1/internal/link", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
+  } catch {}
+}
+
+// The reset every surface prints: the next midnight in Asia/Bangkok, as an ISO instant. Computed
+// here once so the app, the console and the desktop cannot each roll their own.
+function resetAtISO() {
+  const now = new Date();
+  const bkk = new Date(now.getTime() + 7 * 3600 * 1000);
+  const next = Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth(), bkk.getUTCDate() + 1, 0, 0, 0) - 7 * 3600 * 1000;
+  return new Date(next).toISOString();
+}
+
+async function appQuota(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  const inside = !!(rec && (rec.gate || rec.uid));
+  if (!inside) return json({ ok: true, inside: false, pct: 100, can_topup: false, reset_at: resetAtISO() });
+  try {
+    const q = await quotaRead(env, await personOf(env, rec, sid));
+    return json({ ok: true, inside: true, pct: q.pct, can_topup: !!q.can_topup, ads_left: q.ads_left,
+      reset_at: resetAtISO(), person: await personOf(env, rec, sid) });
+  } catch {
+    // Fail open: an allowance we cannot read is not evidence that someone spent it.
+    return json({ ok: true, inside: true, pct: 100, can_topup: false, unknown: true });
+  }
+}
+
+// A rewarded ad finished, or could not run at all. Both grant: a broken ad must never lock someone
+// out, so nothing here asks for proof.
+async function appReward(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  if (!sid || !rec) return json({ ok: false, error: "no session" }, 401);
+  const person = await personOf(env, rec, sid);
+  try {
+    const j = await quotaGrantAd(env, person);
+    return json({ ok: true, granted: !!j.granted, pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left });
+  } catch {
+    return json({ ok: true, granted: true, pct: 100, unknown: true });
+  }
+}
+
+// A switch for the sign-off: put THIS session's own pool at zero so the exhausted state can be seen
+// without spending a million tokens, and put it back afterwards. Three things keep it harmless -
+// it needs its own token, which is not the internal key and is never sent to a browser; it refuses
+// unless the caller has a session that is inside; and it can only ever touch the pool of the person
+// that session already spends as, so it cannot move anyone else's allowance. A wrong or missing
+// token answers 404, so the route does not advertise itself.
+// What the person signed in here actually holds. One place, so the console page and the app overlay
+// cannot disagree: the address Google gave us, when the account started, how much allowance is left,
+// and how many turns are stored for it.
+async function appAccount(req, env) {
+  const u = new URL(req.url);
+  const askedKey = String(u.searchParams.get("key") || "").trim();
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  const inside = !!(rec && (rec.gate || rec.uid));
+  if (!inside) return json({ ok: false, inside: false }, 401);
+  // One person, resolved once: the allowance read and the key probe must ask about the same pool.
+  const person = await personOf(env, rec, sid);
+  let pct = 100, can_topup = false;
+  try {
+    const q = await quotaRead(env, person);
+    pct = Number(q.pct);
+    if (!isFinite(pct)) pct = 100;
+    can_topup = !!q.can_topup;
+  } catch {
+    // An allowance we cannot read is not evidence that it is spent.
+    pct = 100;
+  }
+  // Whether the key this device holds already belongs to the account's allowance. The worker never
+  // stores a person's key, so the page says which one it has and the API answers for that unit.
+  let keyLinked = null;
+  if (/^fi_[0-9a-f]{32}$/.test(askedKey)) {
+    try {
+      const unit = "key:" + (await sha256Hex(askedKey)).slice(0, 32);
+      const r = await apiCall(env, "/v1/internal/quota?fresh=1&person=" + encodeURIComponent(person) + "&unit=" + encodeURIComponent(unit), { headers: internalHeaders(env) });
+      const j = await r.json();
+      keyLinked = typeof j.linked === "boolean" ? j.linked : null;
+    } catch (e) {
+      keyLinked = null;
+      console.error("freein bot: key link probe failed: " + String((e && e.message) || e).slice(0, 160));
+    }
+  }
+  const msgs = ((rec && rec.msgs) || []).filter(function (m) { return m && m.text; });
+  return json({
+    ok: true,
+    email: (rec && rec.email) || null,
+    kind: rec && rec.uid ? "google" : "invite code",
+    since: rec && rec.gate && rec.gate.at ? String(rec.gate.at).slice(0, 10) : null,
+    turns: msgs.length,
+    has_key: /^fi_[0-9a-f]{32}$/.test(askedKey),
+    key_linked: keyLinked,
+    pct: pct,
+    can_topup: can_topup,
+    recent: msgs.slice(-5).map(function (m) {
+      return { role: m.role || "", text: String(m.text).slice(0, 200) };
+    }),
+  });
+}
+
+async function appQuotaTest(req, env) {
+  // The operator's key, or the dedicated test key this worker already holds: both are secrets on
+  // this worker and neither is reachable from a page.
+  const got = String(req.headers.get("x-quota-test-key") || req.headers.get("x-test-key") || "");
+  const want = String(env.QUOTA_TEST_KEY || "");
+  const alt = String(env.TEST_SESSION_KEY || "");
+  if (!got || (got !== want && got !== alt)) return json({ ok: false }, 404);
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  if (!sid || !rec || !(rec.gate || rec.uid)) return json({ ok: false, error: "no session" }, 401);
+  const person = await personOf(env, rec, sid);
+  const b = await req.json().catch(() => ({}));
+  const mode = String((b && b.mode) || "spent");
+  const body = mode === "clear" ? { person, reset: true } : { person, set_tokens: 1000000 };
+  try {
+    const r = await apiCall(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
+    const j = await r.json();
+    return json({ ok: true, mode, scope: "this session's own pool", pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left });
+  } catch {
+    return json({ ok: false, error: "the allowance could not be set" }, 503);
+  }
+}
+
 async function appMe(req, env) {
   const sid = await readSid(req, env);
   let rec = sid ? await sessGet(env, sid) : null;
@@ -824,6 +1124,17 @@ async function appMe(req, env) {
       const t = await inviteToken(env, rec.gate.code);
       if (t.token) rec = (await sessPut(env, sid, { token: t.token, token_expires_in: t.expires_in, token_at: Date.now() })) || rec;
     }
+  }
+  // One allowance per person: if this session is signed in, the install its turns are billed under
+  // belongs to that person, and so does a key the person has already used here. Best effort - a
+  // link that cannot be written leaves both surfaces with their own pool, which is the safe side.
+  if (rec && rec.uid) {
+    // The install a signed-in account's turns are billed under is derived from the account itself,
+    // so it can be named without storing anything extra.
+    const install = await installFor(env, "freein-acct|" + String(rec.uid));
+    // Awaited: a link that is only fired and forgotten dies with the response, and without it a key
+    // minted by this person has no account to join.
+    await linkUnit(env, { install, person: "u:" + String(rec.uid) });
   }
   return json({
     ok: true, inside, anon: !inside,
@@ -959,6 +1270,53 @@ async function verifyIdToken(env, idToken) {
   return { sub: String(payload.sub), email: String(payload.email || ""), name: String(payload.name || "") };
 }
 
+// A device that signs in for the first time gets the account's thread, not an empty one. The turns
+// already live at the API under the account's own credential, so this reads them once at sign-in and
+// puts them in this device's session; nothing polls for them afterwards.
+// One turn written to the account's own memory at the API, under the credential this session holds.
+// Idempotent by id, so a poll that sees the same answer twice writes it once. Never fatal: a turn
+// that cannot be written must not cost the person their reply.
+async function memAppend(env, token, turn, role, text, ts, id) {
+  if (!token || !text) return false;
+  try {
+    const r = await apiCall(env, "/v1/memory/append", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ text: String(text).slice(0, 8000), role, turn, ts, id, surface: "app" }),
+    });
+    return !!r.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function seedThread(env, sid, token) {
+  if (!sid || !token) return 0;
+  try {
+    const r = await apiCall(env, "/v1/memory/all?limit=40", { headers: { authorization: "Bearer " + token } });
+    const j = await r.json();
+    const rows = Array.isArray(j && j.data) ? j.data.slice() : [];
+    if (!rows.length) return 0;
+    const cur = await sessGet(env, sid);
+    if (cur && Array.isArray(cur.msgs) && cur.msgs.length) return 0;
+    rows.sort((a, b) => (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0));
+    const msgs = rows.map(function (x) {
+      const role = String((x && x.role) || "user");
+      return {
+        role: role === "assistant" || role === "bot" ? "bot" : "user",
+        text: String((x && x.text) || ""),
+        at: new Date(Number(x && x.ts) || Date.now()).toISOString(),
+      };
+    }).filter(function (m) { return m.text; });
+    if (!msgs.length) return 0;
+    await sessPut(env, sid, { msgs: msgs.slice(-40), seeded_from_account: Date.now() });
+    return msgs.length;
+  } catch (e) {
+    console.error("freein bot: could not seed the thread from the account: " + String((e && e.message) || e).slice(0, 120));
+    return 0;
+  }
+}
+
 async function appClaim(req, env) {
   let b = {};
   try { b = await req.json(); } catch {}
@@ -966,6 +1324,12 @@ async function appClaim(req, env) {
   // A Google identity, verified here before anything is created. With one, the code is only
   // needed the first time: an account that already exists signs in without spending another.
   const idToken = String(b.id_token || "").trim();
+  // The switch above, applied where a code would otherwise be spent: refused before anything is
+  // read, written or minted, so a code that arrives after the door closes leaves no trace.
+  if (code && !idToken && !INVITE_CODES_ON) {
+    return json({ ok: false, code: "invite_off", need_google: true,
+      error: "Invite codes are closed. Sign in with Google to keep going." }, 403);
+  }
   // The credential this device already holds, from an earlier code claim. The app carries a token
   // and not this worker's cookie, so without it a phone that claimed with a code could not hand
   // its thread over at sign-in. Taken from the body or from the Authorization header.
@@ -1042,7 +1406,7 @@ async function appClaim(req, env) {
     }
     if (!tok) {
       const why = r.why === "unknown" && looksLikeAdminKey(b.code)
-        ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+        ? "That is the admin key, not an invite code."
         : r.why === "unknown" ? "That code is not one of ours."
         : r.why === "revoked" ? "That code was switched off."
         : r.why === "used" ? "That code has been used already."
@@ -1075,6 +1439,16 @@ async function appClaim(req, env) {
         429
       );
     }
+    // One row per account created, so the door can be watched now that a code does not gate it.
+    // Never fatal: a claim that works but is not counted is better than a claim refused because a
+    // counter was down, and the miss shows up as a day with fewer creations than accounts.
+    try {
+      await apiCall(env, "/v1/internal/acct", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-internal-key": String(env.INTERNAL_KEY || "") },
+        body: JSON.stringify({ ip: String(req.headers.get("cf-connecting-ip") || ""), sub: acct.sub, kind: "created" }),
+      });
+    } catch {}
     try {
       // The subject has to be on the URL: the record is keyed by it, and a create without it was
       // answered with ok:false and nothing was stored.
@@ -1103,6 +1477,9 @@ async function appClaim(req, env) {
     token_expires_in: tok.expires_in || undefined,
     token_at: tok.token ? Date.now() : undefined,
   });
+  // A second device signing in sees the account's thread: the same turns, in the same order, before
+  // it says a word of its own.
+  if (acct && tok && tok.token) await seedThread(env, sid, tok.token);
   return withCookie(
     json({
       ok: true,
@@ -1186,7 +1563,7 @@ async function botEnter(req, env) {
   try { rec = (await (await queue(env).fetch("https://q/code?c=" + encodeURIComponent(code))).json()).rec; } catch {}
   if (!rec || rec.revoked) {
     const msg = looksLikeAdminKey(b.code)
-      ? "That is the admin key, not an invite code. The admin key opens /codes, where codes are made; an invite code is six characters."
+      ? "That is the admin key, not an invite code."
       : "That code is not one of ours.";
     return json({ ok: false, error: msg }, 403);
   }
@@ -1302,11 +1679,23 @@ async function studioAlive(env) {
   return !!t && Date.now() - Number(t) < 90000;
 }
 
+// One update per call, claimed for one runner. The query string and the header are both accepted
+// so a runner does not have to be rewritten to be identified: `x-studio-runner` (or `?owner=`) is
+// the runner's name, `?lease_ms=` how long it may hold the turn, `?max=` how many it may take
+// (one by default, and one is what keeps per-person order).
 async function studioPull(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
-  const r = await queue(env).fetch("https://q/pull");
+  const u = new URL(req.url);
+  const qs = new URLSearchParams();
+  const owner = String(req.headers.get("x-studio-runner") || u.searchParams.get("owner") || "").slice(0, 64);
+  if (owner) qs.set("owner", owner);
+  for (const k of ["lease_ms", "max"]) {
+    const v = u.searchParams.get(k);
+    if (v) qs.set(k, v);
+  }
+  const r = await queue(env).fetch("https://q/pull?" + qs.toString());
   const j = await r.json();
-  return json({ ok: true, updates: j.updates || [], alive: true });
+  return json({ ok: true, updates: j.updates || [], lease_ms: j.lease_ms || null, alive: true });
 }
 
 // The sponsor line under an answer: one line from the same catalog the terminal surfaces read.
@@ -1438,11 +1827,16 @@ async function studioReply(req, env) {
       await appLastPut(convKey, item);
     }
     await sponsorImpression(env, ad);
+    // The turn is answered, so its claim is done: without this the lease would expire and the
+    // same message would be handed to another runner, which is the double answer this whole
+    // mechanism exists to prevent.
+    try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ chat: chatId }) }); } catch {}
     return json({ ok: true, app: true, ad: !!ad });
   }
   const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text, disable_web_page_preview: true });
   if (r.ok) await sponsorImpression(env, ad);
   await env.BOTKV.put("tg_last_reply", JSON.stringify({ at: new Date().toISOString(), chat: String(b.chat_id), text, ad: !!ad }), { expirationTtl: 3600 });
+  try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ chat: chatId }) }); } catch {}
   return json({ ok: r.ok, status: r.status, ad: !!ad });
 }
 
@@ -1488,10 +1882,14 @@ export class Queue {
     const url = new URL(req.url);
     if (url.pathname === "/push") {
       const item = await req.json();
+      // Every update gets an id and a time at the door: a claim has to name what it took, and
+      // the order a person's turns come out in is the order they went in.
+      if (!item.id) item.id = "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      if (!item.ts) item.ts = Date.now();
       const list = (await this.state.storage.get("q")) || [];
       list.push(item);
       await this.state.storage.put("q", list.slice(-50));
-      return json({ ok: true, n: list.length });
+      return json({ ok: true, n: list.length, id: item.id });
     }
     // One live turn: the runner appends, the page reads from where it left off. Bounded to the
     // last 400 events and swept after two hours, so a busy day cannot grow this without end.
@@ -1801,10 +2199,61 @@ export class Queue {
       for (const [k, v] of all) out[k.slice(5)] = v;
       return json({ ok: true, codes: out });
     }
+    // A claim, not a peek. Three runners pull at the same instant and each update goes to exactly
+    // one of them: the read and the write happen inside one storage transaction, which is the only
+    // place in this service where "still unclaimed" and "mark it claimed" are the same step. The
+    // lease is what keeps a runner that dies mid-turn from stranding an update: past `lease_until`
+    // the update is claimable again, and a reply that lands first removes it, so a dead runner
+    // costs a retry rather than a lost message or a second answer.
     if (url.pathname === "/pull") {
-      const list = (await this.state.storage.get("q")) || [];
-      if (list.length) await this.state.storage.put("q", []);
-      return json({ ok: true, updates: list });
+      const owner = String(url.searchParams.get("owner") || "").slice(0, 64) || ("runner-" + Math.random().toString(36).slice(2, 10));
+      const leaseMs = Math.max(5000, Math.min(600000, Number(url.searchParams.get("lease_ms")) || 120000));
+      const max = Math.max(1, Math.min(5, Number(url.searchParams.get("max")) || 1));
+      const claimed = await this.state.storage.transaction(async (txn) => {
+        const list = (await txn.get("q")) || [];
+        const now = Date.now();
+        // One person at a time. A chat with a turn still leased gets nothing more, so a second
+        // message can never be answered before the first; different people are different chats
+        // and go out together.
+        const busy = new Set();
+        for (const it of list) if (Number(it.lease_until) > now) busy.add(String(it.chat || ""));
+        const out = [];
+        const kept = [];
+        for (const it of [...list].sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0))) {
+          const free = !(Number(it.lease_until) > now);
+          if (out.length < max && free && !busy.has(String(it.chat || ""))) {
+            const hit = { ...it, lease_until: now + leaseMs, owner, attempts: Number(it.attempts || 0) + 1 };
+            out.push(hit);
+            busy.add(String(it.chat || ""));
+            kept.push(hit);
+          } else kept.push(it);
+        }
+        await txn.put("q", kept.slice(-50));
+        return out;
+      });
+      return json({ ok: true, updates: claimed, lease_ms: leaseMs });
+    }
+    // Done with an update: by id when the runner knows which one it took, by chat when it only
+    // knows who it answered, which is the shape the reply already carries.
+    if (url.pathname === "/ack" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const id = String(b.id || "");
+      const chat = String(b.chat || "");
+      if (!id && !chat) return json({ ok: false, error: "id or chat required" }, 400);
+      const done = await this.state.storage.transaction(async (txn) => {
+        const list = (await txn.get("q")) || [];
+        let hit = null;
+        const kept = [];
+        for (const it of list) {
+          // The oldest match wins: a person's turns leave in the order they arrived.
+          const match = !hit && (id ? String(it.id || "") === id : String(it.chat || "") === chat);
+          if (match) { hit = it; continue; }
+          kept.push(it);
+        }
+        if (hit) await txn.put("q", kept);
+        return hit;
+      });
+      return json({ ok: true, removed: done ? String(done.id || "") : "" });
     }
     return json({ ok: false }, 404);
   }
@@ -1833,15 +2282,26 @@ export default {
       let drained = 0;
       try {
         if (!(await studioAlive(env))) {
-          const r = await (await queue(env).fetch("https://q/pull")).json();
+          // The drain claims like a runner does, up to five at a time and under its own name, and
+          // acks each one it has handled. Without the ack the lease would expire and the Studio
+          // would be handed a message GitHub already answered.
+          const r = await (await queue(env).fetch("https://q/pull?owner=cron&max=5")).json();
           for (const u of (r.updates || [])) {
             // Only the Studio can answer a message typed into the page, and a slept Studio drains
             // its queue when it wakes. Every app message is held back here: the old check matched
             // only the literal chat "app", but a real page message is "app:<session>" or
             // "app:tok-<token>", so it was shipped to GitHub, which never answered it, and the
             // page sat on "queued" forever.
-            if (String(u.who) === "app" || String(u.chat || "").startsWith("app")) { await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(u) }); continue; }
+            if (String(u.who) === "app" || String(u.chat || "").startsWith("app")) {
+              const back = { ...u };
+              delete back.lease_until;
+              delete back.owner;
+              await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(back) });
+              try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
+              continue;
+            }
             await dispatch(env, "bot", { text: String(u.text || "").slice(0, 800), key: env.DEMO_KEY || "", allow: "1", kind: "telegram", tg_chat: String(u.chat || ""), tg_msg: String(u.message_id || "") });
+            try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
             drained++;
           }
         }
@@ -1945,7 +2405,22 @@ export default {
       const sid = await readSid(req, env);
       const rec = sid ? await sessGet(env, sid) : null;
       const inside = !!(rec && (rec.gate || rec.uid));
-      return new Response(inside ? APP : APP_LOCK, {
+      // The Google client id goes into the gate page at serve time: it is public, and putting it
+      // there means the page never carries a stale copy of it.
+      const html = (inside ? APP : APP_LOCK).split("__GOOGLE_CLIENT_ID__").join(String(env.GOOGLE_CLIENT_ID || ""));
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+    // The account console: the same person's own data on one page. Served to a session that is
+    // inside it and to nobody else; a request without one is sent to the app, which draws the gate.
+    if (url.pathname === "/account") {
+      const asid = await readSid(req, env);
+      const arec = asid ? await sessGet(env, asid) : null;
+      if (!(arec && (arec.gate || arec.uid))) {
+        return Response.redirect("https://freein-ai.pages.dev/app", 302);
+      }
+      return new Response(ACCOUNT, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });
     }
@@ -2044,6 +2519,38 @@ export default {
       let last = null;
       try { last = (await (await queue(env).fetch("https://q/last?k=" + encodeURIComponent(conv))).json()).last; } catch {}
       if (!last) last = await appLastGet(env, conv);
+      // The answer goes into the account's memory the first time a page reads it, keyed by the
+      // answer's own timestamp: every later poll sees the same key and writes nothing. This is what
+      // makes a second device's thread the same thread.
+      if (last && last.text && rec0 && rec0.token) {
+        const key = "a" + String(last.at || "").replace(/[^0-9]/g, "").slice(0, 17);
+        const turn = String(rec0.turn || "main");
+        const ts = Math.floor(new Date(last.at || Date.now()).getTime() / 1000) || Math.floor(Date.now() / 1000);
+        if (rec0.last_mem_key !== key) {
+          await memAppend(env, rec0.token, turn, "assistant", String(last.text).slice(0, 8000), ts, key);
+          // The answer joins this device's copy of the thread too, under the same turn: without it
+          // the thread is only ever half a conversation and cannot be named.
+          const after = (await sessPut(env, sid0, { last_mem_key: key },
+            [{ role: "bot", text: String(last.text).slice(0, 800), at: last.at || new Date().toISOString(), turn }])) || rec0;
+          // Named after the answer has landed, never before, and only when this thread has no name
+          // yet: one model call per thread, not one per message.
+          const threads = (after && after.threads) || {};
+          // At most one naming attempt a minute: a refused call (the API's own rate limit) must not
+          // turn every message into another refused call. The next turn tries again.
+          const lastTry = Number((after && after.named_try_at) || 0);
+          const held = threads[turn] && threads[turn].title ? String(threads[turn].title) : "";
+          const usable = held && !/[<>]/.test(held);
+          if (!usable && Date.now() - lastTry > 60000) {
+            await sessPut(env, sid0, { named_try_at: Date.now() });
+            const named = await nameThread(env, after, after.token, turn);
+            if (named) {
+              const nextThreads = Object.assign({}, threads);
+              nextThreads[turn] = named;
+              await sessPut(env, sid0, { threads: nextThreads });
+            }
+          }
+        }
+      }
       let photo_at = null;
       try { photo_at = (await (await queue(env).fetch("https://q/photo-meta?k=" + encodeURIComponent(conv))).json()).at || null; } catch {}
       return json({ ok: true, alive: await studioAlive(env), last, photo_at });
@@ -2057,6 +2564,106 @@ export default {
     if (url.pathname === "/auth/google/callback" && req.method === "GET") return googleCallback(req, env, url);
     if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
+    if (url.pathname === "/api/app/quota") return appQuota(req, env);
+    if (url.pathname === "/api/app/threads") {
+      const tsid = await readSid(req, env);
+      const trec = tsid ? await sessGet(env, tsid) : null;
+      if (!trec || !(trec.gate || trec.uid)) return json({ ok: false, inside: false }, 401);
+      const names = trec.threads || {};
+      const byTurn = {};
+      ((trec.msgs) || []).forEach(function (m) {
+        if (!m || !m.text) return;
+        const t = String(m.turn || "main");
+        const row = byTurn[t] || (byTurn[t] = { id: t, messages: 0, updated_at: 0, first: "" });
+        row.messages++;
+        const at = Date.parse(m.at || "") || 0;
+        if (at > row.updated_at) row.updated_at = at;
+        if (!row.first && m.role === "user") row.first = String(m.text).slice(0, 80);
+      });
+      const rows = Object.keys(byTurn).map(function (t) {
+        const r = byTurn[t];
+        const meta = names[t] || {};
+        // A stored placeholder is not a name: better no title than "<name>" on a screen.
+        const cleanTitle = meta.title && !/[<>]/.test(String(meta.title)) ? String(meta.title) : null;
+        const cleanGroup = meta.group && !/[<>]/.test(String(meta.group)) ? String(meta.group) : null;
+        return {
+          id: t,
+          title: cleanTitle,
+          group: cleanGroup,
+          messages: r.messages,
+          updated_at: new Date(r.updated_at || Date.now()).toISOString(),
+          preview: r.first,
+        };
+      }).sort(function (a, b) { return (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0); });
+      return json({ ok: true, current: String(trec.turn || "main"), threads: rows });
+    }
+    if (url.pathname === "/api/app/account") return appAccount(req, env);
+    if (url.pathname === "/api/app/reward" && req.method === "POST") return appReward(req, env);
+    if (url.pathname === "/api/app/quota/test" && req.method === "POST") return appQuotaTest(req, env);
+    if (url.pathname === "/elo-sdk.js") {
+      return new Response(ELO_SDK, {
+        headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=86400" },
+      });
+    }
+    // A throwaway session for a screenshot: a synthetic person with its own pool, handed over as a
+    // single-use URL that lives ten minutes. Internal-key only, so it is not a door into the product;
+    // it exists so a demo never uses a real person's account.
+    if (url.pathname === "/api/test/session" && req.method === "POST") {
+      const want = String(env.TEST_SESSION_KEY || env.INTERNAL_KEY || "");
+      if (!want || String(req.headers.get("x-test-key") || req.headers.get("x-internal-key") || "") !== want) return json({ ok: false }, 404);
+      let tb = {}; try { tb = await req.json(); } catch {}
+      const slug = b64u(crypto.getRandomValues(new Uint8Array(12))).replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
+      const sub = "test-" + slug.slice(0, 8);
+      const tok = await accountToken(env, sub);
+      const made = await newSid(env);
+      await sessPut(env, made.id, {
+        gate: { type: "account", code: "", sub, at: new Date().toISOString() },
+        uid: sub, email: null,
+        token: tok.token || undefined, token_expires_in: tok.expires_in || undefined,
+        token_at: tok.token ? Date.now() : undefined, test: true,
+      });
+      const life = Math.max(60, Math.min(900, Number(tb.minutes || 10) * 60));
+      // The cookie carries <id>.<signature>; the session itself is stored under the id alone, so the
+      // signed value is what has to be handed over or the cookie will not verify.
+      const fbs = String(made.cookie || "").split(";")[0].replace(/^fbs=/, "");
+      await env.BOTKV.put("test:" + slug, JSON.stringify({
+        sid: made.id, fbs: fbs || made.id, token: tok.token || "", person: "u:" + sub, expires: Date.now() + life * 1000,
+      }), { expirationTtl: Math.max(60, life) });
+      return json({ ok: true, url: "https://freein-bot-api.zhypixa1.workers.dev/t/" + slug, slug, minutes: Math.round(life / 60), person: "u:" + sub });
+    }
+    if (url.pathname === "/api/test/session/delete" && req.method === "POST") {
+      const dgot = String(req.headers.get("x-test-key") || req.headers.get("x-internal-key") || "");
+      const dwant = String(env.TEST_SESSION_KEY || env.INTERNAL_KEY || "");
+      if (!dwant || dgot !== dwant) return json({ ok: false }, 404);
+      let db = {}; try { db = await req.json(); } catch {}
+      const slug = String(db.slug || "");
+      if (!slug) return json({ ok: false, error: "slug required" }, 400);
+      const raw = await env.BOTKV.get("test:" + slug);
+      await env.BOTKV.delete("test:" + slug);
+      let gone = false;
+      if (raw) {
+        try {
+          const o = JSON.parse(raw);
+          await queue(env).fetch("https://q/sess?sid=" + encodeURIComponent(o.sid), { method: "DELETE" });
+          gone = true;
+        } catch {}
+      }
+      return json({ ok: true, deleted: !!raw, session_deleted: gone });
+    }
+    if (url.pathname.indexOf("/t/") === 0 && req.method === "GET") {
+      const slug = url.pathname.slice(3).replace(/[^A-Za-z0-9]/g, "");
+      const raw = slug ? await env.BOTKV.get("test:" + slug) : null;
+      if (!raw) return new Response("expired or already used\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      await env.BOTKV.delete("test:" + slug);
+      let o = {};
+      try { o = JSON.parse(raw); } catch {}
+      if (!o.sid || Date.now() > Number(o.expires || 0)) {
+        return new Response("expired or already used\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      }
+      return new Response("fbs=" + (o.fbs || o.sid) + "\ntoken=" + (o.token || "") + "\nperson=" + (o.person || "") + "\n", {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
     if (url.pathname === "/api/app/claim" && req.method === "POST") return appClaim(req, env);
     if (url.pathname === "/api/app/delete" && req.method === "POST") return appDelete(req, env);
     if (url.pathname === "/api/app/key" && req.method === "POST") return keyCheck(req, env);
@@ -2080,7 +2687,6 @@ export default {
       src: env.ADSTERRA_SRC || ("https://bauval.org/22/" + (env.ADSTERRA_KEY || "cae4ae73509fd8b5a431500af06a0890")),
       w: 320, h: 50 });
     if (url.pathname === "/api/app/out" && req.method === "POST") return appOut(req, env);
-    if (url.pathname === "/codes") return codesPage(req, env);
     if ((url.pathname === "/api/bot/enter" || url.pathname === "/api/codes/enter") && req.method === "POST") return botEnter(req, env);
     if (url.pathname === "/api/app/clear" && req.method === "POST") {
       if (!(await adminOk(req, env))) return json({ ok: false }, 404);

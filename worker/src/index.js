@@ -1679,11 +1679,23 @@ async function studioAlive(env) {
   return !!t && Date.now() - Number(t) < 90000;
 }
 
+// One update per call, claimed for one runner. The query string and the header are both accepted
+// so a runner does not have to be rewritten to be identified: `x-studio-runner` (or `?owner=`) is
+// the runner's name, `?lease_ms=` how long it may hold the turn, `?max=` how many it may take
+// (one by default, and one is what keeps per-person order).
 async function studioPull(req, env) {
   if (!studioAuth(req, env)) return json({ ok: false }, 401);
-  const r = await queue(env).fetch("https://q/pull");
+  const u = new URL(req.url);
+  const qs = new URLSearchParams();
+  const owner = String(req.headers.get("x-studio-runner") || u.searchParams.get("owner") || "").slice(0, 64);
+  if (owner) qs.set("owner", owner);
+  for (const k of ["lease_ms", "max"]) {
+    const v = u.searchParams.get(k);
+    if (v) qs.set(k, v);
+  }
+  const r = await queue(env).fetch("https://q/pull?" + qs.toString());
   const j = await r.json();
-  return json({ ok: true, updates: j.updates || [], alive: true });
+  return json({ ok: true, updates: j.updates || [], lease_ms: j.lease_ms || null, alive: true });
 }
 
 // The sponsor line under an answer: one line from the same catalog the terminal surfaces read.
@@ -1815,11 +1827,16 @@ async function studioReply(req, env) {
       await appLastPut(convKey, item);
     }
     await sponsorImpression(env, ad);
+    // The turn is answered, so its claim is done: without this the lease would expire and the
+    // same message would be handed to another runner, which is the double answer this whole
+    // mechanism exists to prevent.
+    try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ chat: chatId }) }); } catch {}
     return json({ ok: true, app: true, ad: !!ad });
   }
   const r = await tg(env, "sendMessage", { chat_id: String(b.chat_id), text, disable_web_page_preview: true });
   if (r.ok) await sponsorImpression(env, ad);
   await env.BOTKV.put("tg_last_reply", JSON.stringify({ at: new Date().toISOString(), chat: String(b.chat_id), text, ad: !!ad }), { expirationTtl: 3600 });
+  try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ chat: chatId }) }); } catch {}
   return json({ ok: r.ok, status: r.status, ad: !!ad });
 }
 
@@ -1865,10 +1882,14 @@ export class Queue {
     const url = new URL(req.url);
     if (url.pathname === "/push") {
       const item = await req.json();
+      // Every update gets an id and a time at the door: a claim has to name what it took, and
+      // the order a person's turns come out in is the order they went in.
+      if (!item.id) item.id = "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      if (!item.ts) item.ts = Date.now();
       const list = (await this.state.storage.get("q")) || [];
       list.push(item);
       await this.state.storage.put("q", list.slice(-50));
-      return json({ ok: true, n: list.length });
+      return json({ ok: true, n: list.length, id: item.id });
     }
     // One live turn: the runner appends, the page reads from where it left off. Bounded to the
     // last 400 events and swept after two hours, so a busy day cannot grow this without end.
@@ -2178,10 +2199,61 @@ export class Queue {
       for (const [k, v] of all) out[k.slice(5)] = v;
       return json({ ok: true, codes: out });
     }
+    // A claim, not a peek. Three runners pull at the same instant and each update goes to exactly
+    // one of them: the read and the write happen inside one storage transaction, which is the only
+    // place in this service where "still unclaimed" and "mark it claimed" are the same step. The
+    // lease is what keeps a runner that dies mid-turn from stranding an update: past `lease_until`
+    // the update is claimable again, and a reply that lands first removes it, so a dead runner
+    // costs a retry rather than a lost message or a second answer.
     if (url.pathname === "/pull") {
-      const list = (await this.state.storage.get("q")) || [];
-      if (list.length) await this.state.storage.put("q", []);
-      return json({ ok: true, updates: list });
+      const owner = String(url.searchParams.get("owner") || "").slice(0, 64) || ("runner-" + Math.random().toString(36).slice(2, 10));
+      const leaseMs = Math.max(5000, Math.min(600000, Number(url.searchParams.get("lease_ms")) || 120000));
+      const max = Math.max(1, Math.min(5, Number(url.searchParams.get("max")) || 1));
+      const claimed = await this.state.storage.transaction(async (txn) => {
+        const list = (await txn.get("q")) || [];
+        const now = Date.now();
+        // One person at a time. A chat with a turn still leased gets nothing more, so a second
+        // message can never be answered before the first; different people are different chats
+        // and go out together.
+        const busy = new Set();
+        for (const it of list) if (Number(it.lease_until) > now) busy.add(String(it.chat || ""));
+        const out = [];
+        const kept = [];
+        for (const it of [...list].sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0))) {
+          const free = !(Number(it.lease_until) > now);
+          if (out.length < max && free && !busy.has(String(it.chat || ""))) {
+            const hit = { ...it, lease_until: now + leaseMs, owner, attempts: Number(it.attempts || 0) + 1 };
+            out.push(hit);
+            busy.add(String(it.chat || ""));
+            kept.push(hit);
+          } else kept.push(it);
+        }
+        await txn.put("q", kept.slice(-50));
+        return out;
+      });
+      return json({ ok: true, updates: claimed, lease_ms: leaseMs });
+    }
+    // Done with an update: by id when the runner knows which one it took, by chat when it only
+    // knows who it answered, which is the shape the reply already carries.
+    if (url.pathname === "/ack" && req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const id = String(b.id || "");
+      const chat = String(b.chat || "");
+      if (!id && !chat) return json({ ok: false, error: "id or chat required" }, 400);
+      const done = await this.state.storage.transaction(async (txn) => {
+        const list = (await txn.get("q")) || [];
+        let hit = null;
+        const kept = [];
+        for (const it of list) {
+          // The oldest match wins: a person's turns leave in the order they arrived.
+          const match = !hit && (id ? String(it.id || "") === id : String(it.chat || "") === chat);
+          if (match) { hit = it; continue; }
+          kept.push(it);
+        }
+        if (hit) await txn.put("q", kept);
+        return hit;
+      });
+      return json({ ok: true, removed: done ? String(done.id || "") : "" });
     }
     return json({ ok: false }, 404);
   }
@@ -2210,15 +2282,26 @@ export default {
       let drained = 0;
       try {
         if (!(await studioAlive(env))) {
-          const r = await (await queue(env).fetch("https://q/pull")).json();
+          // The drain claims like a runner does, up to five at a time and under its own name, and
+          // acks each one it has handled. Without the ack the lease would expire and the Studio
+          // would be handed a message GitHub already answered.
+          const r = await (await queue(env).fetch("https://q/pull?owner=cron&max=5")).json();
           for (const u of (r.updates || [])) {
             // Only the Studio can answer a message typed into the page, and a slept Studio drains
             // its queue when it wakes. Every app message is held back here: the old check matched
             // only the literal chat "app", but a real page message is "app:<session>" or
             // "app:tok-<token>", so it was shipped to GitHub, which never answered it, and the
             // page sat on "queued" forever.
-            if (String(u.who) === "app" || String(u.chat || "").startsWith("app")) { await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(u) }); continue; }
+            if (String(u.who) === "app" || String(u.chat || "").startsWith("app")) {
+              const back = { ...u };
+              delete back.lease_until;
+              delete back.owner;
+              await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(back) });
+              try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
+              continue;
+            }
             await dispatch(env, "bot", { text: String(u.text || "").slice(0, 800), key: env.DEMO_KEY || "", allow: "1", kind: "telegram", tg_chat: String(u.chat || ""), tg_msg: String(u.message_id || "") });
+            try { await queue(env).fetch("https://q/ack", { method: "POST", body: JSON.stringify({ id: String(u.id || "") }) }); } catch {}
             drained++;
           }
         }
