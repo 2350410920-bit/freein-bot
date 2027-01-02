@@ -903,6 +903,15 @@
   }
   function openQuota() {
     var box = $("#quota"); if (!box || !QUOTA_ON) return;
+    // Sit just above the composer, whatever the composer's height is today (it changes with the ad
+    // strip and the safe area). Fixed positioning, so nothing moves; measured at open, so nothing
+    // covers the input.
+    var c = document.getElementById("composer");
+    if (c) {
+      var r = c.getBoundingClientRect();
+      var gap = Math.max(8, Math.round(window.innerHeight - r.top + 8));
+      box.style.bottom = gap + "px";
+    }
     box.hidden = false;
     if (quotaHideTimer) clearTimeout(quotaHideTimer);
     quotaHideTimer = setTimeout(closeQuota, 6000);
