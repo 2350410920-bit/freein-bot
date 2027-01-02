@@ -2493,10 +2493,13 @@ export default {
       const rows = Object.keys(byTurn).map(function (t) {
         const r = byTurn[t];
         const meta = names[t] || {};
+        // A stored placeholder is not a name: better no title than "<name>" on a screen.
+        const cleanTitle = meta.title && !/[<>]/.test(String(meta.title)) ? String(meta.title) : null;
+        const cleanGroup = meta.group && !/[<>]/.test(String(meta.group)) ? String(meta.group) : null;
         return {
           id: t,
-          title: meta.title || null,
-          group: meta.group || null,
+          title: cleanTitle,
+          group: cleanGroup,
           messages: r.messages,
           updated_at: new Date(r.updated_at || Date.now()).toISOString(),
           preview: r.first,
