@@ -623,6 +623,24 @@ async function appSession(req, env) {
 // written down, and leaves a receipt of counts and a hash. Then the sign-in record, which holds the
 // only copy of the email address and the Google subject. Then the session itself, so the device
 // that asked is signed out rather than left holding a key to nothing.
+// Who may create an account now that a code no longer gates it. Counters live in the Durable
+// Object, which is the one store here with room for them: KV is capped at a thousand writes a day.
+async function claimLimit(env, req, sub) {
+  try {
+    const ip = String(req.headers.get("cf-connecting-ip") || "unknown");
+    const r = await queue(env).fetch("https://q/limit", {
+      method: "POST",
+      body: JSON.stringify({ ip, sub }),
+    });
+    return await r.json();
+  } catch {
+    // A limiter that cannot count must not become a door that refuses everyone, but it must not
+    // become an open door either: allow, and say so in the log.
+    try { console.error("freein bot: claim limiter unavailable, allowing one new account"); } catch {}
+    return { ok: true, degraded: true };
+  }
+}
+
 async function appDelete(req, env) {
   const sid = await readSid(req, env);
   const rec = sid ? await sessGet(env, sid) : null;
@@ -948,6 +966,12 @@ async function appClaim(req, env) {
   // A Google identity, verified here before anything is created. With one, the code is only
   // needed the first time: an account that already exists signs in without spending another.
   const idToken = String(b.id_token || "").trim();
+  // The credential this device already holds, from an earlier code claim. The app carries a token
+  // and not this worker's cookie, so without it a phone that claimed with a code could not hand
+  // its thread over at sign-in. Taken from the body or from the Authorization header.
+  const authBearer = ((/^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "") || [, ""])[1] || "").trim();
+  const bodyCarry = String(b.carry_token || "").trim();
+  const carryToken = /^fi_s_[A-Za-z0-9_.-]+$/.test(bodyCarry) ? bodyCarry : /^fi_s_[A-Za-z0-9_.-]+$/.test(authBearer) ? authBearer : "";
   let acct = null;
   if (idToken) {
     const v = await verifyIdToken(env, idToken);
@@ -975,7 +999,10 @@ async function appClaim(req, env) {
   if (acct) {
     try { heldAcct = (await (await queue(env).fetch("https://q/acct?sub=" + encodeURIComponent(acct.sub))).json()).acct; } catch {}
   }
-  if (!code && !(acct && heldAcct)) return json({ ok: false, code: "empty", error: "Enter the code first." }, 400);
+  // The invite code is no longer the way in: a verified Google identity is enough, first time or
+  // any time after. A code is still accepted if a build in the wild sends one, and a code-only
+  // claim still works, so nothing already installed breaks.
+  if (!code && !acct) return json({ ok: false, code: "empty", error: "Sign in with Google to continue." }, 400);
   let sid = await readSid(req, env), ck = null;
   if (!sid) { const n = await newSid(env); sid = n.id; ck = n.cookie; }
   // A session that already holds this code is re-claiming, not claiming. The token a claim issues
@@ -986,9 +1013,9 @@ async function appClaim(req, env) {
   const held = await sessGet(env, sid);
   const heldCode = held && held.gate && held.gate.type === "invite" ? held.gate.code : null;
   let tok = null;
-  // A device signing into an account that already exists needs no code at all: the credential is
-  // minted from the account's subject, so the code stays a one-time thing tied to a person.
-  if (acct && heldAcct) {
+  // A verified identity is the account: the credential is minted from the subject, so the same
+  // person gets the same scope on a new device and after a reinstall. No code is spent or needed.
+  if (acct) {
     tok = await accountToken(env, acct.sub);
   } else if (heldCode !== code) {
     const r = await (await queue(env).fetch("https://q/code-use", {
@@ -1033,6 +1060,21 @@ async function appClaim(req, env) {
   // A new account is created here, bound to the code that was just spent on it, and an existing
   // one is left exactly as it was - which is what makes a second device free.
   if (acct && !heldAcct) {
+    // A code used to be the thing that limited who could create an account. With the code gone,
+    // anyone with a Google account can, so the limits that remain are per address, per identity
+    // and a ceiling on new accounts per hour. A refusal here creates nothing.
+    const gate = await claimLimit(env, req, acct.sub);
+    if (!gate.ok) {
+      return json(
+        {
+          ok: false,
+          code: "rate_limited",
+          error: "Too many new accounts from here in the last hour. Try again in " + Math.ceil((gate.retry || 60) / 60) + " minutes.",
+          retry_after: gate.retry || 60,
+        },
+        429
+      );
+    }
     try {
       // The subject has to be on the URL: the record is keyed by it, and a create without it was
       // answered with ok:false and nothing was stored.
@@ -1044,7 +1086,7 @@ async function appClaim(req, env) {
     // Carry the thread from the device that just signed in. Never fatal: a sign-in that works but
     // loses a thread is bad, and a sign-in refused because a copy failed is worse.
     try {
-      const srcToken = code ? (await inviteToken(env, code)).token : (held && held.token) || "";
+      const srcToken = carryToken || (code ? (await inviteToken(env, code)).token : (held && held.token) || "");
       if (srcToken && tok && tok.token) {
         const carried = await carryThread(env, srcToken, tok.token, acct.sub, code);
         if (carried) console.log("freein bot: carried " + carried + " messages into the account");
@@ -1715,6 +1757,28 @@ export class Queue {
         return json({ ok: true, acct: rec });
       }
       return json({ ok: true, acct: (await this.state.storage.get(k)) || null });
+    }
+    if (url.pathname === "/limit" && req.method === "POST") {
+      const b = await req.json();
+      const now = Date.now();
+      const hour = 3600 * 1000;
+      const bump = async (key, max) => {
+        const cur = (await this.state.storage.get(key)) || { n: 0, reset: now + hour };
+        if (now >= cur.reset) {
+          cur.n = 0;
+          cur.reset = now + hour;
+        }
+        cur.n += 1;
+        await this.state.storage.put(key, cur);
+        return { ok: cur.n <= max, retry: Math.max(1, Math.ceil((cur.reset - now) / 1000)), n: cur.n, max };
+      };
+      // Five new accounts an hour from one address, five for one identity, and a ceiling of a
+      // hundred and twenty new accounts an hour across the whole service.
+      const byIp = await bump("climit:ip:" + String(b.ip || "unknown").slice(0, 64), 5);
+      const bySub = await bump("climit:sub:" + String(b.sub || "").slice(0, 128), 5);
+      const all = await bump("climit:all", 120);
+      const bad = [byIp, bySub, all].find((x) => !x.ok);
+      return json(bad ? { ok: false, retry: bad.retry, ip: byIp.n, sub: bySub.n, all: all.n } : { ok: true, ip: byIp.n, sub: bySub.n, all: all.n });
     }
     if (url.pathname === "/acct-by-install") {
       const install = url.searchParams.get("install") || "";
