@@ -1075,6 +1075,16 @@ async function appClaim(req, env) {
         429
       );
     }
+    // One row per account created, so the door can be watched now that a code does not gate it.
+    // Never fatal: a claim that works but is not counted is better than a claim refused because a
+    // counter was down, and the miss shows up as a day with fewer creations than accounts.
+    try {
+      await apiCall(env, "/v1/internal/acct", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-internal-key": String(env.INTERNAL_KEY || "") },
+        body: JSON.stringify({ ip: String(req.headers.get("cf-connecting-ip") || ""), sub: acct.sub, kind: "created" }),
+      });
+    } catch {}
     try {
       // The subject has to be on the URL: the record is keyed by it, and a create without it was
       // answered with ok:false and nothing was stored.
