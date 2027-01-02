@@ -1019,7 +1019,9 @@ async function appMe(req, env) {
     // The install a signed-in account's turns are billed under is derived from the account itself,
     // so it can be named without storing anything extra.
     const install = await installFor(env, "freein-acct|" + String(rec.uid));
-    linkUnit(env, { install, person: "u:" + String(rec.uid) });
+    // Awaited: a link that is only fired and forgotten dies with the response, and without it a key
+    // minted by this person has no account to join.
+    await linkUnit(env, { install, person: "u:" + String(rec.uid) });
   }
   return json({
     ok: true, inside, anon: !inside,
