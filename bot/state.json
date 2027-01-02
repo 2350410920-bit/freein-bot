@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeat621xxd",
+      "at": "2027-01-02T10:48:14.594Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "probe 2: reply with exactly the number 2",
+      "status": "ok",
+      "steps": [],
+      "answer": "2",
+      "model": "auto",
+      "person": "anon",
+      "ms": 1561
+    },
+    {
       "id": "r-myeas8y9f1f",
       "at": "2027-01-02T10:47:32.316Z",
       "bot": "main",
@@ -657,61 +671,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 3483
-    },
-    {
-      "id": "r-mye9lbbm09u",
-      "at": "2027-01-02T10:15:35.526Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "queue probe C",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la bot/work/ 2>/dev/null; echo \"---\"; ls -la / 2>/dev/null | head -20",
-          "result": "---\ntotal 144\ndrwxr-xr-x   1 root      root      4096 Jan  2 07:36 .\ndrwxr-xr-x   1 root      root      4096 Jan  2 07:36 ..\ndrwxr-xr-x   2 root      root      4096 Jan  2 10:11 .credentials\n-rwxr-xr-x   1 root      root         0 Jan  2 07:36 .dockerenv\ndrwxr-xr-x   1 root      root      4096 Dec 23 14:00 .lightning-init\ndrwxr-xr-x   3 nli421013 nli421013 4096 Jan  2 07:39 .sentinels\nlrwxrwxrwx   1 root      root         7 Apr 22  2024 bin -> usr/bin\ndrwxr-xr-x   2 root      root      4096 Aug 21 18:28 bin.usr-is-merged\ndrwxr-xr-x   1 root      root      4096 Jan  2 07:39 boot\ndrwxr-xr-x   1 nli421013 nli421013 4096 Jan  2 07:36 cache\ndrwxr-xr-x   2 root      root      4096 Dec 23 13:55 cd\ndrwxr-xr-x   1 root      root      4096 Dec 23 13:59 commands\ndrwxr-xr-x   2 nli421013 nli421013 4096 Dec 23 13:58 content\ndrwxr-xr-x  16 root      root      5100 Jan  2 07:36 dev\ndrwxr-xr-x   1 root      root      4096 Jan  2 07:39 etc\ndrwxr-xr-x   1 root      root      4096 Jan  2 07:36 home\ndrwxrwxrwx   2 root      root      4096 Dec 23 14:00 jupyter-lab-notebook-dir\nlrwxrwxrwx   1 root      root         7 Apr 22  2024 lib -> usr/lib\ndrwxr-xr-x   2 root      root      4096 Nov 14  2024 lib.usr-is-merged\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la /bot/work/ 2>/dev/null; echo \"===\"; ls -la /bot/work 2>/dev/null; echo \"===\"; find / -name \"*.probe\" 2>/dev/null | head; echo \"===\"; cat /bot/work/* 2>/dev/null | head -50",
-          "result": "===\n===\n/usr/bin/ntfs-3g.probe\n===\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ find / -path /proc -prune -o -name \"*probe*\" -print 2>/dev/null | head -20; echo \"===\"; find / -path /proc -prune -o -name \"*queue*\" -print 2>/dev/null | grep -v /proc | head -20",
-          "result": "/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/site-packages/pip/_vendor/urllib3/http2/probe.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/Az3Sy5wdkc-LVTnB/mcp/client/_probe.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/GJzQx3FM2vN2Gxj5/urllib3/http2/__pycache__/probe.cpython-314.pyc\n/home/zeus/content/.hermes/cache/uv/archive-v0/GJzQx3FM2vN2Gxj5/urllib3/http2/probe.py\n/home/zeus/content/.hermes/hermes-agent/contributors/emails/probe@local\n/home/zeus/content/.hermes/hermes-agent/tui_gateway/git_probe.py\n/home/zeus/content/.hermes/hermes-agent/tui_gateway/__pycache__/git_probe.cpython-314.pyc\n/home/zeus/content/.hermes/hermes-agent/tests/ci/test_skills_index_probe.py\n/home/zeus/content/.hermes/hermes-agent/tests/contracts/conversation/_session_probes.py\n/home/zeus/content/.hermes/hermes-agent/tests/install/e2e-assets/source-branch-probe.cjs\n/home/zeus/content/.hermes/hermes-agent/tests/tui_gateway/test_ping_probe.py\n/home/zeus/content/.hermes/hermes-agent/tests/posix_lock_probe.py\n/home/zeus/content/.hermes/hermes-agent/tests/plugins/fixtures/kanban_touch_drag_probe.js\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_local_probe_disk_cache.py\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_environment_probe.py\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_capability_probe_credentials.py\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_probe_cache_followups.py\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_custom_provider_ca_probes.py\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_anthropic_context_probe_credential_placement.py\n/home/zeus/content/.hermes/hermes-agent/tests/agent/test_model_metadata_probe_deadline.py\n===\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/asyncio/queues.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/asyncio/__pycache__/queues.cpython-314.pyc\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/concurrent/interpreters/_queues.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/multiprocessing/queues.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/__pycache__/queue.cpython-314.pyc\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/_pyrepl/unix_eventqueue.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/_pyrepl/base_eventqueue.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/_pyrepl/windows_eventqueue.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/queue.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/S6sGzkBEd31KVJfr/acp/task/queue.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/bJPn5Ti9Ex9nA9z7/openai/types/responses/response_queued_event.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/bJPn5Ti9Ex9nA9z7/openai/types/beta/beta_response_queued_event.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/bJPn5Ti9Ex9nA9z7/openai/_send_queue.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/i_l4O_ga-Uus6l8c/telegram/ext/_jobqueue.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/pWC1r_jbIuUsH2q7/tornado/queues.py\n/home/zeus/content/.hermes/cache/uv/archive-v0/pWC1r_jbIuUsH2q7/tornado/test/queues_test.py\n/home/zeus/content/.hermes/hermes-agent/optional-skills/security/web-pentest/templates/exploitation-queue.json\n/home/zeus/content/.hermes/hermes-agent/tests/tui_gateway/test_queued_prompt_restart_retire.py\n/home/zeus/content/.hermes/hermes-agent/tests/tui_gateway/test_tui_gateway_queue_on_busy.py\n/home/zeus/content/.hermes/hermes-agent/tests/tui_gateway/test_queued_prompt_persistence.py\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ ls -la /home/zeus/.sentinels/ 2>/dev/null; echo \"===\"; find / -path /proc -prune -o -name \"*probe*C*\" -print 2>/dev/null | head; echo \"===\"; find / -path /proc -prune -o -name \"queue*\" -print 2>/dev/null | grep -v cache | head -20",
-          "result": "===\n/home/zeus/content/ARTEX/data/tasks/1/i197/probeC.py\n/home/zeus/content/ARTEX/data/tasks/1/i197/probeC_log.json\n/teamspace/studios/this_studio/ARTEX/data/tasks/1/i197/probeC.py\n/teamspace/studios/this_studio/ARTEX/data/tasks/1/i197/probeC_log.json\n===\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/asyncio/queues.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/multiprocessing/queues.py\n/home/zeus/.local/share/uv/python/cpython-3.14.9-linux-x86_64-gnu/lib/python3.14/queue.py\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/e2e/queue-turn-boundary.spec.ts\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/chat/composer/queue-scope.test.tsx\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/chat/composer/queue-panel.tsx\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/chat/composer/queue-slot.tsx\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/chat/composer/queue-panel.test.tsx\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/chat/composer/queue-slot.test.tsx\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/session/hooks/use-prompt-actions/queue-if-busy.test.ts\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/session/hooks/use-prompt-actions/queue-if-busy.ts\n/home/zeus/content/.hermes/hermes-agent/apps/desktop/src/app/session/hooks/use-prompt-actions/queued-first-input.test.tsx\n/home/zeus/content/.hermes/hermes-agent/ui-tui/src/app/queueSlash.ts\n/home/zeus/content/.hermes/hermes-agent/ui-tui/src/components/queuedMessages.tsx\n/home/zeus/content/.hermes/hermes-agent/ui-tui/src/__tests__/queueSubmission.test.ts\n/home/zeus/content/.hermes/hermes-agent/ui-tui/src/__tests__/queueScopeRenderer.test.tsx\n/home/zeus/content/.hermes/hermes-agent/ui-tui/src/__tests__/queueEditKeepsFields.test.ts\n/home/zeus/content/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/asyncio/queues.py\n/home/zeus/content/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/multiprocessing/queues.py\n/home/zeus/content/.hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/queue.py\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cat /teamspace/studios/this_studio/ARTEX/data/tasks/1/i197/probeC.py; echo \"=====LOG=====\"; cat /teamspace/studios/this_studio/ARTEX/data/tasks/1/i197/probeC_log.json",
-          "result": "import json, os, re, sys, time, urllib.request\n\nfor v in (\"REQUESTS_CA_BUNDLE\", \"CURL_CA_BUNDLE\", \"SSL_CERT_FILE\"):\n    os.environ.pop(v, None)\n\nURL = \"https://api.sorare.com/graphql\"\nLOG = []\nCOUNT = [0]\n\ndef post(query, label):\n    COUNT[0] += 1\n    body = json.dumps({\"query\": query}).encode()\n    req = urllib.request.Request(URL, data=body, headers={\n        \"Content-Type\": \"application/json\",\n        \"User-Agent\": \"Mozilla/5.0 (authorized-security-test)\",\n        \"Accept\": \"application/json\",\n    })\n    try:\n        with urllib.request.urlopen(req, timeout=30) as r:\n            code, raw = r.status, r.read().decode(\"utf-8\", \"replace\")\n    except urllib.error.HTTPError as e:\n        code, raw = e.code, e.read().decode(\"utf-8\", \"replace\")\n    except Exception as e:\n        code, raw = 0, repr(e)\n    LOG.append({\"label\": label, \"query\": query, \"status\": code, \"resp\": raw[:6000]})\n    print(f\"=== {label} (req#{COUNT[0]}) -> HTTP {code}\")\n    print(raw[:3500]); print(); sys.stdout.flush()\n    if code == 429 or 500 <= code < 600:\n        print(\"!! 429/5xx — STOP\", file=sys.stderr)\n        dump(); sys.exit(2)\n    return code, raw\n\ndef dump():\n    with open(\"probeC_log.json\", \"w\") as f:\n        json.dump(LOG, f, indent=1)\n\ndef remove_root_field(q, name):\n    # remove `name(args...)? { __typename }` or `name { __typename }`\n    pat = re.escape(name) + r\"\\s*(\\([^)]*\\))?\\s*\\{\\s*__typename\\s*\\}\"\n    q2 = re.sub(pat, \"\", q, count=1)\n    if q2 == q:  # fallback: bare field\n        q2 = re.sub(re.escape(name) + r\"\\b\\s*\", \"\", q, count=1)\n    return q2\n\ndef iterate(q, label, max_it=5):\n    for i in range(max_it + 1):\n        code, raw = post(q, f\"{label}[iter{i}]\")\n        try:\n            errs = json.loads(raw).get(\"errors\", [])\n        except Exception:\n            return q, code, raw\n        bad = None\n        exists = []\n        for e in errs:\n            m = re.search(r\"Field '([^']+)' doesn't exist on type\", e.get(\"message\", \"\"))\n            if m:\n                bad = m.group(1); break\n            m2 = re.search(r\"Field '([^']+)' is missing required arguments\", e.get(\"message\", \"\"))\n            if m2:\n                exists.append(m2.group(1))\n        if not bad:\n            if exists:\n                # exists-but-arg-error: log and keep iterating to test remaining fields\n                print(\"   -> exists (missing-required-args):\", exists)\n                for x in exists:\n                    q2 = remove_root_field(q, x)\n                    if q2 != q:\n                        q = q2\n                        time.sleep(2.3)\n                        continue\n                code, raw = post(q, f\"{label}[iter{i}b]\")\n                return q, code, raw\n            return q, code, raw\n        print(f\"   -> removing invalid root '{bad}'\")\n        q2 = remove_root_field(q, bad)\n        if q2 == q:\n            return q, code, raw\n        q = q2\n        time.sleep(2.3)\n    return q, code, raw\n\n# C1: real test-account user (slug 'test', uuid b650deaa from fact 22) — remaining untested fields\niterate('query { user(slug:\"test\") { id slug status tokenBalance updatedAt } }', \"C1_user_test_real\", max_it=2)\ntime.sleep(2.3)\n\n# C2: privileged/suspected root names (each yields named error if absent; valid ones resolve)\niterate('{ manager(id:\"00000000-0000-0000-0000-000000000000\") { __typename } '\n        'wallet(address:\"x\") { __typename } me { __typename } viewer { __typename } '\n        'token(id:\"00000000-0000-0000-0000-000000000000\") { __typename } market { __typename } '\n        'admin { __typename } apiKey { __typename } users { __typename } '\n        'searchPlayers { __typename } }', \"C2_roots\", max_it=5)\ntime.sleep(2.3)\n\n# C3: decks root (never validated: B1 aborted at 'competition' before 'decks')\niterate('{ decks { __typename } }', \"C3_decks\", max_it=1)\n\ndump()\nprint(\"TOTAL REQUESTS THIS SCRIPT:\", COUNT[0])=====LOG=====\n[\n {\n  \"label\": \"C1_user_test_real[iter0]\",\n  \"query\": \"query { user(slug:\\\"test\\\") { id slug status tokenBalance updatedAt \n… (ตัด 3966 ตัวอักษร)",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd /teamspace/studios/this_studio/ARTEX/data/tasks/1/i197 && python3 probeC.py 2>&1 | tail -80",
-          "result": "=== C1_user_test_real[iter0] (req#1) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'tokenBalance' doesn't exist on type 'User'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'tokenBalance'\n=== C1_user_test_real[iter1] (req#2) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'updatedAt' doesn't exist on type 'User'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'updatedAt'\n=== C1_user_test_real[iter2] (req#3) -> HTTP 200\n{\"data\":{\"user\":{\"id\":\"User:b650deaa-5a58-494f-95ff-41835cee9a36\",\"slug\":\"test\",\"status\":null}}}\n\n=== C2_roots[iter0] (req#4) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'manager' doesn't exist on type 'Query'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'manager'\n=== C2_roots[iter1] (req#5) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'wallet' doesn't exist on type 'Query'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'wallet'\n=== C2_roots[iter2] (req#6) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'me' doesn't exist on type 'Query'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'me'\n=== C2_roots[iter3] (req#7) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'viewer' doesn't exist on type 'Query'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'viewer'\n=== C2_roots[iter4] (req#8) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'token' doesn't exist on type 'Query' (Did you mean `tokens`?)\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'token'\n=== C2_roots[iter5] (req#9) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'admin' doesn't exist on type 'Query'\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'admin'\n=== C3_decks[iter0] (req#10) -> HTTP 422\n{\"errors\":[{\"message\":\"Field 'decks' doesn't exist on type 'Query' (Did you mean `deck`?)\",\"extensions\":{\"code\":\"UNPROCESSABLE_ENTITY\"}}]}\n\n   -> removing invalid root 'decks'\n=== C3_decks[iter1] (req#11) -> HTTP 200\n{\"errors\":[{\"message\":\"Field must have selections (anonymous query returns Query but has no selections. Did you mean ' { ... }'?)\",\"locations\":[{\"line\":1,\"column\":1}],\"path\":[\"query\"],\"extensions\":{\"code\":\"selectionMismatch\",\"nodeName\":\"anonymous query\",\"typeName\":\"Query\"}}]}\n\nTOTAL REQUESTS THIS SCRIPT: 11\n",
-          "ok": true
-        }
-      ],
-      "answer": "probe C ran (11 requests, no 429/5xx).\n\nKey results:\n- user(slug:\"test\") exists: id, slug, status; tokenBalance and updatedAt don't exist.\n- On Query, manager, wallet, me, viewer, token, admin don't exist (stopped at max iterations, so market, apiKey, users, searchPlayers untested).\n- decks doesn't exist (hint: deck); final empty-selection error.\n\nLog saved to probeC_log.json.",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 88532
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:47:32.316Z",
+  "updated_at": "2027-01-02T10:48:14.594Z",
   "routines": {
     "9": {
       "name": "9",
@@ -752,10 +715,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:47:32.316Z",
+      "last_run": "2027-01-02T10:48:14.594Z",
       "last_status": "ok",
-      "last_run_id": "r-myeas8y9f1f",
-      "count": 304
+      "last_run_id": "r-myeat621xxd",
+      "count": 305
     },
     "webtest": {
       "name": "webtest",
