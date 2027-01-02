@@ -1846,6 +1846,42 @@ function studioReadyFrom(j) {
   return "unknown";
 }
 
+// The credential is a service-account key (lit_sa_): it is not Basic auth, it is exchanged at
+// Lightning's own token endpoint for an hour-long access token. The token is cached for 55 minutes,
+// as the bot lane specified, in KV because there is more than one isolate and a fresh exchange per
+// isolate would be an exchange per request.
+async function lightningToken(env) {
+  const key = env.LIGHTNING_API_KEY || "";
+  if (!key) return { error: "no LIGHTNING_API_KEY" };
+  try {
+    const cached = JSON.parse((await env.BOTKV.get("lightning:token")) || "null");
+    if (cached && cached.token && Number(cached.exp) > Date.now() + 60000) return { token: cached.token };
+  } catch {}
+  let r, text = "";
+  try {
+    r = await fetch("https://platform.lightning.ai/oidc/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body: "grant_type=client_credentials&client_secret=" + encodeURIComponent(key),
+    });
+    text = (await r.text()).slice(0, 400);
+  } catch (e) {
+    return { error: "token exchange threw: " + String((e && e.message) || e).slice(0, 200) };
+  }
+  if (r.status === 401 || r.status === 403) {
+    // A refused credential is a credential problem, never a dead Studio.
+    return { error: "token exchange refused the credential (" + r.status + "): " + text, credential: true };
+  }
+  if (!r.ok) return { error: "token exchange answered " + r.status + ": " + text };
+  let j = null;
+  try { j = JSON.parse(text); } catch {}
+  const tok = j && (j.access_token || j.token);
+  if (!tok) return { error: "token exchange answered no access_token: " + text };
+  const ttl = Math.min(Number(j.expires_in) || 3600, 3300) * 1000;
+  try { await env.BOTKV.put("lightning:token", JSON.stringify({ token: tok, exp: Date.now() + ttl }), { expirationTtl: 3300 }); } catch {}
+  return { token: tok };
+}
+
 async function ensureStudioStarted(env, now = Date.now()) {
   const depth = await studioDepth(env);
   const beat = depth ? Number(depth.beat || 0) : 0;
@@ -1870,15 +1906,23 @@ async function ensureStudioStarted(env, now = Date.now()) {
     await studioStartSet(env, rec);
     return { action: "start", ...rec };
   }
-  // A service-account key (lit_sa_) is not Basic auth: it has to be exchanged for a short-lived
-  // token first. That exchange is not specified yet, so the attempt says so rather than sending the
-  // key somewhere it does not belong and calling the refusal a dead Studio.
+  // A service-account key is exchanged for an access token; anything else is sent as Basic, which
+  // is what the account-level key shape uses.
+  let auth = "";
   if (key.startsWith("lit_sa_")) {
-    const rec = { at: now, result: "not_configured", detail: "service-account key (lit_sa_): needs the token exchange, which the bot lane has not specified", oldest_unclaimed_ms: unclaimed };
-    await studioStartSet(env, rec);
-    return { action: "start", ...rec };
+    const got = await lightningToken(env);
+    if (!got.token) {
+      const rec = {
+        at: now, result: got.credential ? "no_credential" : "not_configured",
+        detail: got.error || "no token", oldest_unclaimed_ms: unclaimed,
+      };
+      await studioStartSet(env, rec);
+      return { action: "start", ...rec };
+    }
+    auth = "Bearer " + got.token;
+  } else {
+    auth = "Basic " + btoa(uid + ":" + key);
   }
-  const auth = "Basic " + btoa(uid + ":" + key);
   const base = { at: now, oldest_unclaimed_ms: unclaimed, result: "starting", status: 0, detail: "" };
   try {
     const r = await fetch(cfg.start_url, {
@@ -2941,6 +2985,25 @@ export default {
       return tgReply(req, env);
     }
     if (url.pathname === "/api/studio/beat" && req.method === "POST") return studioBeat(req, env);
+    // A credential check that never starts anything: exchange the key, then read the Studio's own
+    // state. It exists so a new credential can be proved against the real API without touching a
+    // Studio that may be serving people, and it is behind its own key.
+    if (url.pathname === "/api/admin/lightning-probe") {
+      if (!env.ADMIN_KEY || (req.headers.get("x-admin-key") || "") !== env.ADMIN_KEY) return json({ ok: false }, 401);
+      let cfg = null;
+      try { cfg = JSON.parse((await env.BOTKV.get("lightning:studio")) || "null"); } catch {}
+      const tok = await lightningToken(env);
+      if (!tok.token) return json({ ok: false, step: "token", detail: tok.error || "no token" }, 200);
+      let status = 0, body = "";
+      try {
+        const r = await fetch(cfg.status_url, { headers: { authorization: "Bearer " + tok.token, accept: "application/json" } });
+        status = r.status;
+        body = (await r.text()).slice(0, 400);
+      } catch (e) { body = "threw: " + String((e && e.message) || e).slice(0, 200); }
+      let state = "unknown";
+      try { state = studioReadyFrom(JSON.parse(body)); } catch {}
+      return json({ ok: status === 200, step: "status", token: "acquired", status, state, body }, 200);
+    }
     if (url.pathname === "/api/studio/pull") return studioPull(req, env);
     if (url.pathname === "/api/studio/reply" && req.method === "POST") return studioReply(req, env);
     if (url.pathname === "/api/studio/sync" && req.method === "POST") return studioSync(req, env);

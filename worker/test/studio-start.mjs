@@ -44,7 +44,7 @@ function makeEnv({ depth, kvSeed = {}, lightning } = {}) {
     const url = typeof input === "string" ? input : input.url;
     // Only the start and status calls are the subject here; the scheduled handler also reaches the
     // API worker and the ad service, and counting those as starts made every case look triggered.
-    if (/lightning\.test/.test(url)) calls.lightning.push({ url, init });
+    if (/lightning\.test|platform\.lightning\.ai/.test(url)) calls.lightning.push({ url, init });
     if (!lightning) return Response.json({ ok: true });
     return lightning(url, init, calls.lightning.length);
   };
@@ -201,17 +201,44 @@ async function run(env) {
   check("and it says which status refused it", rec && /401/.test(rec.detail), rec && rec.detail);
 }
 
-// 11. a service-account key is not sent as Basic auth
+// 11. a service-account key is exchanged, never sent as Basic auth, and a refused exchange is a
+// credential problem rather than a dead Studio
 {
   const t = makeEnv({
     depth: dead(3 * 60 * 1000 + 1000),
     kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: () => new Response('{"error":"invalid_client"}', { status: 401 }),
   });
   t.env.LIGHTNING_API_KEY = "lit_sa_abc123";
   await run(t.env); t.restore();
   const rec = JSON.parse(t.kv.get("studio_start") || "null");
-  check("a lit_sa_ key is not sent to the start endpoint", t.calls.lightning.length === 0, t.calls.lightning.length);
-  check("and the attempt says what it needs", rec && rec.result === "not_configured" && /lit_sa_/.test(rec.detail), rec);
+  const tokenCall = t.calls.lightning.find((c) => c.url.includes("/oidc/token"));
+  check("the key goes to the token endpoint, not the start endpoint", !!tokenCall && !t.calls.lightning.some((c) => c.url.endsWith("/start")), t.calls.lightning.map((c) => c.url));
+  check("as a form post carrying client_secret", tokenCall && /grant_type=client_credentials/.test(String(tokenCall.init.body)) && /client_secret=lit_sa_abc123/.test(String(tokenCall.init.body)), tokenCall && tokenCall.init.body);
+  check("and a refused exchange is no_credential, not failed", rec && rec.result === "no_credential", rec);
+  check("with the exchange's own answer in the detail", rec && /invalid_client/.test(rec.detail), rec && rec.detail);
+}
+
+// 12. an exchange that works puts the bearer token on the start and status calls
+{
+  const t = makeEnv({
+    depth: dead(3 * 60 * 1000 + 1000),
+    kvSeed: { "lightning:studio": JSON.stringify({ start_url: "https://lightning.test/start", status_url: "https://lightning.test/status" }) },
+    lightning: (url) => {
+      if (url.includes("/oidc/token")) return Response.json({ access_token: "tok-123", expires_in: 3600 });
+      if (url.endsWith("/start")) return Response.json({ ok: true });
+      return Response.json({ state: "CLOUD_SPACE_STATE_READY" });
+    },
+  });
+  t.env.LIGHTNING_API_KEY = "lit_sa_abc123";
+  await run(t.env); t.restore();
+  const start = t.calls.lightning.find((c) => c.url.endsWith("/start"));
+  const status = t.calls.lightning.find((c) => c.url.endsWith("/status"));
+  check("the start carries the bearer token", start && start.init.headers.authorization === "Bearer tok-123", start && start.init.headers.authorization);
+  check("the status carries it too", status && status.init.headers.authorization === "Bearer tok-123", status && status.init.headers.authorization);
+  check("the token is cached for the next attempt", !!t.kv.get("lightning:token"), t.kv.get("lightning:token"));
+  const rec = JSON.parse(t.kv.get("studio_start") || "null");
+  check("and the attempt ends ready", rec && rec.result === "ready", rec);
 }
 
 console.log(`\n${pass}/${pass + fail} passed`);
