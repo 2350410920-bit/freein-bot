@@ -333,7 +333,7 @@ const QUOTA_TEXT_BOT =
 // model call of its own. A follow-up that shares a word with the thread's recent turns stays in it;
 // a message that shares nothing, once the thread has some substance, starts a new one. The model is
 // asked exactly once per thread - after the answer has landed - to put a name and a group on it.
-const STOP_WORDS = new Set(("the a an and or but if then than that this these those is are was were be been being do does did doing have has had having i you he she it we they me my your our their of to in on for with at by from as not no so just about into over under can could should would will shall may might must what which who whom whose how why when where there here it's im i'm you're we're they're dont don't cant can't").split(" "));
+const STOP_WORDS = new Set(("the a an and or but if then than that this these those is are was were be been being do does did doing have has had having i you he she it we they me my your our their of to in on for with at by from as not no so just about into over under can could should would will shall may might must what which who whom whose how why when where there here one two three four five six seven eight nine ten now new again also more most some any all very really write make give tell show explain need want like please thanks thank thing things something anything line lines sentence sentences word words").split(" "));
 function threadWords(text) {
   const out = new Set();
   String(text || "").toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f ]+/g, " ").split(/\s+/).forEach(function (w) {
@@ -385,7 +385,7 @@ async function nameThread(env, rec, token, turn) {
     // first line and a "group" mention when it does not. An empty or generic answer is no name.
     const t = /title:\s*(.+)/i.exec(text) || (/^\s*([^\n:]{2,60})\s*$/m.test(text) && !/group:/i.test(text.split("\n")[0]) ? /^\s*([^\n]{2,60})/m.exec(text) : null);
     const g = /group:\s*(.+)/i.exec(text) || /^\s*group\b[^:\n]*:\s*(.+)$/im.exec(text);
-    if (!t) console.error("freein bot: naming reply had no title: " + text.slice(0, 160));
+    if (!t) console.error("freein bot: naming reply had no title: status=" + r.status + " body=" + JSON.stringify(j).slice(0, 200));
     let title = t ? t[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 60) : "";
     let group = g ? g[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 30) : "";
     if (!title || /^(new chat|chat|conversation|untitled)$/i.test(title)) return null;
