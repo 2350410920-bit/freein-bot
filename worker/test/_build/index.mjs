@@ -563,13 +563,17 @@ async function appSay(req, env, ctx) {
   // A message from the page always goes into the Durable Object queue, awake machine or not. The
   // Studio drains it on its next pull, so a message that arrives while the machine sleeps is
   // answered when it wakes instead of being handed to GitHub, which never answered one.
-  let pushRes = {};
-  try {
-    const pr = await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify({ item: payload, idem: dedupeKey ? { key: dedupeKey, hash: bodyHash, left, tok: anonTok || "" } : null }) });
-    pushRes = await pr.json();
-  } catch {}
-  if (pushRes && pushRes.duplicate) {
-    return withCookie(json({ ok: true, duplicate: true, route: pushRes.route || "queued", pending: !!pushRes.pending, left: pushRes.left, tok: pushRes.tok || undefined }), ck);
+  // The queue write stays a plain item. The id check and the liveness answer are done here, in the
+  // worker, because a Durable Object that is kept awake by long-polling runners goes on running the
+  // code it started with: a class change only reaches it when it goes idle, and twenty held polls
+  // mean it never does. A merged call that the running object does not understand queues an update
+  // nobody can answer, which is exactly what happened at 17:43 today.
+  const alive = await studioAlive(env);
+  await queue(env).fetch("https://q/push", { method: "POST", body: JSON.stringify(payload) });
+  if (dedupeKey) {
+    try {
+      await env.BOTKV.put(dedupeKey, JSON.stringify({ hash: bodyHash, at: Date.now(), route: alive ? "studio" : "queued", pending: !alive, left, tok: anonTok || "" }), { expirationTtl: 86400 });
+    } catch {}
   }
   if (userRow && sid) {
     later(sessPut(env, sid, {}, [userRow]));
@@ -578,10 +582,7 @@ async function appSay(req, env, ctx) {
       later(memAppend(env, rec.token, userTurn, "user", String(userRow.text || ""), now, "u" + now + Math.floor(Math.random() * 1e6)));
     }
   }
-  if (pushRes && pushRes.code === "msg_id_reused") {
-    return json({ ok: false, code: "msg_id_reused", error: "That message id was already used for different words. Send this one with a new id." }, 409);
-  }
-  const alive = !!pushRes.alive;
+
   // Remembered for a day: long enough to cover a client that retried through a bad network, short
   // enough that the ids a phone generates never accumulate.
   // The record itself is written by the Durable Object inside the same call that queues the turn,
@@ -1981,8 +1982,10 @@ export class Queue {
     // The same five-second rule the worker uses: a beat inside the window means a machine is
     // pulling. Read here so the send path does not need a second call to ask.
     try {
+      // The same ninety seconds the worker's own probe uses: a beat every twenty seconds must not
+      // read as dead in the fifteen-second gap between two of them.
       const at = Number((await this.state.storage.get("beat")) || 0);
-      return !!at && Date.now() - at < 15000;
+      return !!at && Date.now() - at < 90000;
     } catch { return false; }
   }
 
@@ -2356,6 +2359,10 @@ export class Queue {
     // lease is what keeps a runner that dies mid-turn from stranding an update: past `lease_until`
     // the update is claimable again, and a reply that lands first removes it, so a dead runner
     // costs a retry rather than a lost message or a second answer.
+    if (url.pathname === "/depth") {
+      const list = (await this.state.storage.get("q")) || [];
+      return json({ ok: true, depth: list.length, ids: list.map((x) => x.id || ""), waiters: this._waiters.size, beat: (await this.state.storage.get("beat")) || null });
+    }
     if (url.pathname === "/pull") {
       const owner = String(url.searchParams.get("owner") || "").slice(0, 64) || ("runner-" + Math.random().toString(36).slice(2, 10));
       const leaseMs = Math.max(5000, Math.min(600000, Number(url.searchParams.get("lease_ms")) || 120000));
@@ -2564,7 +2571,11 @@ export default {
       try { lastReply = JSON.parse((await env.BOTKV.get("tg_last_reply")) || "null"); } catch {}
       return json({ ok: true, refused: (out.tg_refused || []).length, accepted: (out.tg_accepted || []).length, rows: out.tg_refused || [], accepted_rows: out.tg_accepted || [], last_reply: lastReply });
     }
-    if (url.pathname === "/health") return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await lastCron(env), studio_alive: await studioAlive(env) });
+    if (url.pathname === "/health") {
+      let queueInfo = null;
+      try { queueInfo = await (await queue(env).fetch("https://q/depth")).json(); } catch {}
+      return json({ ok: true, bot: "freein-bot", v: 8, last_cron: await lastCron(env), studio_alive: await studioAlive(env), queue: queueInfo });
+    }
     // The page now lives on the public host. Old links keep working: a browser is sent there,
     // while the Pages Function's own fetch (marked with the proxy header) still gets the HTML so
     // the two hosts cannot bounce a request between them.
