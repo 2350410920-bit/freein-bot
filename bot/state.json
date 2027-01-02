@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye81asdh2a",
+      "at": "2027-01-02T09:30:35.034Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "น",
+      "status": "error",
+      "steps": [],
+      "answer": "ระบบตอบกลับไม่ปกติ อีกสักครู่ลองใหม่",
+      "model": "unlimited",
+      "person": "web:hMmCrRN7Lntt",
+      "ms": 1469
+    },
+    {
       "id": "r-mye80xozavs",
       "at": "2027-01-02T09:30:19.961Z",
       "bot": "main",
@@ -846,24 +860,10 @@
       "model": "auto",
       "person": "code:M3U7XV",
       "ms": 6559
-    },
-    {
-      "id": "r-mydw64cyibg",
-      "at": "2027-01-02T03:58:29.298Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "best cheap espresso machine under $200?",
-      "status": "ok",
-      "steps": [],
-      "answer": "Cheap espresso under $200 splits into two camps: pressurized-basket \"espresso-like\" machines and true 9-bar machines.\n\nHonest picks:\n\n- De'Longhi Stilosa (EC260) ~$100-130. 15 bar pump, pressurized portafilter, panarello wand. Best value beginner machine; forgiving with supermarket beans.\n- Breville Bambino ~$300 is over budget, but often on sale near $250. If you can stretch, it's the better machine (PID, proper steam).\n- Flair PRO 2 / NEO ~$150-170. Manual lever, true 9 bar, no pump. Best actual espresso per dollar, but no milk steaming and a learning curve.\n- Gaggia Classic Pro ~$450, over budget. Skip unless used.\n- Nespresso Vertuo/Original ~$100-150. Not real espresso, but consistent and cheap. Fine if you only want a quick shot.\n\nWhat to avoid: anything labeled \"15 bar\" with a pressurized basket and no PID that claims café quality, and pod machines sold as \"espresso.\"\n\nOne caveat: budget at least $30-50 for a decent burr grinder (or a hand grinder like 1Zpresso Q2) or the machine won't matter. Pre-ground espresso goes stale fast.\n\nIf you drink mostly milk drinks, the Stilosa is the safe pick. If you drink straight shots and like tinkering, the Flair.",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 6176
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T09:30:19.961Z",
+  "updated_at": "2027-01-02T09:30:35.034Z",
   "routines": {
     "issue": {
       "name": "issue",
@@ -895,10 +895,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T09:30:19.961Z",
-      "last_status": "ok",
-      "last_run_id": "r-mye80xozavs",
-      "count": 258
+      "last_run": "2027-01-02T09:30:35.034Z",
+      "last_status": "error",
+      "last_run_id": "r-mye81asdh2a",
+      "count": 259
     },
     "webtest": {
       "name": "webtest",
