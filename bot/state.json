@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myea67gpbhs",
+      "at": "2027-01-02T10:30:27.036Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "burst 1",
+      "status": "ok",
+      "steps": [],
+      "answer": "What do you mean by \"burst 1\"? Could you give me a bit more detail about what you'd like me to do?",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 5267
+    },
+    {
       "id": "r-myea4fm2gi0",
       "at": "2027-01-02T10:29:03.347Z",
       "bot": "main",
@@ -905,37 +919,10 @@
       "model": "auto",
       "person": "web:BuB0nIsdcIaf",
       "ms": 8231
-    },
-    {
-      "id": "r-mye5hqbqira",
-      "at": "2027-01-02T08:19:30.624Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "Plan a two-day trip to Chiang Mai with temples and food markets.",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "web_search",
-          "arg": "",
-          "result": "Results for \"Chiang Mai two day itinerary temples food markets\" (tavily):\n\n1. 2-Day Chiang Mai Adventure: Outdoor Excursions with Friends - Travelnaut\n   https://travelnaut.com/trip/chiang-mai-thailand-2-day-friends-itinerary-wm0tl\n   # 2-Day Chiang Mai Adventure: Outdoor Excursions with Friends ## 2-Day Itinerary ### Day 1 #### Adventurous Day with White-Water Rafting and Temple Visit ##### Morning Start your day with a visit to the bustling local market. Here, you can \n2. Best 2-Day Chiang Mai Itinerary for Temples & Markets - HECT India\n   https://www.hectindia.com/page/chiang-mai-2-day-itinerary\n   # 2-Day Chiang Mai Itinerary — Weekend Temple & Market Highlights ## Day 1: Temple Tour and Old City Exploration ### Afternoon: Lunch and Old City Walk After visiting the temples, enjoy a traditional Thai lunch at one of the many local rest\n3. Chiang Mai Old City Guide: Temples, Food and Things to Do\n   https://chiangmai.today/chiang-mai-old-city-guide-temples-markets-food-and-things-to-do\n   # Two Days in the Area Spend your first day following the Old City itinerary. On day two, travel up Doi Suthep and visit Wat Pha Lat and Wat Phra That Doi Suthep before returning to Chiang Mai for dinner or a night market. It gives you a mu\n4. Chiang Mai Weekend Getaway: Relaxed 2-Day Itinerary | AirAsia MOVE\n   https://www.airasia.com/blog/thailand/chiang-mai/weekend-getaway-in-chiangmai\n   Stay in the Old City for easy temple access and markets, or in Nimman for contemporary cafes and nightlife. Book as early as possible to secure good value. Moving around is easy: songthaews cost a flat 30 THB, Grab offers more privacy, and \n5. 2-Day Family Adventure: Unexplored Chiang Mai Sightseeing & Relaxation - Travelnaut\n   https://travelnaut.com/trip/chiang-mai-thailand-2-day-family-off-the-beaten-path-itinerary-kw0fz\n   # 2-Day Family Adventure: Unexplored Chiang Mai Sightseeing & Relaxation Chiang Mai, Thailand Line of Golden Buddhas at Wat Phrathat Doi Suthep Royal Park Rajapruek Wat phra sing temple Rice terraces Wat Chiang Man, the oldest temple Day 1D\n6. The Perfect 2 Day Chiang Mai Itinerary for First Timers | Trip Planner Blog\n   https://www.outwandering.com/itineraries/2-days-chiang-mai\n   # The Perfect 2 Day Chiang Mai Itinerary for First Timers ## Overview * Day 1: Discover ancient temples and local culture by visiting Wat Phra That Doi Suthep and exploring the Old City’s historic sites. * Day 2: Enjoy nature and local cuis",
-          "ok": true
-        },
-        {
-          "tool": "web_fetch",
-          "arg": "",
-          "result": "Source: https://www.hectindia.com/page/chiang-mai-2-day-itinerary\n\n[![HECT India logo](https://www.hectindia.com/_next/image?url=https%3A%2F%2Fstatic.hectindia.com%2F0000%2F1%2F2026%2F05%2F26%2Fhect-india-tour-package.webp&amp;w=360&amp;q=75)](https://www.hectindia.com/)\n\n[](https://www.facebook.com/hectindia) [](https://in.linkedin.com/company/hectindia) [](https://www.instagram.com/hectindia) [](https://www.youtube.com/@hectindia) [](https://www.x.com/hectindia)\n\n[List a Hotel](https://www.hectindia.com/page/become-a-vendor) [Sell Tours](https://www.hectindia.com/page/vendor-registration) [Manage Trips](https://www.hectindia.com/user/booking)\n\nHotel Tour Attraction Guides Car Cruise\n\n#### Check in - Check out\n\n#### Guest\n\n1 adult - 0 children - 1 room\n\nSearch\n\n# 2-Day Chiang Mai Itinerary — Weekend Temple &amp; Market Highlights\n\nWelcome to the full guide on a 2-day Chiang Mai itinerary designed for a weekend getaway. This city in northern Thailand is famous for its stunning temples, vibrant markets, and beautiful scenery. If you want to make the most of your weekend, this guide will take you through the best sights and experiences in Chiang Mai. Whether you are interested in cultural sites, local markets, or delicious food, this itinerary has everything you need for an enjoyable trip.\n\n## Introduction to Chiang Mai\n\nChiang Mai is known as the cultural heart of Thailand. It is a city full of history, tradition, and lively markets. Many visitors come for the chance to explore ancient temples, sample tasty street food, and shop for unique handcrafted goods. The city’s friendly atmosphere makes it a great spot for a short getaway. This 2-day Chiang Mai itinerary helps travelers see the best highlights on a weekend visit.\n\n## What Services Does HECT India Provide for Tourists?\n\nHECT India offers a range of services that can enhance your experience in Chiang Mai. They provide personalized travel planning, guided tours, cultural experiences, and assistance with hotel bookings. Their team is dedicated to helping travelers make the most of their time in Chiang Mai. Whether you want a private tour of the temples or a market shopping trip, HECT India can arrange it. Their services ensure you have a smooth, enjoyable, and memorable trip to this beautiful city.\n\n## Overview of Chiang Mai for a Weekend Visit\n\nThis guide is perfect for travelers with just a weekend in Chiang Mai. The 2-day itinerary is designed to balance temple visits with market explorations. You will experience the spiritual side of the city, enjoy local street food, and shop for souvenirs. The itinerary is easy to follow, with enough time to relax and enjoy each site without rushing. Planning ahead with this guide will help you maximize your time and enjoy everything Chiang Mai has to offer.\n\n## Day 1: Temple Tour and Old City Exploration\n\nStart your first day early to explore Chiang Mai’s famous temples and historic sites. The city’s rich history is visible through its beautiful architecture and peaceful surroundings.\n\n### Morning: Wat Phra Singh\n\nKick off your day at Wat Phra Singh. This temple is one of the most important in Chiang Mai. It features a stunningly ornate ubosot (ordination hall) and a revered Buddha image. Visitors appreciate the detailed sculptures and peaceful atmosphere. Spend about an hour here soaking in the spiritual ambiance.\n\n### Late Morning: Wat Chedi Luang\n\nNext, visit Wat Chedi Luang. This temple is known for its ancient, partially restored chedi (stupa). It once held the Emerald Buddha and is a symbol of Chiang Mai’s history. The site offers great photo opportunities and interesting ruins to explore.\n\n### Afternoon: Lunch and Old City Walk\n\nAfter visiting the temples, enjoy a traditional Thai lunch at one of the many local restaurants nearby. After eating, take a leisurely walk around the Old City. This area is surrounded by ancient walls and moat. You can explore charming streets, small shops, and cafes. It’s a perfect way to experience the local vibe.\n\n### Evening: Night Bazaar\n\nAs evening approaches, head to the Chiang Mai Night Bazaar. This lively market is full of stalls selling clothing, crafts, souvenirs, and street food. It’s a great spot to shop for unique gifts and enjoy local snacks. The Night Bazaar often features live performances and entertainment, making it a lively end to your first day.\n\n## Day 2: Markets and Local Experiences\n\nOn your second day, focus on local markets and a little relaxation in nature. Chiang Mai’s markets are colorful, full of life, and full of tasty treats.\n\n### Morning: Warorot Market\n\nBegin your day at Warorot Market, also known as Kad Luang. This market is a favorite among locals for fresh produce, spices, textiles, and traditional snacks. Spend time browsing the stalls and sampling some Thai street food. It’s a perfect place to see authentic local life and pick up souvenirs.\n\n### Late Morning: Doi Suthep-Pui National Park\n\nAfter the market, make a short trip to Doi Suthep Temple (Wat Phra That Doi Suthep). This temple offers panoramic views of Chiang Mai and is a must-see. The drive up the mountain is scenic, and the temple’s golden stupa is stunning. Take your time to enjoy the cool mountain air and the beautiful surroundings.\n\n### Afternoon: Lunch and Relaxation\n\nReturn to the city and enjoy a relaxing lunch at a café or restaurant near the Old City. Take some time to rest or visit a local spa for a traditional Thai massage, a wonderful way to unwind after your busy morning.\n\n### Evening: Sunday Night Market or Local Food Tour\n\nIf your weekend includes a Sunday, don’t miss the Sunday Night Market. It’s similar to the Night Bazaar but with more local crafts and food stalls. Alternatively, you can join a local food tour to explore Chiang Mai’s cuisine with guided insight. Both options are perfect for your final evening in Chiang Mai.\n\n## Helpful Tips for Your Chiang Mai Trip\n\n- **Wear comfortable clothing:** You will be walking a lot, so wear good shoes.\n- **Stay hydrated:** Chiang Mai can be warm, especially during daytime tours.\n- **Start early:** To beat the crowds and enjoy cooler temperatures, begin your sightseeing in the morning.\n- **Support local businesses:** Shop in markets and dine at local restaurants for an authentic experience.\n- **Plan your transport:** Use local taxis or rent a scooter for easy access to all sites.\n\n## Conclusion\n\nThe 2-Day Chiang Mai itinerary on this page provides a perfect plan for a weekend escape. It combines temple visits, local markets, and scenic spots. You will enjoy the peaceful temples, bustling markets, and beautiful views that make Chiang Mai a special destination. With this guide, your short trip will be full of memorable moments and authentic experiences.\n\nThis page will help you see Chiang Mai’s best sights in a short time. It makes your weekend trip easy, fun, and unforgettable. Make sure to follow the suggested schedule and enjoy every moment in this charming city. Have a fantastic weekend in Chiang Mai!\n\nShow More\n\n![Logo](https://www.hectindia.com/_next/image?url=https%3A%2F%2Fstatic.hectindia.com%2F0000%2F1%2F2026%2F05%2F26%2Fhect-india-tour-package.webp&amp;w=256&amp;q=75)\n\nSubscribe\n\nNewsletter\n\n![Logo](https://www.hectindia.com/img/iata-logo-header.svg)\n\n##### HECT India\n\n- [Contact](https://www.hectindia.com/contact)\n- [About Us](https://www.hectindia.com/page/about-us)\n- [Careers](https://www.hectindia.com/page/careers)\n- [Blogs](https://www.hectindia.com/blog)\n- [Investor Relations](https://www.hectindia.com/page/investor-relations)\n- [FAQ](https://www.hectindia.com/page/faq)\n- [Our Team](https://www.hectindia.com/page/our-team)\n- [Testimonials](https://www.hectindia.com/page/testimonials)\n- [Founders Message](https://www.hectindia.com/page/founders-message)\n- [Privacy Policy](https://www.hectindia.com/page/privacy-policy)\n- [Terms/Conditions](https://www.hectindia.com/page/terms-and-conditions)\n- [Cancellation Policy](https://www.hectindia.com/page/cancellation-policy)\n- [Data Policy](https://www.hectindia.com/page/user-data\n\n[text cut off here: 31457 characters total, showing the first 8000]",
-          "ok": true
-        }
-      ],
-      "answer": "Here's a two-day Chiang Mai plan built around temples and food markets.\n\nDay 1 — Old City temples + Night Bazaar\n\n- Morning: Wat Phra Singh (ornate ordination hall, revered Buddha image), then Wat Chedi Luang (ancient chedi, former home of the Emerald Buddha).\n- Lunch: traditional Thai food at a local restaurant near the Old City.\n- Afternoon: walk the Old City — ancient walls and moat, small shops, cafes.\n- Evening: Chiang Mai Night Bazaar — clothing, crafts, souvenirs, street food, live performances.\n\nDay 2 — Markets + Doi Suthep\n\n- Morning: Warorot Market (Kad Luang) — fresh produce, spices, textiles, traditional snacks; authentic local vibe.\n- Late morning: Doi Suthep Temple (Wat Phra That Doi Suthep) — scenic mountain drive, golden stupa, panoramic city views, cool air.\n- Afternoon: lunch near the Old City, rest, or a traditional Thai massage.\n- Evening: Sunday Night Market if it's a Sunday (more local crafts and food stalls), otherwise a guided local food tour. Night Bazaar again is a fallback.\n\nTips\n\n- Start early to beat crowds and heat; wear comfortable shoes.\n- Songthaews cost a flat 30 THB; Grab for more privacy.\n- Stay in the Old City for easy temple access and markets, or Nimman for cafes and nightlife.\n- Book accommodation early.\n\nIf you tell me your travel month or whether you'll be there on a Sunday, I can tailor the evening market choice and pacing.",
-      "model": "auto",
-      "person": "web:BuB0nIsdcIaf",
-      "ms": 9274
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:29:03.347Z",
+  "updated_at": "2027-01-02T10:30:27.036Z",
   "routines": {
     "9": {
       "name": "9",
@@ -976,10 +963,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:29:03.347Z",
+      "last_run": "2027-01-02T10:30:27.036Z",
       "last_status": "ok",
-      "last_run_id": "r-myea4fm2gi0",
-      "count": 279
+      "last_run_id": "r-myea67gpbhs",
+      "count": 280
     },
     "webtest": {
       "name": "webtest",
