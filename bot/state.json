@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye9xjd09lj",
+      "at": "2027-01-02T10:23:40.318Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "and in one short sentence, what does a cache do",
+      "status": "ok",
+      "steps": [],
+      "answer": "A cache keeps recently used or expensive-to-compute data close to where it's needed so it can be reused instead of fetched or recalculated again.",
+      "model": "auto",
+      "person": "web:g0bVeeI7ZN4U",
+      "ms": 3034
+    },
+    {
       "id": "r-mye9xfebxd1",
       "at": "2027-01-02T10:23:34.981Z",
       "bot": "main",
@@ -845,24 +859,10 @@
       "model": "auto",
       "person": "web:Qzd7ooMgH1F0",
       "ms": 2813
-    },
-    {
-      "id": "r-mye5czqblwv",
-      "at": "2027-01-02T08:15:42.220Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "hello again",
-      "status": "ok",
-      "steps": [],
-      "answer": "Hello! How can I help you today?",
-      "model": "auto",
-      "person": "web:Qzd7ooMgH1F0",
-      "ms": 1961
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:23:34.982Z",
+  "updated_at": "2027-01-02T10:23:40.319Z",
   "routines": {
     "9": {
       "name": "9",
@@ -903,10 +903,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:23:34.981Z",
+      "last_run": "2027-01-02T10:23:40.318Z",
       "last_status": "ok",
-      "last_run_id": "r-mye9xfebxd1",
-      "count": 274
+      "last_run_id": "r-mye9xjd09lj",
+      "count": 275
     },
     "webtest": {
       "name": "webtest",
