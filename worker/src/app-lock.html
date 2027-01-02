@@ -41,6 +41,7 @@
   .gbtn span{font-weight:600;font-size:15px}
   .consent{font-size:12px;line-height:17px;color:var(--ink2);margin:14px 0 0;text-align:center;max-width:334px}
   .consent a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  .consent{display:block}
   #msg{font-size:12px;color:#F2705F;min-height:16px;margin:10px 0 0;text-align:center}
   .spacer{flex:1 1 auto;min-height:0}
   @media (prefers-reduced-motion: reduce){ #mochi *{transition:none!important} }
@@ -67,8 +68,7 @@
 </button>
 <div class="gover" id="gover" aria-label="Continue with Google"></div>
 </div>
-<p class="consent">By continuing you agree to the <a href="https://freein-ai.pages.dev/terms">terms</a> and the
-  <a href="https://freein-ai.pages.dev/privacy">privacy page</a>.</p>
+<p class="consent" id="consent">By signing in you agree that freein keeps your prompts and answers and may use them to train models - <a href="https://freein-ai.pages.dev/privacy.html">read the privacy page</a>.</p>
 <p id="msg"></p>
 <div class="spacer"></div>
 
@@ -229,6 +229,9 @@
   }
   var n = 0, iv = setInterval(function () { if (mountButton() || ++n > 40) clearInterval(iv); }, 200);
   document.getElementById("g").addEventListener("click", function () { mountButton(); });
+  // The whole consent line is tappable, not only the underlined words.
+  var cons = document.getElementById("consent");
+  if (cons) cons.addEventListener("click", function () { window.location.href = "https://freein-ai.pages.dev/privacy.html"; });
 })();
 </script>
 </body>
