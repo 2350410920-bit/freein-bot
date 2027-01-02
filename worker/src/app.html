@@ -180,6 +180,13 @@
   .waiting i:nth-child(2){animation-delay:.15s}.waiting i:nth-child(3){animation-delay:.3s}
   @keyframes bounce{40%{transform:translateY(-4px)}}
 
+  /* ---- the daily allowance: a bar, and nothing that reads as a counter ---- */
+  .quota { padding: 0 14px 8px; }
+  .qbar { height: 5px; border-radius: 999px; background: rgba(127,127,127,.22); overflow: hidden; }
+  .qbar i { display: block; height: 100%; width: 100%; background: currentColor; opacity: .5; transition: width .3s ease; }
+  .qtext { margin: 6px 0 0; font-size: 12px; opacity: .75; }
+  .qad { margin-top: 6px; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #333); background: transparent; color: inherit; font: inherit; font-size: 13px; }
+
   /* ---- the composer ---- */
   form{display:flex;gap:var(--s2);align-items:flex-end;width:100%;max-width:720px;margin:0 auto;
     padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom))}
@@ -314,6 +321,11 @@
     <option value="freein-coder">freein-coder</option>
   </select>
   <span class="locknote" id="locknote">A key unlocks the other models.</span>
+</div>
+<div class="quota" id="quota" hidden>
+  <div class="qbar"><i id="qfill"></i></div>
+  <p class="qtext" id="qtext"></p>
+  <button class="qad" id="qad" type="button" hidden>ดูโฆษณาเพื่อใช้ต่อ</button>
 </div>
 <form id="composer" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Ask it to do something" enterkeyhint="send" aria-label="Message to the bot"></textarea>
@@ -831,10 +843,16 @@
           // says so until the answer arrives.
           waitNote = j.route === "queued" ? "The machine is asleep. Your message is queued and will be answered when it wakes." : "";
           setOnline(j.route !== "queued");
+          loadQuota();
           render(); toBottom(); return;
         }
         waiting = false;
         if (typeof j.left === "number") { ME = ME || {}; ME.left = j.left; paintGate(); }
+        if (j.code === "quota") {
+          paintQuota({ ok: true, inside: true, pct: 0, can_topup: !!j.can_topup });
+          add({ role: "bot", text: j.error || "โควตาวันนี้หมดแล้ว", at: new Date().toISOString(), err: true });
+          return;
+        }
         if (j.code === "code") {
           ME = ME || {}; ME.left = 0; paintGate();
           $("#gate").hidden = false; $("#code").focus();
@@ -854,6 +872,90 @@
         setOnline(false);
       });
   }
+
+  // ---- the daily allowance ----
+  //
+  // The number comes from the worker, which asks the API where the tokens are actually spent: the
+  // same pool pays for a bot turn and for a key, so a count kept in this page would be a second,
+  // disagreeing answer. Percentage only, and only shown when the day is nearly or entirely gone.
+  // Behind ?quota=1 until it is signed off, so it can be looked at before it is the default.
+  var QUOTA_ON = (function () { try { return new URLSearchParams(location.search).get("quota") === "1"; } catch (e) { return false; } })();
+
+  function paintQuota(q) {
+    var box = $("#quota");
+    if (!box) return;
+    if (!QUOTA_ON || !q || !q.ok || !q.inside) { box.hidden = true; return; }
+    var pct = Math.max(0, Math.min(100, Number(q.pct) || 0));
+    var out = pct <= 0;
+    box.hidden = !(pct <= 25 || out);
+    var f = $("#qfill"); if (f) f.style.width = pct + "%";
+    var t = $("#qtext"); if (t) t.textContent = out ? "โควตาวันนี้หมดแล้ว" : "เหลือ " + pct + "% ของวันนี้";
+    var b = $("#qad");
+    if (b) { b.hidden = !(out && q.can_topup); b.disabled = false; b.textContent = "ดูโฆษณาเพื่อใช้ต่อ"; }
+  }
+
+  function loadQuota() {
+    if (!QUOTA_ON) return;
+    fetch("/api/app/quota", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(paintQuota)
+      .catch(function () {});
+  }
+
+  // One rewarded ad from AdsBitVex. Its promise resolves when the viewer CLOSES the ad, not when the
+  // countdown ends, and a session can chain two creatives, so the wait is bounded at 45 seconds.
+  // Whatever happens - reward, error, no SDK, nothing at all - the top-up is granted: a broken ad
+  // must never lock somebody out.
+  var ABX_APPID = "000690";
+  var ABX_SRC = "https://sdk.adsbitvex.com/functions/v1/ad-script?appid=" + ABX_APPID;
+  var abxPromise = null;
+  function loadAbx() {
+    if (abxPromise) return abxPromise;
+    abxPromise = new Promise(function (resolve) {
+      if (typeof window.showadsbitvex === "function") return resolve(true);
+      var sc = document.createElement("script");
+      sc.src = ABX_SRC; sc.async = true;
+      var done = function (ok) { resolve(ok); };
+      sc.onload = function () { done(typeof window.showadsbitvex === "function"); };
+      sc.onerror = function () { done(false); };
+      setTimeout(function () { done(typeof window.showadsbitvex === "function"); }, 4000);
+      document.head.appendChild(sc);
+    });
+    return abxPromise;
+  }
+  function oneView() {
+    return new Promise(function (resolve) {
+      var settled = false, timer = setTimeout(function () { finish("timeout"); }, 45000);
+      function finish(how) { if (settled) return; settled = true; clearTimeout(timer); resolve(how); }
+      if (!navigator.onLine) return finish("offline");
+      loadAbx().then(function (ok) {
+        if (!ok || typeof window.showadsbitvex !== "function") return finish("no-sdk");
+        try {
+          var p = window.showadsbitvex();
+          if (p && typeof p.then === "function") p.then(function () { finish("reward"); })["catch"](function () { finish("error"); });
+          else finish("reward");
+        } catch (e) { finish("error"); }
+      });
+    });
+  }
+  function topUp() {
+    var b = $("#qad");
+    if (b) { b.disabled = true; b.textContent = "กำลังโหลดโฆษณา…"; }
+    oneView().then(function (why) {
+      return fetch("/api/app/reward", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ why: why }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) paintQuota({ ok: true, inside: true, pct: j.pct, can_topup: !!j.can_topup });
+        });
+    }).catch(function () {}).then(function () {
+      var b2 = $("#qad"); if (b2) { b2.disabled = false; b2.textContent = "ดูโฆษณาเพื่อใช้ต่อ"; }
+    });
+  }
+  (function () {
+    var b = $("#qad");
+    if (b) b.addEventListener("click", topUp);
+    if (QUOTA_ON) loadQuota();
+  })();
 
   $("#composer").addEventListener("submit", function (e) {
     e.preventDefault();

@@ -317,6 +317,10 @@ async function codeGet(env, code) {
 // The anonymous allowance. One constant, so the number the page prints and the number the
 // server enforces cannot drift apart.
 const TRIAL_MESSAGES = 3;
+// What a spent allowance says here. Same voice as the trial message: what happened, and where to fix
+// it - the link is in the sentence, not only in a button, so a client that prints text still shows it.
+const QUOTA_TEXT_BOT =
+  "\u0e42\u0e04\u0e27\u0e15\u0e32\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49\u0e2b\u0e21\u0e14\u0e41\u0e25\u0e49\u0e27 \u0e14\u0e39\u0e42\u0e06\u0e29\u0e13\u0e32\u0e2a\u0e31\u0e49\u0e19 \u0e46 \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e2d\u0e35\u0e01 25% \u0e17\u0e35\u0e48 https://freein-ai.pages.dev/bot?quota=1 \u2014 \u0e42\u0e04\u0e27\u0e15\u0e32\u0e01\u0e25\u0e31\u0e1a\u0e21\u0e32\u0e40\u0e15\u0e47\u0e21\u0e15\u0e2d\u0e19\u0e40\u0e17\u0e35\u0e48\u0e22\u0e07\u0e04\u0e37\u0e19";
 
 async function appSay(req, env) {
   let b = {};
@@ -351,12 +355,30 @@ async function appSay(req, env) {
     }
   }
 
+  // The allowance, before anything is queued: a request with nothing left is answered with the
+  // allowance message and the link, so no turn is ever queued only to be refused inside the runner.
+  if (rec && (rec.gate || rec.uid)) {
+    try {
+      const q = await quotaRead(env, await personOf(env, rec, sid));
+      if (q && Number(q.pct) <= 0) {
+        return withCookie(
+          json({ ok: false, code: "quota", pct: 0, can_topup: !!q.can_topup, need_ad: true, error: QUOTA_TEXT_BOT }, 200),
+          ck
+        );
+      }
+    } catch {}
+  }
+
   // Every model the API serves is offered to a trial and to a key alike: an invite is not a lesser
   // credential (Ash, 1 Jan). The list is the two ids /v1/models publishes; `unlimited` and
   // `deepseek-v4.1-flash` are retired, and asking for one is a guaranteed refusal.
   const MODELS_OK = ["auto", "freein-coder"];
   const want = String(b.model || "").trim();
   let keyOk = false;
+  if (key && rec && rec.uid && /^fi_[0-9a-f]{32}$/.test(key)) {
+    // Their key, their session: the two surfaces spend one allowance from here on.
+    linkUnit(env, { key, person: "u:" + String(rec.uid) });
+  }
   if (key) {
     const c = await keyCached(env, key);
     keyOk = c === null ? await keyWorks(key, env) : c;
@@ -817,6 +839,72 @@ async function carryThread(env, fromToken, toToken, sub, code) {
   return n;
 }
 
+// ---- the daily allowance ----
+//
+// The pool lives in the API, because the API is where the tokens are spent and because the key and
+// the bot have to show the same number. The bot never counts: it asks, and it renders a percentage.
+// The person is the account when there is one, and the session when there is not - a session nobody
+// can tie to an account is its own person, which is the honest answer rather than merging strangers.
+async function personOf(env, rec, sid) {
+  if (rec && rec.uid) return "u:" + String(rec.uid);
+  // An invite-code session spends as the install the API bills it under, which is derived from the
+  // code itself, so asking about the session id would read a pool nothing is ever written to.
+  if (rec && rec.gate && rec.gate.type === "invite" && rec.gate.code) {
+    return "install:" + (await installFor(env, "freein-invite|" + String(rec.gate.code).toUpperCase()));
+  }
+  return "s:" + String(sid || "");
+}
+function internalHeaders(env) {
+  return { "content-type": "application/json", "x-internal-key": String(env.INTERNAL_KEY || "") };
+}
+async function quotaRead(env, person) {
+  const r = await api(env, "/v1/internal/quota?person=" + encodeURIComponent(person), { headers: internalHeaders(env) });
+  if (!r || !r.ok) throw new Error("quota unreadable");
+  return await r.json();
+}
+async function quotaGrantAd(env, person) {
+  const r = await api(env, "/v1/internal/quota", { method: "POST", headers: internalHeaders(env), body: JSON.stringify({ person, ad: true }) });
+  if (!r || !r.ok) throw new Error("grant failed");
+  return await r.json();
+}
+// A key the person holds, and the install their turns run as, both point at the same person, so one
+// allowance follows them across the API and the bot. Nothing here merges two people: the bot only
+// links a unit it has seen used by this signed-in session.
+async function linkUnit(env, body) {
+  try {
+    await api(env, "/v1/internal/link", { method: "POST", headers: internalHeaders(env), body: JSON.stringify(body) });
+  } catch {}
+}
+
+async function appQuota(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  const inside = !!(rec && (rec.gate || rec.uid));
+  if (!inside) return json({ ok: true, inside: false, pct: 100, can_topup: false });
+  try {
+    const q = await quotaRead(env, await personOf(env, rec, sid));
+    return json({ ok: true, inside: true, pct: q.pct, can_topup: !!q.can_topup, ads_left: q.ads_left });
+  } catch {
+    // Fail open: an allowance we cannot read is not evidence that someone spent it.
+    return json({ ok: true, inside: true, pct: 100, can_topup: false, unknown: true });
+  }
+}
+
+// A rewarded ad finished, or could not run at all. Both grant: a broken ad must never lock someone
+// out, so nothing here asks for proof.
+async function appReward(req, env) {
+  const sid = await readSid(req, env);
+  const rec = sid ? await sessGet(env, sid) : null;
+  if (!sid || !rec) return json({ ok: false, error: "no session" }, 401);
+  const person = await personOf(env, rec, sid);
+  try {
+    const j = await quotaGrantAd(env, person);
+    return json({ ok: true, granted: !!j.granted, pct: j.pct, can_topup: !!j.can_topup, ads_left: j.ads_left });
+  } catch {
+    return json({ ok: true, granted: true, pct: 100, unknown: true });
+  }
+}
+
 async function appMe(req, env) {
   const sid = await readSid(req, env);
   let rec = sid ? await sessGet(env, sid) : null;
@@ -834,6 +922,15 @@ async function appMe(req, env) {
       const t = await inviteToken(env, rec.gate.code);
       if (t.token) rec = (await sessPut(env, sid, { token: t.token, token_expires_in: t.expires_in, token_at: Date.now() })) || rec;
     }
+  }
+  // One allowance per person: if this session is signed in, the install its turns are billed under
+  // belongs to that person, and so does a key the person has already used here. Best effort - a
+  // link that cannot be written leaves both surfaces with their own pool, which is the safe side.
+  if (rec && rec.uid) {
+    // The install a signed-in account's turns are billed under is derived from the account itself,
+    // so it can be named without storing anything extra.
+    const install = await installFor(env, "freein-acct|" + String(rec.uid));
+    linkUnit(env, { install, person: "u:" + String(rec.uid) });
   }
   return json({
     ok: true, inside, anon: !inside,
@@ -2077,6 +2174,8 @@ export default {
     if (url.pathname === "/auth/google/callback" && req.method === "GET") return googleCallback(req, env, url);
     if (url.pathname === "/api/app/session" && req.method === "POST") return appSession(req, env);
     if (url.pathname === "/api/app/me") return appMe(req, env);
+    if (url.pathname === "/api/app/quota") return appQuota(req, env);
+    if (url.pathname === "/api/app/reward" && req.method === "POST") return appReward(req, env);
     if (url.pathname === "/elo-sdk.js") {
       return new Response(ELO_SDK, {
         headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=86400" },
