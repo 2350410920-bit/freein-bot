@@ -1882,16 +1882,20 @@ async function lightningToken(env) {
   return { token: tok };
 }
 
-async function ensureStudioStarted(env, now = Date.now()) {
+// `force` is the credential probe's door: it skips the two gates (a turn nobody claims, and the
+// ten-minute floor) so the Lightning legs can be exercised on demand. Nothing else changes - the
+// same start call, the same polling, the same record in /health - and the probe only passes it when
+// Lightning's own state says the machine is not running.
+async function ensureStudioStarted(env, now = Date.now(), force = false) {
   const depth = await studioDepth(env);
   const beat = depth ? Number(depth.beat || 0) : 0;
   // A machine that is beating is up; if a message is still unclaimed with a live beat, starting
   // another Studio would be the wrong answer to a different problem.
-  if (beat && now - beat < 90000) return { action: "alive" };
+  if (!force && beat && now - beat < 90000) return { action: "alive" };
   const unclaimed = depth ? Number(depth.oldest_unclaimed_ms || 0) : 0;
-  if (unclaimed < STUDIO_UNCLAIMED_MS) return { action: "wait", oldest_unclaimed_ms: unclaimed };
+  if (!force && unclaimed < STUDIO_UNCLAIMED_MS) return { action: "wait", oldest_unclaimed_ms: unclaimed };
   const prev = await studioStartGet(env);
-  if (prev && prev.at && now - prev.at < STUDIO_START_FLOOR_MS) {
+  if (!force && prev && prev.at && now - prev.at < STUDIO_START_FLOOR_MS) {
     return { action: "floor", oldest_unclaimed_ms: unclaimed, since_last_ms: now - prev.at, last: prev };
   }
   let cfg = null;
@@ -3002,7 +3006,14 @@ export default {
       } catch (e) { body = "threw: " + String((e && e.message) || e).slice(0, 200); }
       let state = "unknown";
       try { state = studioReadyFrom(JSON.parse(body)); } catch {}
-      return json({ ok: status === 200, step: "status", token: "acquired", status, state, body }, 200);
+      // ?start=1 runs the real start path, but only when Lightning says the machine is not running:
+      // starting a Studio that is serving people is not something a probe may do, and a start that
+      // is only ever proved against a stub is not proved.
+      if (url.searchParams.get("start") === "1" && state !== "ready") {
+        const started = await ensureStudioStarted(env, Date.now(), true);
+        return json({ ok: true, step: "start", token: "acquired", status, state, body, started }, 200);
+      }
+      return json({ ok: status === 200, step: "status", token: "acquired", status, state, body, start: state !== "ready" ? "not attempted (pass ?start=1)" : "not needed, the Studio is ready" }, 200);
     }
     if (url.pathname === "/api/studio/pull") return studioPull(req, env);
     if (url.pathname === "/api/studio/reply" && req.method === "POST") return studioReply(req, env);
