@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeaihjxxxn",
+      "at": "2027-01-02T10:40:00.856Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "push probe one",
+      "status": "ok",
+      "steps": [],
+      "answer": "I'm here and responding. What would you like me to do?",
+      "model": "auto",
+      "person": "code:M3U7XV",
+      "ms": 6139
+    },
+    {
       "id": "r-myeah8y4tvm",
       "at": "2027-01-02T10:38:59.014Z",
       "bot": "main",
@@ -738,24 +752,10 @@
       "model": "unlimited",
       "person": "web:hMmCrRN7Lntt",
       "ms": 1469
-    },
-    {
-      "id": "r-mye80xozavs",
-      "at": "2027-01-02T09:30:19.961Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "เ",
-      "status": "ok",
-      "steps": [],
-      "answer": "สวัสดีครับ คุณพิมพ์ \"เ\" มาครับ ต้องการอะไรดีครับ?",
-      "model": "auto",
-      "person": "web:hMmCrRN7Lntt",
-      "ms": 3366
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:38:59.014Z",
+  "updated_at": "2027-01-02T10:40:00.856Z",
   "routines": {
     "9": {
       "name": "9",
@@ -796,10 +796,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:38:59.014Z",
+      "last_run": "2027-01-02T10:40:00.856Z",
       "last_status": "ok",
-      "last_run_id": "r-myeah8y4tvm",
-      "count": 293
+      "last_run_id": "r-myeaihjxxxn",
+      "count": 294
     },
     "webtest": {
       "name": "webtest",
