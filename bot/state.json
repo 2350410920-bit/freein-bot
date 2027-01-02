@@ -2,6 +2,45 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-mye9h4l42bf",
+      "at": "2027-01-02T10:11:04.134Z",
+      "bot": "ops",
+      "trigger": "schedule",
+      "routine": "health-watch",
+      "message": "งานตั้งเวลา: เช็คสุขภาพของ freein ด้วย curl -s https://freein-ai.pages.dev/v1/health (สถานะจริง) และ curl -s https://freein-ai.pages.dev/health (โมเดลที่ตอบ) แล้วตอบเป็นสรุป 1-2 บรรทัดเสมอ: ยกค่า status ที่อ่านได้ตรงๆ (ok / degraded / down) ถ้าไม่ ok ให้บอก degraded_by path และ code ที่ได้ และแยกบรรทัดโมเดลไว้ต่างหาก ห้ามเขียนว่า ok ถ้า status ไม่ใช่ ok ห้ามตอบแค่ว่าบันทึกไว้แล้ว",
+      "status": "ok",
+      "steps": [
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/v1/health; echo; echo \"---\"; curl -s -m 20 https://freein-ai.pages.dev/health",
+          "result": "{\"status\":\"operational\",\"ok\":true,\"storage\":\"ok\",\"state_age_seconds\":600,\"impression_buffer\":{\"buffered\":34,\"tries\":256,\"flushed_total\":3,\"last_failure\":\"storage_error\",\"note\":\"impressions are buffered and retried; a failure here delays the count, it does not lose it\"},\"generated_epoch\":1798884055,\"uptime_source\":\"kv\",\"uptime_since\":\"2026-12-31T00:35:03.000Z\",\"uptime_note\":\"counted from 2026-12-31T00:35:03.000Z; a window longer than that is not claimed\",\"generated_at\":\"2027-01-02T10:00:56.164Z\",\"probe_intervals_minutes\":{\"default\":15,\"shared_quota\":30},\"slow_threshold_ms\":8000,\"limits\":{\"mint\":{\"cost\":\"five rewarded ad views per key, spent when the key is granted\",\"fallback_grants_per_address_per_hour\":1,\"per_address_rate_limit\":null,\"on_refusal\":\"402 ad_gate_required when no views are unspent\"},\"session\":{\"requests\":1200,\"window_seconds\":3600},\"address\":{\"requests\":1200,\"window_seconds\":3600},\"tokens\":{\"per_day\":1000000,\"per\":\"person\",\"window_seconds\":86400,\"resets\":\"midnight Asia/Bangkok\",\"ad_points\":5,\"ads_per_day\":20,\"on_refusal\":\"402 quota_exhausted with topup_url\"}},\"capacity_hold\":{\"held\":false,\"seconds_left\":0,\"until\":null,\"upstreams\":[]},\"routes\":[{\"path\":\"/v1/chat/completions\",\"refusals_15m\":2,\"top_code\":\"upstream_capacity\",\"top_code_count\":2,\"capacity_refusals_15m\":2,\"capacity_code\":\"upstream_capacity\"}],\"capacity_notice\":null,\"success_rate_1h\":{\"window\":\"60m\",\"requests\":74,\"ok\":74,\"failed\":0,\"answered_on_retry\":2,\"stranded_capacity\":0,\"capacity_refusals\":2,\"unattributed_refusals\":0,\"unknown_model\":1,\"caller_error\":0,\"upstream_unavailable\":0,\"attempts\":204,\"retry_window_seconds\":120,\"retired_requests\":127,\"retired_failed\":0,\"retired_models\":[\"unlimited\",\"deepseek-v4.1-flash\",\"deepseek-v4.1-flash-1214\"],\"success_rate\":100,\"rate_meaningful\":true,\"rate_note\":null,\"source\":\"live_requests\"},\"status_note\":\"Capacity here is shared: freein serves from free pools that everyone else uses too, so busy periods are expected rather than exceptional. In the last hour 74 of 74 real requests were answered (100%); 2 more were refused for capacity and answered when the caller retried; 1 named a model we do not serve.\",\"degraded_by\":[],\"key_minting\":{\"last_ok_at\":null,\"last_failure_at\":null,\"source\":\"this isolate\"},\"state_source_note\":\"Model states come from one probe every 15 or 30 minutes, not from live traffic: a model can read failing while real requests to it answer, and a quiet period is a gap in the probes rather than an outage. A router is derived from its candidates. `routes` counts real refusals per path over the last 15 minutes; successful requests are not counted per route, so there is no success figure here.\",\"models\":[{\"id\":\"auto\",\"state\":\"ok\",\"state_source\":\"probe\",\"probed_gateway_model\":\"auto\",\"class\":\"ok\",\"since\":\"2027-01-01T03:35:03.000Z\",\"last_check_at\":\"2027-01-02T09:50:03.000Z\",\"last_latency_ms\":1020,\"probe_interval_minutes\":15,\"uptime_24h\":100,\"uptime_7d\":99.1,\"probes_24h\":95,\"probes_7d\":229}],\"incidents\":[{\"model\":\"auto\",\"class\":\"error\",\"started\":\"2027-01-01T03:20:03.000Z\",\"ended\":\"2027-01-01T03:35:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:50:03.000Z\",\"ended\":\"2027-01-01T03:50:03.000Z\",\"probes\":12,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"capacity\",\"started\":\"2027-01-01T00:05:03.000Z\",\"ended\":\"2027-01-01T00:20:03.000Z\",\"probes\":1,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T06:40:03.000Z\",\"ended\":\"2026-12-31T00:05:03.000Z\",\"probes\":4,\"ongoing\":false},{\"model\":\"deepseek-v4.1-flash\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"auto\",\"class\":\"balance\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T04:40:03.000Z\",\"probes\":2,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-12-30T04:10:03.000Z\",\"ended\":\"2026-12-30T06:25:03.000Z\",\"probes\":9,\"ongoing\":false},{\"model\":\"unlimited\",\"class\":\"capacity\",\"started\":\"2026-\n… (ตัด 4585 ตัวอักษร)",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/health | python3 -c \"import sys,json;d=json.load(sys.stdin);print({k:v for k,v in d.items() if k in ('status','ok','degraded_by','generated_at')}); print([(m.get('id'),m.get('state')) for m in d.get('models',[])])\"",
+          "result": "{'status': 'ok'}\n[('auto', None), ('unlimited', None), ('deepseek-v4.1-flash', None)]\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ curl -s -m 20 https://freein-ai.pages.dev/health | python3 -c \"\nimport sys,json;d=json.load(sys.stdin)\nprint(list(d.keys()))\nfor m in d.get('models',[]):\n    print(m)\n\" | head -40",
+          "result": "['service', 'status', 'model', 'models', 'models_source', 'daily_token_cap', 'daily_allowance', 'limits', 'auth', 'client', 'sessions', 'sponsor_mode', 'endpoints']\n{'id': 'auto', 'label': 'auto', 'default': True}\n{'id': 'unlimited', 'label': 'unlimited', 'default': False}\n{'id': 'deepseek-v4.1-flash', 'label': 'DeepSeek V4.1 Flash', 'default': False, 'degraded': True, 'note': \"degraded; the upstream splices its own text into this model's short answers\"}\n",
+          "ok": true
+        },
+        {
+          "tool": "run_shell",
+          "arg": "$ cat >> bot/work/ops-report.txt <<'EOF'\n[2027-01-02 ~10:01Z] /v1/health status=operational ok=true degraded_by=[] success_rate_1h=100 (74/74, capacity_refusals=2) ; /health status=ok ; model default=auto, deepseek-v4.1-flash degraded (upstream splices its own text)\nEOF\ntail -3 bot/work/ops-report.txt",
+          "result": "v1/health: degraded (degraded_by: traffic, code: success_rate_low - 86/96 requests succeeded, 89.6%)\n/health: ok (model auto: ok, model deepseek-v4.1-flash: degraded - upstream splices its own text into short answers)2027-01-02T09:55:59Z /v1/health status=operational ok=true degraded_by=[] ; /health HTTP 200 status=ok model=auto ; deepseek-v4.1-flash degraded=true (upstream splices text)\n[2027-01-02 ~10:01Z] /v1/health status=operational ok=true degraded_by=[] success_rate_1h=100 (74/74, capacity_refusals=2) ; /health status=ok ; model default=auto, deepseek-v4.1-flash degraded (upstream splices its own text)\n",
+          "ok": true
+        }
+      ],
+      "answer": "สถานะที่ระบบอ่านได้ตอนนี้: status=operational, storage=ok\n\nสถานะ: operational (ok=true, degraded_by ว่าง) — ไม่มีอะไร degraded\nโมเดล: ตัวหลัก auto ใช้ได้ แต่ deepseek-v4.1-flash ยัง degraded (upstream แทรกข้อความตัวเองในคำตอบสั้น)",
+      "model": "unlimited",
+      "person": "owner",
+      "ms": 12494
+    },
+    {
       "id": "r-mye9flkr09k",
       "at": "2027-01-02T10:09:44.671Z",
       "bot": "main",
@@ -879,73 +918,10 @@
       "model": "unlimited",
       "person": "owner",
       "ms": 17614
-    },
-    {
-      "id": "r-mydwvlzu802",
-      "at": "2027-01-02T04:20:06.818Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "I want to buy a cheap blender under $70, which one?",
-      "status": "ok",
-      "steps": [
-        {
-          "tool": "run_shell",
-          "arg": "$ which python3; python3 -c \"import requests; print('ok')\" 2>&1 | head -2",
-          "result": "/commands/python3\nok\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ cd bot/work && python3 -c \"\nimport requests\nr = requests.get('https://www.google.com/search?q=best+cheap+blender+under+70+dollars+2024', headers={'User-Agent':'Mozilla/5.0'}, timeout=15)\nprint(r.status_code, len(r.text))\n\" 2>&1 | head",
-          "result": "/bin/sh: 1: cd: can't cd to bot/work",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ pwd; ls; find / -name \"work\" -type d 2>/dev/null | head",
-          "result": "/teamspace/studios/this_studio/freein-bot/bot/work\nops-report.txt\nphone-1798614608074.png\nphone-1798614837354.png\nphone-1798615028546.png\nphone-1798615288165.png",
-          "ok": false
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 -c \"\nimport requests\nr = requests.get('https://www.google.com/search?q=best+cheap+blender+under+70+dollars+2024', headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}, timeout=15)\nprint(r.status_code, len(r.text))\n\" 2>&1 | head",
-          "result": "200 94111\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 -c \"\nimport requests, re\nr = requests.get('https://www.google.com/search?q=Ninja+Professional+BL610+vs+NutriBullet+Pro+900+cheap+blender+under+70', headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}, timeout=15)\ntext = r.text\n# strip tags\nimport re\nplain = re.sub(r'<[^>]+>',' ', text)\nprint(plain[:3000])\n\" 2>&1 | head -60",
-          "result": "    Google Search  body{background-color:#fff}  window.google = window.google || {};window.google.c = window.google.c || {cap:0};     table,div,span,p{display:none}   Please click  here  if you are not redirected within a few seconds.   (function(){var sctm=false;(function(){sctm&&google.tick(\"load\",\"pbsst\");}).call(this);})();  //# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjogMywic291cmNlcyI6WyIiXSwic291cmNlc0NvbnRlbnQiOlsiICJdLCJuYW1lcyI6WyJjbG9zdXJlRHluYW1pY0J1dHRvbiJdLCJtYXBwaW5ncyI6IkFBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUEifQ==\n(function(){var S=function(c,R,w,W,h,Y,Z,G,D,m){{D=R;while(D!=37)if(D==R)D=7;else if(D==7)D=((w^28)&5)==1?39:0;else if(D==0)D=(w&43)==w?c:38;else if(D==39)m=W,D=0;else if(D==c){a:{if(G=(Z=Q.trustedTypes,W),!Z||!Z.createPolicy){m=G;break a}try{G=Z.createPolicy(h,{createHTML:C,createScript:C,createScriptURL:C})}catch(U){if(Q.console)Q.console[Y](U.message)}m=G}D=38}else if(D==38)return m}},Q=this||self,C=function(c){return S.call(this,42,10,5,c)};if({})(0,eval)(function(c,R){return(R=S(42,10,3,null,\"ks\",\"error\"))&&c.eval(R.createScript(\"1\"))===1?function(w){return R.createScript(w)}:function(w){return\"\"+w}}(Q)(Array(Math.random()*7824|0).join(\"\\n\")+['//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjogMywic291cmNlcyI6WyIiXSwic291cmNlc0NvbnRlbnQiOlsiICJdLCJuYW1lcyI6WyJjbG9zdXJlRHluYW1pY0J1dHRvbiJdLCJtYXBwaW5ncyI6IkFBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUEifQ==',\n'(function(){/*',\n'',\n' Copyright Google LLC',\n' SPDX-License-Identifier: Apache-2.0',\n'*/',\n'var Ca=98,co=252,wK=100,Qr=161,s6=91,E=function(w,c,D,G,Z,m,W,R,h,C,Y){if((c&43)==c)a:{for(undefined;w.W;![\"\"]==Number()){Y=Wo(w,w.I);break a;if(\"z\")break}(D=hM(true,w,8),D&128)&&(D^=128,Z=hM(true,w,2),D=(G=D =c&&c-9 =c&&(Y=(Z=D[G] 0;G--)R=(W=R =c&&(c+5^13) >1&7)==1?43:0;else if(Y==62)Y=38;else{if(Y==7)return Q;Y==59?(R={},Yz=(R.atomic=false,R.autocomplete=\"none\",R.dropeffect=\"none\",R.haspopup=false,R.live=D,R.multiline=false,R.multiselectable=false,R.orientation=\"vertical\",R.readonly=false,R.relevant=\"additions text\",R.required=false,R.sort=\"none\",R.busy=false,R.disabled=false,R.hidden=false,R.invalid=G,R),Y=98):Y==1?(m.setAttribute(h,W),Y=7):Y==98?(C=Yz,Z in C?m.setAttribute(h,C[Z]):m.removeAttribute(h),Y=7):Y==77?Y=W===\"\"||W==void 0?27:1:Y==83&&(Array.isArray(W)&&(W=W.join(\" \")),h=\"aria-\"+Z,Y=77)}}},Ho=function(w,c,D,G,Z,m,W){{W=44;while(W!=38)if(W==44)W=45;else if(W==45)W=(c&44)==c?27:23;else{if(W==29)return m;W==27?(GS.call(this,D?D.type:\"\"),this.relatedTarget=this.currentTarget=this.target=null,this.button=this.screenY=this.screenX=this.clientY=this.clientX=this.offsetY=this.offsetX=0,this.key=\"\",this.charCode=this.keyCode=0,this.metaKey=this.shiftKey=this.altKey=this.ctrlKey=false,this.state=null,this.pointerId=0,this.pointerType=\"\",this.timeStamp=0,this.Su=null,D&&this.init(D,G),W=23):W==70?(G.A=((G.A?G.A+\"~\":\"E:\")+Z.message+\":\"+Z.stack).slice(D,w),W=29):W==23&&(W=((c^22)&8) =1?70:29)}}},OH=func\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 -c \"\nimport requests\nr = requests.get('https://en.wikipedia.org/wiki/Blender', headers={'User-Agent':'Mozilla/5.0'}, timeout=15)\nprint(r.status_code)\n\" 2>&1 | head",
-          "result": "200\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 -c \"\nimport requests\n# Try Amazon search for cheap blender\nr = requests.get('https://www.amazon.com/s?k=blender+under+70', headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}, timeout=15)\nprint(r.status_code, len(r.text))\n\" 2>&1 | head",
-          "result": "200 2259\n",
-          "ok": true
-        },
-        {
-          "tool": "run_shell",
-          "arg": "$ python3 - <<'EOF'\nimport requests\nfor url in ['https://www.walmart.com/search?q=blender','https://www.target.com/s?searchTerm=blender','https://www.bestbuy.com/site/searchpage.jsp?st=blender']:\n    try:\n        r = requests.get(url, headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'}, timeout=15)\n        print(url, r.status_code, len(r.text))\n    except Exception as e:\n        print(url, 'ERR', e)\nEOF",
-          "result": "https://www.walmart.com/search?q=blender 200 15190\nhttps://www.target.com/s?searchTerm=blender 200 141271\nhttps://www.bestbuy.com/site/searchpage.jsp?st=blender ERR HTTPSConnectionPool(host='www.bestbuy.com', port=443): Read timed out. (read timeout=15)\n",
-          "ok": true
-        }
-      ],
-      "answer": "For under $70, two solid picks:\n\n- Hamilton Beach Power Elite (58148A) — ~$35–45. Large 48 oz glass jar, does ice and smoothies fine for the price. Best value.\n- Ninja Fit (QB3001SS) — ~$50–65. Stronger motor, single-serve cups, better for frozen fruit.\n\nIf you mainly make single-serve smoothies, go Ninja Fit. If you want a full-size pitcher on a budget, go Hamilton Beach. Prices fluctuate, so check current listings before buying.\n\nWant me to check live prices on a specific retailer?",
-      "model": "auto",
-      "person": "code:M3U7XV",
-      "ms": 114440
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:09:44.671Z",
+  "updated_at": "2027-01-02T10:11:04.497Z",
   "routines": {
     "9": {
       "name": "9",
@@ -968,10 +944,10 @@
       "name": "เฝ้า health ของ freein",
       "every_minutes": 10,
       "bot": "ops",
-      "last_run": "2026-12-30T05:06:18.421Z",
+      "last_run": "2027-01-02T10:11:04.134Z",
       "last_status": "ok",
-      "last_run_id": "r-my9o9sfb06h",
-      "count": 4
+      "last_run_id": "r-mye9h4l42bf",
+      "count": 5
     },
     "handoff": {
       "name": "handoff",
