@@ -2,6 +2,20 @@
   "bot": "freein-bot",
   "runs": [
     {
+      "id": "r-myeafjpj2m7",
+      "at": "2027-01-02T10:37:39.673Z",
+      "bot": "main",
+      "trigger": "telegram",
+      "routine": "telegram",
+      "message": "say the word item2",
+      "status": "ok",
+      "steps": [],
+      "answer": "item2",
+      "model": "auto",
+      "person": "web:IiAqPqUCalS0",
+      "ms": 2130
+    },
+    {
       "id": "r-myeafcsgp88",
       "at": "2027-01-02T10:37:33.777Z",
       "bot": "main",
@@ -807,24 +821,10 @@
       "model": "deepseek-v4.1-flash",
       "person": "owner",
       "ms": 24917
-    },
-    {
-      "id": "r-mye7568sikg",
-      "at": "2027-01-02T09:05:37.528Z",
-      "bot": "main",
-      "trigger": "telegram",
-      "routine": "telegram",
-      "message": "สวัสดี",
-      "status": "ok",
-      "steps": [],
-      "answer": "สวัสดีครับ วันนี้มีอะไรให้ช่วยครับ?",
-      "model": "auto",
-      "person": "web:hMmCrRN7Lntt",
-      "ms": 2844
     }
   ],
   "pending": null,
-  "updated_at": "2027-01-02T10:37:33.777Z",
+  "updated_at": "2027-01-02T10:37:39.673Z",
   "routines": {
     "9": {
       "name": "9",
@@ -865,10 +865,10 @@
       "name": "telegram",
       "every_minutes": null,
       "bot": "main",
-      "last_run": "2027-01-02T10:37:33.777Z",
+      "last_run": "2027-01-02T10:37:39.673Z",
       "last_status": "ok",
-      "last_run_id": "r-myeafcsgp88",
-      "count": 288
+      "last_run_id": "r-myeafjpj2m7",
+      "count": 289
     },
     "webtest": {
       "name": "webtest",
