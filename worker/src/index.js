@@ -385,7 +385,13 @@ async function nameThread(env, rec, token, turn) {
     // first line and a "group" mention when it does not. An empty or generic answer is no name.
     const t = /title:\s*(.+)/i.exec(text) || (/^\s*([^\n:]{2,60})\s*$/m.test(text) && !/group:/i.test(text.split("\n")[0]) ? /^\s*([^\n]{2,60})/m.exec(text) : null);
     const g = /group:\s*(.+)/i.exec(text) || /^\s*group\b[^:\n]*:\s*(.+)$/im.exec(text);
-    if (!t) console.error("freein bot: naming reply had no title: status=" + r.status + " body=" + JSON.stringify(j).slice(0, 200));
+    if (!t) {
+      const ch = (j && j.choices && j.choices[0]) || {};
+      const msg = ch.message || {};
+      console.error("freein bot: naming reply had no title: status=" + r.status + " finish=" + String(ch.finish_reason) +
+        " len=" + String(msg.content || "").length + " reasoning=" + String(((j.usage || {}).completion_tokens_details || {}).reasoning_tokens) +
+        " usage=" + String((j.usage || {}).completion_tokens) + " err=" + String((j.error || {}).code || ""));
+    }
     let title = t ? t[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 60) : "";
     let group = g ? g[1].trim().replace(/^["'“]|["'”]$/g, "").slice(0, 30) : "";
     if (!title || /^(new chat|chat|conversation|untitled)$/i.test(title)) return null;
