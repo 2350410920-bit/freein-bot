@@ -2542,7 +2542,9 @@ export default {
       return json({ ok: true, url: "https://freein-bot-api.zhypixa1.workers.dev/t/" + slug, slug, minutes: Math.round(life / 60), person: "u:" + sub });
     }
     if (url.pathname === "/api/test/session/delete" && req.method === "POST") {
-      if (String(req.headers.get("x-internal-key") || "") !== String(env.INTERNAL_KEY || "")) return json({ ok: false }, 404);
+      const dgot = String(req.headers.get("x-test-key") || req.headers.get("x-internal-key") || "");
+      const dwant = String(env.TEST_SESSION_KEY || env.INTERNAL_KEY || "");
+      if (!dwant || dgot !== dwant) return json({ ok: false }, 404);
       let db = {}; try { db = await req.json(); } catch {}
       const slug = String(db.slug || "");
       if (!slug) return json({ ok: false, error: "slug required" }, 400);
